@@ -1,0 +1,161 @@
+{
+  "meta": {
+    "campusId": "lisboa",
+    "buildingId": "e4",
+    "floorId": "e4_pm1",
+    "level": -1,
+    "code": "Piso -1",
+    "viewBox": {
+      "width": 920,
+      "height": 420
+    },
+    "metersPerUnit": 0.08,
+    "schematic": true
+  },
+  "outline": [
+    [
+      40,
+      50
+    ],
+    [
+      880,
+      50
+    ],
+    [
+      880,
+      380
+    ],
+    [
+      40,
+      380
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        100,
+        215
+      ],
+      [
+        820,
+        215
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "ED4-A-103",
+      "name": "Livraria Almedina (ED4-A-103)",
+      "type": "service",
+      "aliases": [
+        "Almedina",
+        "Livraria Ed4",
+        "A-103"
+      ],
+      "externalCodes": [
+        "ED4-A-103",
+        "A-103"
+      ],
+      "polygon": [
+        [
+          120,
+          75
+        ],
+        [
+          340,
+          75
+        ],
+        [
+          340,
+          190
+        ],
+        [
+          120,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          230,
+          195
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "ED4-A-110",
+      "name": "Sala de Conferências ED4-A-110",
+      "type": "auditorium",
+      "aliases": [
+        "A-110",
+        "Conferencias Ed4"
+      ],
+      "externalCodes": [
+        "ED4-A-110"
+      ],
+      "polygon": [
+        [
+          540,
+          75
+        ],
+        [
+          780,
+          75
+        ],
+        [
+          780,
+          190
+        ],
+        [
+          540,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          660,
+          195
+        ]
+      ],
+      "tags": []
+    }
+  ],
+  "pois": [
+    {
+      "id": "e4_pm1_wc",
+      "name": "WC (Ed. 4 Piso -1)",
+      "category": "wc",
+      "pos": [
+        500,
+        215
+      ],
+      "notes": "",
+      "verified": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_main",
+      "kind": "elevator",
+      "pos": [
+        460,
+        215
+      ],
+      "shaftId": "e4_elev_main",
+      "accessible": true,
+      "label": "Elevador Central (Ed. 4)"
+    },
+    {
+      "id": "stairs_main",
+      "kind": "stairs",
+      "pos": [
+        410,
+        215
+      ],
+      "shaftId": "e4_stairs_main",
+      "accessible": false,
+      "label": "Escadas Centrais (Ed. 4)"
+    }
+  ]
+}

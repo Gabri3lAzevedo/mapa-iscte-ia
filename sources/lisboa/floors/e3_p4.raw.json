@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "campusId": "lisboa",
+    "buildingId": "e3",
+    "floorId": "e3_p4",
+    "level": 4,
+    "code": "Piso 4",
+    "viewBox": {
+      "width": 640,
+      "height": 960
+    },
+    "metersPerUnit": 0.082,
+    "schematic": true
+  },
+  "outline": [
+    [
+      125,
+      40
+    ],
+    [
+      490,
+      40
+    ],
+    [
+      520,
+      460
+    ],
+    [
+      580,
+      460
+    ],
+    [
+      580,
+      925
+    ],
+    [
+      460,
+      925
+    ],
+    [
+      50,
+      740
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        465,
+        420
+      ],
+      [
+        465,
+        760
+      ]
+    ],
+    [
+      [
+        320,
+        620
+      ],
+      [
+        465,
+        620
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "AA406",
+      "name": "Espaço Refeição — AA406",
+      "type": "food",
+      "aliases": [
+        "Espaco Refeicao",
+        "Micro-ondas AA",
+        "AA4.06"
+      ],
+      "externalCodes": [
+        "AA406",
+        "AA4.06"
+      ],
+      "polygon": [
+        [
+          220,
+          540
+        ],
+        [
+          440,
+          540
+        ],
+        [
+          440,
+          690
+        ],
+        [
+          220,
+          690
+        ]
+      ],
+      "doors": [
+        [
+          445,
+          620
+        ]
+      ],
+      "tags": [
+        "food",
+        "microwave"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "id": "e3_p4_micro",
+      "name": "Micro-ondas (AA406)",
+      "category": "microwave",
+      "pos": [
+        360,
+        620
+      ],
+      "notes": "Espaço refeição Ala Autónoma",
+      "verified": true
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_main",
+      "kind": "elevator",
+      "pos": [
+        465,
+        555
+      ],
+      "shaftId": "e3_elev_main",
+      "accessible": true,
+      "label": "Elevador Ala Autónoma (Ed. 3)"
+    },
+    {
+      "id": "stairs_main",
+      "kind": "stairs",
+      "pos": [
+        465,
+        465
+      ],
+      "shaftId": "e3_stairs_main",
+      "accessible": false,
+      "label": "Escadas Ala Autónoma (Ed. 3)"
+    }
+  ]
+}

@@ -1,0 +1,475 @@
+{
+  "meta": {
+    "campusId": "lisboa",
+    "buildingId": "e4",
+    "floorId": "e4_p3",
+    "level": 3,
+    "code": "Piso 3",
+    "viewBox": {
+      "width": 920,
+      "height": 420
+    },
+    "metersPerUnit": 0.08,
+    "schematic": true
+  },
+  "outline": [
+    [
+      40,
+      50
+    ],
+    [
+      880,
+      50
+    ],
+    [
+      880,
+      380
+    ],
+    [
+      40,
+      380
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        100,
+        215
+      ],
+      [
+        820,
+        215
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "ED4-A302",
+      "name": "Sala Multiusos ED4-A302",
+      "type": "study",
+      "aliases": [
+        "A302"
+      ],
+      "externalCodes": [
+        "ED4-A302"
+      ],
+      "polygon": [
+        [
+          110,
+          75
+        ],
+        [
+          240,
+          75
+        ],
+        [
+          240,
+          190
+        ],
+        [
+          110,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          175,
+          195
+        ]
+      ],
+      "tags": [
+        "power_outlets",
+        "group_study"
+      ]
+    },
+    {
+      "code": "ED4-A306",
+      "name": "Sala Multiusos ED4-A306",
+      "type": "study",
+      "aliases": [
+        "A306"
+      ],
+      "externalCodes": [
+        "ED4-A306"
+      ],
+      "polygon": [
+        [
+          250,
+          75
+        ],
+        [
+          380,
+          75
+        ],
+        [
+          380,
+          190
+        ],
+        [
+          250,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          315,
+          195
+        ]
+      ],
+      "tags": [
+        "power_outlets",
+        "group_study"
+      ]
+    },
+    {
+      "code": "ED4-B320",
+      "name": "Sala de Aula ED4-B320",
+      "type": "classroom",
+      "aliases": [
+        "B320"
+      ],
+      "externalCodes": [
+        "ED4-B320",
+        "B320"
+      ],
+      "polygon": [
+        [
+          505,
+          75
+        ],
+        [
+          583,
+          75
+        ],
+        [
+          583,
+          190
+        ],
+        [
+          505,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          544,
+          195
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "ED4-B321",
+      "name": "Sala de Aula ED4-B321",
+      "type": "classroom",
+      "aliases": [
+        "B321"
+      ],
+      "externalCodes": [
+        "ED4-B321",
+        "B321"
+      ],
+      "polygon": [
+        [
+          590,
+          75
+        ],
+        [
+          668,
+          75
+        ],
+        [
+          668,
+          190
+        ],
+        [
+          590,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          629,
+          195
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "ED4-B322",
+      "name": "Sala de Aula ED4-B322",
+      "type": "classroom",
+      "aliases": [
+        "B322"
+      ],
+      "externalCodes": [
+        "ED4-B322",
+        "B322"
+      ],
+      "polygon": [
+        [
+          675,
+          75
+        ],
+        [
+          753,
+          75
+        ],
+        [
+          753,
+          190
+        ],
+        [
+          675,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          714,
+          195
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "ED4-B323",
+      "name": "Sala de Aula ED4-B323",
+      "type": "classroom",
+      "aliases": [
+        "B323"
+      ],
+      "externalCodes": [
+        "ED4-B323",
+        "B323"
+      ],
+      "polygon": [
+        [
+          760,
+          75
+        ],
+        [
+          838,
+          75
+        ],
+        [
+          838,
+          190
+        ],
+        [
+          760,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          799,
+          195
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "ED4-B324",
+      "name": "Sala de Aula ED4-B324",
+      "type": "classroom",
+      "aliases": [
+        "B324"
+      ],
+      "externalCodes": [
+        "ED4-B324",
+        "B324"
+      ],
+      "polygon": [
+        [
+          505,
+          240
+        ],
+        [
+          583,
+          240
+        ],
+        [
+          583,
+          355
+        ],
+        [
+          505,
+          355
+        ]
+      ],
+      "doors": [
+        [
+          544,
+          235
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "ED4-B325",
+      "name": "Sala de Aula ED4-B325",
+      "type": "classroom",
+      "aliases": [
+        "B325"
+      ],
+      "externalCodes": [
+        "ED4-B325",
+        "B325"
+      ],
+      "polygon": [
+        [
+          590,
+          240
+        ],
+        [
+          668,
+          240
+        ],
+        [
+          668,
+          355
+        ],
+        [
+          590,
+          355
+        ]
+      ],
+      "doors": [
+        [
+          629,
+          235
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "ED4-B326",
+      "name": "Sala de Aula ED4-B326",
+      "type": "classroom",
+      "aliases": [
+        "B326"
+      ],
+      "externalCodes": [
+        "ED4-B326",
+        "B326"
+      ],
+      "polygon": [
+        [
+          675,
+          240
+        ],
+        [
+          753,
+          240
+        ],
+        [
+          753,
+          355
+        ],
+        [
+          675,
+          355
+        ]
+      ],
+      "doors": [
+        [
+          714,
+          235
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "ED4-B328",
+      "name": "Sala de Aula ED4-B328",
+      "type": "classroom",
+      "aliases": [
+        "B328"
+      ],
+      "externalCodes": [
+        "ED4-B328",
+        "B328"
+      ],
+      "polygon": [
+        [
+          760,
+          240
+        ],
+        [
+          838,
+          240
+        ],
+        [
+          838,
+          355
+        ],
+        [
+          760,
+          355
+        ]
+      ],
+      "doors": [
+        [
+          799,
+          235
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "id": "e4_p3_wc",
+      "name": "WC (Ed. 4 Piso 3)",
+      "category": "wc",
+      "pos": [
+        485,
+        215
+      ],
+      "notes": "",
+      "verified": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_main",
+      "kind": "elevator",
+      "pos": [
+        460,
+        215
+      ],
+      "shaftId": "e4_elev_main",
+      "accessible": true,
+      "label": "Elevador Central (Ed. 4)"
+    },
+    {
+      "id": "stairs_main",
+      "kind": "stairs",
+      "pos": [
+        410,
+        215
+      ],
+      "shaftId": "e4_stairs_main",
+      "accessible": false,
+      "label": "Escadas Centrais (Ed. 4)"
+    }
+  ]
+}

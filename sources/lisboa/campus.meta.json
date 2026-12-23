@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "1.0",
+  "campus": {
+    "id": "lisboa",
+    "name": "ISCTE Lisboa — Cidade Universitária",
+    "shortName": "Lisboa",
+    "address": "Av. das Forças Armadas, 1649-026 Lisboa",
+    "walkingSpeedMps": 1.2,
+    "defaultBuildingId": "e1",
+    "defaultFloorId": "e1_p1",
+    "version": "0.1.0"
+  },
+  "buildings": [
+    {
+      "id": "e1",
+      "name": "Edifício 1 — Sedas Nunes",
+      "shortName": "Edifício 1",
+      "aliases": [
+        "Edifício 1",
+        "Ed1",
+        "E1",
+        "Sedas Nunes",
+        "Pátio 1"
+      ],
+      "floorIds": [
+        "e1_p0",
+        "e1_p1",
+        "e1_p2"
+      ],
+      "campusOffsetM": {
+        "x": 0.0,
+        "y": 40.0
+      }
+    },
+    {
+      "id": "e2",
+      "name": "Edifício 2",
+      "shortName": "Edifício 2",
+      "aliases": [
+        "Edifício 2",
+        "Ed2",
+        "E2",
+        "Biblioteca",
+        "Grande Auditório"
+      ],
+      "floorIds": [
+        "e2_p1",
+        "e2_p2",
+        "e2_p3",
+        "e2_p4",
+        "e2_p5",
+        "e2_p6"
+      ],
+      "campusOffsetM": {
+        "x": 86.0,
+        "y": 0.0
+      }
+    },
+    {
+      "id": "e3",
+      "name": "Edifício 3 — Ala Autónoma",
+      "shortName": "Edifício 3 (AA)",
+      "aliases": [
+        "Edifício 3",
+        "Ed3",
+        "E3",
+        "Ala Autónoma",
+        "AA",
+        "IBS"
+      ],
+      "floorIds": [
+        "e3_p1",
+        "e3_p2",
+        "e3_p3",
+        "e3_p4"
+      ],
+      "campusOffsetM": {
+        "x": 96.0,
+        "y": 82.0
+      }
+    },
+    {
+      "id": "e4",
+      "name": "Edifício 4 — Conhecimento e Inovação",
+      "shortName": "Edifício 4",
+      "aliases": [
+        "Edifício 4",
+        "Ed4",
+        "E4",
+        "ED4",
+        "Conhecimento e Inovação"
+      ],
+      "floorIds": [
+        "e4_pm1",
+        "e4_p0",
+        "e4_p1",
+        "e4_p3"
+      ],
+      "campusOffsetM": {
+        "x": 162.0,
+        "y": 124.0
+      }
+    }
+  ],
+  "verticalPenalties": {
+    "stairs": {
+      "distancePerFloorM": 6.0,
+      "penaltyPerFloorM": 16.0
+    },
+    "elevator": {
+      "distancePerFloorM": 3.5,
+      "penaltyPerFloorM": 19.0
+    },
+    "ramp": {
+      "distancePerFloorM": 10.0,
+      "penaltyPerFloorM": 4.0
+    }
+  },
+  "interBuildingLinks": [
+    {
+      "fromLinkId": "bridge_e1_p1_to_e2",
+      "toLinkId": "bridge_e2_p2_to_e1",
+      "type": "bridge",
+      "distanceM": 26.0,
+      "penaltyM": 4.0,
+      "accessible": true,
+      "label": "Passadiço Edifício 1 (Piso 1) ↔ Edifício 2 (Piso 2)"
+    },
+    {
+      "fromLinkId": "bridge_e1_p1_to_e3",
+      "toLinkId": "bridge_e3_p2_to_e1",
+      "type": "bridge",
+      "distanceM": 28.0,
+      "penaltyM": 4.0,
+      "accessible": true,
+      "label": "Ligação Edifício 1 (Piso 1) ↔ Ala Autónoma (Piso 2)"
+    },
+    {
+      "fromLinkId": "outdoor_e1_p0_east",
+      "toLinkId": "outdoor_e2_p1_south",
+      "type": "outdoor_link",
+      "distanceM": 44.0,
+      "penaltyM": 6.0,
+      "accessible": true,
+      "label": "Praça Central (Edifício 1 ↔ Edifício 2)"
+    },
+    {
+      "fromLinkId": "outdoor_e1_p0_east",
+      "toLinkId": "outdoor_e3_p1_se",
+      "type": "outdoor_link",
+      "distanceM": 42.0,
+      "penaltyM": 6.0,
+      "accessible": true,
+      "label": "Praça Central (Edifício 1 ↔ Ala Autónoma)"
+    },
+    {
+      "fromLinkId": "outdoor_e2_p1_south",
+      "toLinkId": "outdoor_e3_p1_se",
+      "type": "outdoor_link",
+      "distanceM": 38.0,
+      "penaltyM": 6.0,
+      "accessible": true,
+      "label": "Praça Central (Edifício 2 ↔ Ala Autónoma)"
+    },
+    {
+      "fromLinkId": "outdoor_e3_p1_se",
+      "toLinkId": "outdoor_e4_p0_main",
+      "type": "outdoor_link",
+      "distanceM": 54.0,
+      "penaltyM": 8.0,
+      "accessible": true,
+      "label": "Percurso Exterior (Ala Autónoma ↔ Edifício 4)"
+    },
+    {
+      "fromLinkId": "outdoor_e2_p2_south",
+      "toLinkId": "outdoor_e3_p1_se",
+      "type": "outdoor_link",
+      "distanceM": 40.0,
+      "penaltyM": 6.0,
+      "accessible": true,
+      "label": "Praça Central (Edifício 2 Piso 2 ↔ Ala Autónoma)"
+    }
+  ]
+}

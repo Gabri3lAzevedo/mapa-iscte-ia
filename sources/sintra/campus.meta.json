@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0",
+  "campus": {
+    "id": "sintra",
+    "name": "ISCTE-Sintra",
+    "shortName": "Sintra",
+    "address": "Av. Heliodoro Salgado, n.º 3, 2710-569 Sintra",
+    "walkingSpeedMps": 1.2,
+    "defaultBuildingId": "bnu",
+    "defaultFloorId": "bnu_pm1_m1",
+    "version": "0.1.0"
+  },
+  "buildings": [
+    {
+      "id": "bnu",
+      "name": "Edifício 1 — BNU",
+      "shortName": "Edifício 1 (BNU)",
+      "aliases": [
+        "BNU",
+        "Edifício 1",
+        "Ed1",
+        "Heliodoro Salgado"
+      ],
+      "floorIds": [
+        "bnu_p_minus1",
+        "bnu_p0",
+        "bnu_pm1_m1",
+        "bnu_p2"
+      ],
+      "campusOffsetM": {
+        "x": 0.0,
+        "y": 0.0
+      }
+    },
+    {
+      "id": "palacete",
+      "name": "Edifício 2 — Palacete",
+      "shortName": "Edifício 2 (Palacete)",
+      "aliases": [
+        "Palacete",
+        "Edifício 2",
+        "Ed2",
+        "Largo Afonso de Albuquerque"
+      ],
+      "floorIds": [
+        "pal_p0"
+      ],
+      "campusOffsetM": {
+        "x": 45.0,
+        "y": 15.0
+      }
+    }
+  ],
+  "verticalPenalties": {
+    "stairs": {
+      "distancePerFloorM": 5.5,
+      "penaltyPerFloorM": 15.0
+    },
+    "elevator": {
+      "distancePerFloorM": 3.5,
+      "penaltyPerFloorM": 18.0
+    },
+    "ramp": {
+      "distancePerFloorM": 9.0,
+      "penaltyPerFloorM": 4.0
+    }
+  },
+  "interBuildingLinks": [
+    {
+      "fromLinkId": "sintra_bnu_out",
+      "toLinkId": "sintra_palacete_out",
+      "type": "outdoor_link",
+      "distanceM": 45.0,
+      "penaltyM": 6.0,
+      "accessible": true,
+      "label": "Av. Heliodoro Salgado → Largo Afonso de Albuquerque (BNU ↔ Palacete)"
+    }
+  ]
+}

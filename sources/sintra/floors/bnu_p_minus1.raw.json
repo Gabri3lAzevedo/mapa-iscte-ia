@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "campusId": "sintra",
+    "buildingId": "bnu",
+    "floorId": "bnu_p_minus1",
+    "level": -1,
+    "code": "Piso -1",
+    "viewBox": {
+      "width": 880,
+      "height": 620
+    },
+    "metersPerUnit": 0.06,
+    "schematic": true
+  },
+  "outline": [
+    [
+      60,
+      60
+    ],
+    [
+      820,
+      60
+    ],
+    [
+      820,
+      560
+    ],
+    [
+      60,
+      560
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        130,
+        310
+      ],
+      [
+        750,
+        310
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "-1.01",
+      "name": "Sala -1.01",
+      "type": "classroom",
+      "aliases": [
+        "S-1.01",
+        "Sala -1.01",
+        "-101"
+      ],
+      "externalCodes": [
+        "-1.01",
+        "S-1.01"
+      ],
+      "polygon": [
+        [
+          100,
+          95
+        ],
+        [
+          320,
+          95
+        ],
+        [
+          320,
+          270
+        ],
+        [
+          100,
+          270
+        ]
+      ],
+      "doors": [
+        [
+          210,
+          275
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "ESTUDIO_MM",
+      "name": "Estúdio Multimédia",
+      "type": "lab",
+      "aliases": [
+        "Estudio",
+        "Multimedia"
+      ],
+      "externalCodes": [
+        "ESTUDIO_MM"
+      ],
+      "polygon": [
+        [
+          510,
+          95
+        ],
+        [
+          770,
+          95
+        ],
+        [
+          770,
+          270
+        ],
+        [
+          510,
+          270
+        ]
+      ],
+      "doors": [
+        [
+          640,
+          275
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "LAB_SINTRA",
+      "name": "Laboratório Técnico",
+      "type": "lab",
+      "aliases": [
+        "Laboratorio",
+        "Lab"
+      ],
+      "externalCodes": [
+        "LAB_SINTRA"
+      ],
+      "polygon": [
+        [
+          100,
+          355
+        ],
+        [
+          350,
+          355
+        ],
+        [
+          350,
+          520
+        ],
+        [
+          100,
+          520
+        ]
+      ],
+      "doors": [
+        [
+          225,
+          350
+        ]
+      ],
+      "tags": [
+        "power_outlets",
+        "group_study"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "id": "bnu_pm1_wc",
+      "name": "WC (BNU Piso -1)",
+      "category": "wc",
+      "pos": [
+        500,
+        310
+      ],
+      "notes": "",
+      "verified": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_bnu",
+      "kind": "elevator",
+      "pos": [
+        440,
+        310
+      ],
+      "shaftId": "bnu_elev",
+      "accessible": true,
+      "label": "Elevador BNU"
+    },
+    {
+      "id": "stairs_bnu",
+      "kind": "stairs",
+      "pos": [
+        380,
+        310
+      ],
+      "shaftId": "bnu_stairs",
+      "accessible": false,
+      "label": "Escadas BNU"
+    }
+  ]
+}

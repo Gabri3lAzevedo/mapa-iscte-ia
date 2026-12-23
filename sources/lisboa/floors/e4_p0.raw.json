@@ -1,0 +1,261 @@
+{
+  "meta": {
+    "campusId": "lisboa",
+    "buildingId": "e4",
+    "floorId": "e4_p0",
+    "level": 0,
+    "code": "Piso 0",
+    "viewBox": {
+      "width": 920,
+      "height": 420
+    },
+    "metersPerUnit": 0.08,
+    "schematic": true
+  },
+  "outline": [
+    [
+      40,
+      50
+    ],
+    [
+      880,
+      50
+    ],
+    [
+      880,
+      380
+    ],
+    [
+      40,
+      380
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        100,
+        215
+      ],
+      [
+        820,
+        215
+      ]
+    ],
+    [
+      [
+        100,
+        215
+      ],
+      [
+        100,
+        355
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "ED4-A001",
+      "name": "Sala de Reuniões ED4-A001",
+      "type": "office",
+      "aliases": [
+        "A001"
+      ],
+      "externalCodes": [
+        "ED4-A001"
+      ],
+      "polygon": [
+        [
+          140,
+          75
+        ],
+        [
+          255,
+          75
+        ],
+        [
+          255,
+          190
+        ],
+        [
+          140,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          198,
+          195
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "ED4-A003",
+      "name": "Sala Reuniões ED4-A003",
+      "type": "office",
+      "aliases": [
+        "A003"
+      ],
+      "externalCodes": [
+        "ED4-A003"
+      ],
+      "polygon": [
+        [
+          265,
+          75
+        ],
+        [
+          370,
+          75
+        ],
+        [
+          370,
+          190
+        ],
+        [
+          265,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          318,
+          195
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "ED4-A006",
+      "name": "Sala Reuniões ED4-A006",
+      "type": "office",
+      "aliases": [
+        "A006"
+      ],
+      "externalCodes": [
+        "ED4-A006"
+      ],
+      "polygon": [
+        [
+          535,
+          75
+        ],
+        [
+          660,
+          75
+        ],
+        [
+          660,
+          190
+        ],
+        [
+          535,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          598,
+          195
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "ED4-A009",
+      "name": "Sala Reuniões ED4-A009",
+      "type": "office",
+      "aliases": [
+        "A009"
+      ],
+      "externalCodes": [
+        "ED4-A009"
+      ],
+      "polygon": [
+        [
+          670,
+          75
+        ],
+        [
+          800,
+          75
+        ],
+        [
+          800,
+          190
+        ],
+        [
+          670,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          735,
+          195
+        ]
+      ],
+      "tags": []
+    }
+  ],
+  "pois": [
+    {
+      "id": "e4_p0_rec",
+      "name": "Receção Edifício 4",
+      "category": "info",
+      "pos": [
+        155,
+        255
+      ],
+      "notes": "Av. das Forças Armadas, 40",
+      "verified": true
+    },
+    {
+      "id": "e4_p0_wc",
+      "name": "WC (Ed. 4 Piso 0)",
+      "category": "wc",
+      "pos": [
+        500,
+        215
+      ],
+      "notes": "",
+      "verified": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_main",
+      "kind": "elevator",
+      "pos": [
+        460,
+        215
+      ],
+      "shaftId": "e4_elev_main",
+      "accessible": true,
+      "label": "Elevador Central (Ed. 4)"
+    },
+    {
+      "id": "stairs_main",
+      "kind": "stairs",
+      "pos": [
+        410,
+        215
+      ],
+      "shaftId": "e4_stairs_main",
+      "accessible": false,
+      "label": "Escadas Centrais (Ed. 4)"
+    },
+    {
+      "id": "ent_main",
+      "kind": "outdoor_link",
+      "pos": [
+        100,
+        350
+      ],
+      "linkId": "outdoor_e4_p0_main",
+      "accessible": true,
+      "label": "Entrada Principal Edifício 4"
+    }
+  ]
+}

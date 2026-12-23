@@ -1,0 +1,376 @@
+{
+  "meta": {
+    "campusId": "lisboa",
+    "buildingId": "e4",
+    "floorId": "e4_p1",
+    "level": 1,
+    "code": "Piso 1",
+    "viewBox": {
+      "width": 920,
+      "height": 420
+    },
+    "metersPerUnit": 0.08,
+    "schematic": true
+  },
+  "outline": [
+    [
+      40,
+      50
+    ],
+    [
+      880,
+      50
+    ],
+    [
+      880,
+      380
+    ],
+    [
+      40,
+      380
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        100,
+        215
+      ],
+      [
+        820,
+        215
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "ED4-A101",
+      "name": "Sala Reuniões ED4-A101",
+      "type": "office",
+      "aliases": [
+        "A101"
+      ],
+      "externalCodes": [
+        "ED4-A101"
+      ],
+      "polygon": [
+        [
+          120,
+          75
+        ],
+        [
+          215,
+          75
+        ],
+        [
+          215,
+          190
+        ],
+        [
+          120,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          168,
+          195
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "ED4-A103",
+      "name": "Sala Reuniões ED4-A103",
+      "type": "office",
+      "aliases": [
+        "A103"
+      ],
+      "externalCodes": [
+        "ED4-A103"
+      ],
+      "polygon": [
+        [
+          222,
+          75
+        ],
+        [
+          307,
+          75
+        ],
+        [
+          307,
+          190
+        ],
+        [
+          222,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          265,
+          195
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "ED4-A104",
+      "name": "Sala Conferências ED4-A104",
+      "type": "auditorium",
+      "aliases": [
+        "A104"
+      ],
+      "externalCodes": [
+        "ED4-A104"
+      ],
+      "polygon": [
+        [
+          314,
+          75
+        ],
+        [
+          409,
+          75
+        ],
+        [
+          409,
+          190
+        ],
+        [
+          314,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          360,
+          195
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "ED4-B120",
+      "name": "Sala ED4-B120",
+      "type": "office",
+      "aliases": [
+        "B120"
+      ],
+      "externalCodes": [
+        "ED4-B120"
+      ],
+      "polygon": [
+        [
+          520,
+          75
+        ],
+        [
+          605,
+          75
+        ],
+        [
+          605,
+          190
+        ],
+        [
+          520,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          562,
+          195
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "ED4-B123",
+      "name": "CIS-Iscte (ED4-B123)",
+      "type": "lab",
+      "aliases": [
+        "B123",
+        "B1.123",
+        "CIS"
+      ],
+      "externalCodes": [
+        "ED4-B123",
+        "B123"
+      ],
+      "polygon": [
+        [
+          612,
+          75
+        ],
+        [
+          707,
+          75
+        ],
+        [
+          707,
+          190
+        ],
+        [
+          612,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          660,
+          195
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "ED4-B128",
+      "name": "Sala ED4-B128",
+      "type": "office",
+      "aliases": [
+        "B128"
+      ],
+      "externalCodes": [
+        "ED4-B128"
+      ],
+      "polygon": [
+        [
+          714,
+          75
+        ],
+        [
+          809,
+          75
+        ],
+        [
+          809,
+          190
+        ],
+        [
+          714,
+          190
+        ]
+      ],
+      "doors": [
+        [
+          760,
+          195
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "ED4-B134",
+      "name": "Sala ED4-B134",
+      "type": "office",
+      "aliases": [
+        "B134"
+      ],
+      "externalCodes": [
+        "ED4-B134"
+      ],
+      "polygon": [
+        [
+          540,
+          240
+        ],
+        [
+          665,
+          240
+        ],
+        [
+          665,
+          355
+        ],
+        [
+          540,
+          355
+        ]
+      ],
+      "doors": [
+        [
+          602,
+          235
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "ED4-B135",
+      "name": "Sala ED4-B135",
+      "type": "office",
+      "aliases": [
+        "B135"
+      ],
+      "externalCodes": [
+        "ED4-B135"
+      ],
+      "polygon": [
+        [
+          675,
+          240
+        ],
+        [
+          800,
+          240
+        ],
+        [
+          800,
+          355
+        ],
+        [
+          675,
+          355
+        ]
+      ],
+      "doors": [
+        [
+          738,
+          235
+        ]
+      ],
+      "tags": []
+    }
+  ],
+  "pois": [
+    {
+      "id": "e4_p1_wc",
+      "name": "WC (Ed. 4 Piso 1)",
+      "category": "wc",
+      "pos": [
+        500,
+        215
+      ],
+      "notes": "",
+      "verified": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_main",
+      "kind": "elevator",
+      "pos": [
+        460,
+        215
+      ],
+      "shaftId": "e4_elev_main",
+      "accessible": true,
+      "label": "Elevador Central (Ed. 4)"
+    },
+    {
+      "id": "stairs_main",
+      "kind": "stairs",
+      "pos": [
+        410,
+        215
+      ],
+      "shaftId": "e4_stairs_main",
+      "accessible": false,
+      "label": "Escadas Centrais (Ed. 4)"
+    }
+  ]
+}

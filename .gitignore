@@ -1,0 +1,12 @@
+# Ficheiros locais / trabalho / segredos (nunca publicar)
+sources_raw/
+_site/
+.claude/
+.env
+.env.*
+manage.py
+instalar_*.py
+upgrade_*.py
+__pycache__/
+*.pyc
+.DS_Store

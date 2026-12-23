@@ -1,0 +1,2318 @@
+{
+  "meta": {
+    "campusId": "lisboa",
+    "buildingId": "e1",
+    "floorId": "e1_p2",
+    "level": 2,
+    "code": "Piso 2",
+    "viewBox": {
+      "width": 840,
+      "height": 960
+    },
+    "metersPerUnit": 0.09,
+    "schematic": false
+  },
+  "outline": [
+    [
+      50,
+      40
+    ],
+    [
+      790,
+      40
+    ],
+    [
+      790,
+      920
+    ],
+    [
+      50,
+      920
+    ]
+  ],
+  "courtyards": [
+    [
+      [
+        230,
+        250
+      ],
+      [
+        590,
+        250
+      ],
+      [
+        590,
+        720
+      ],
+      [
+        230,
+        720
+      ]
+    ]
+  ],
+  "corridors": [
+    [
+      [
+        185,
+        210
+      ],
+      [
+        635,
+        210
+      ],
+      [
+        635,
+        760
+      ],
+      [
+        185,
+        760
+      ],
+      [
+        185,
+        210
+      ]
+    ],
+    [
+      [
+        185,
+        210
+      ],
+      [
+        140,
+        160
+      ]
+    ],
+    [
+      [
+        635,
+        210
+      ],
+      [
+        670,
+        160
+      ]
+    ],
+    [
+      [
+        635,
+        760
+      ],
+      [
+        735,
+        810
+      ]
+    ],
+    [
+      [
+        635,
+        580
+      ],
+      [
+        770,
+        580
+      ]
+    ],
+    [
+      [
+        185,
+        760
+      ],
+      [
+        140,
+        810
+      ]
+    ],
+    [
+      [
+        240,
+        112
+      ],
+      [
+        580,
+        112
+      ]
+    ],
+    [
+      [
+        240,
+        190
+      ],
+      [
+        635,
+        190
+      ]
+    ],
+    [
+      [
+        230,
+        862
+      ],
+      [
+        650,
+        862
+      ]
+    ],
+    [
+      [
+        240,
+        112
+      ],
+      [
+        240,
+        210
+      ]
+    ],
+    [
+      [
+        580,
+        112
+      ],
+      [
+        580,
+        210
+      ]
+    ],
+    [
+      [
+        230,
+        760
+      ],
+      [
+        230,
+        862
+      ]
+    ],
+    [
+      [
+        650,
+        760
+      ],
+      [
+        650,
+        862
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "AUD2",
+      "name": "Auditório 2",
+      "type": "auditorium",
+      "aliases": [
+        "Aud 2",
+        "Aud. 2",
+        "Auditorio 2"
+      ],
+      "externalCodes": [
+        "AUD2",
+        "Aud. 2"
+      ],
+      "polygon": [
+        [
+          70,
+          95
+        ],
+        [
+          190,
+          95
+        ],
+        [
+          190,
+          195
+        ],
+        [
+          140,
+          240
+        ],
+        [
+          70,
+          240
+        ]
+      ],
+      "doors": [
+        [
+          165,
+          205
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "AUD4",
+      "name": "Auditório 4",
+      "type": "auditorium",
+      "aliases": [
+        "Aud 4",
+        "Aud. 4",
+        "Auditorio 4"
+      ],
+      "externalCodes": [
+        "AUD4",
+        "Aud. 4"
+      ],
+      "polygon": [
+        [
+          630,
+          55
+        ],
+        [
+          785,
+          55
+        ],
+        [
+          785,
+          215
+        ],
+        [
+          685,
+          215
+        ],
+        [
+          630,
+          165
+        ]
+      ],
+      "doors": [
+        [
+          655,
+          190
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "SALA_ACTOS",
+      "name": "Sala de Actos / Reitoria",
+      "type": "auditorium",
+      "aliases": [
+        "Reitoria",
+        "Sala de Atos",
+        "Sala de Actos"
+      ],
+      "externalCodes": [
+        "SALA_ACTOS",
+        "REITORIA"
+      ],
+      "polygon": [
+        [
+          285,
+          785
+        ],
+        [
+          500,
+          785
+        ],
+        [
+          500,
+          857
+        ],
+        [
+          285,
+          857
+        ]
+      ],
+      "doors": [
+        [
+          390,
+          775
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2SW1",
+      "name": "Sala 2SW1",
+      "type": "office",
+      "aliases": [
+        "2SW01"
+      ],
+      "externalCodes": [
+        "2SW1"
+      ],
+      "polygon": [
+        [
+          70,
+          765
+        ],
+        [
+          140,
+          765
+        ],
+        [
+          140,
+          820
+        ],
+        [
+          70,
+          820
+        ]
+      ],
+      "doors": [
+        [
+          145,
+          785
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2SW2",
+      "name": "Sala 2SW2",
+      "type": "office",
+      "aliases": [
+        "2SW02"
+      ],
+      "externalCodes": [
+        "2SW2"
+      ],
+      "polygon": [
+        [
+          70,
+          828
+        ],
+        [
+          135,
+          828
+        ],
+        [
+          135,
+          893
+        ],
+        [
+          70,
+          893
+        ]
+      ],
+      "doors": [
+        [
+          145,
+          835
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2SW3",
+      "name": "Sala 2SW3",
+      "type": "office",
+      "aliases": [
+        "2SW03"
+      ],
+      "externalCodes": [
+        "2SW3"
+      ],
+      "polygon": [
+        [
+          142,
+          828
+        ],
+        [
+          207,
+          828
+        ],
+        [
+          207,
+          893
+        ],
+        [
+          142,
+          893
+        ]
+      ],
+      "doors": [
+        [
+          175,
+          815
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2SE1",
+      "name": "Sala 2SE1",
+      "type": "office",
+      "aliases": [
+        "2SE01"
+      ],
+      "externalCodes": [
+        "2SE1"
+      ],
+      "polygon": [
+        [
+          685,
+          780
+        ],
+        [
+          760,
+          780
+        ],
+        [
+          760,
+          830
+        ],
+        [
+          685,
+          830
+        ]
+      ],
+      "doors": [
+        [
+          680,
+          800
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2SE2",
+      "name": "Sala 2SE2",
+      "type": "office",
+      "aliases": [
+        "2SE02"
+      ],
+      "externalCodes": [
+        "2SE2"
+      ],
+      "polygon": [
+        [
+          690,
+          838
+        ],
+        [
+          760,
+          838
+        ],
+        [
+          760,
+          900
+        ],
+        [
+          690,
+          900
+        ]
+      ],
+      "doors": [
+        [
+          685,
+          845
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2SE3",
+      "name": "Sala 2SE3",
+      "type": "office",
+      "aliases": [
+        "2SE03"
+      ],
+      "externalCodes": [
+        "2SE3"
+      ],
+      "polygon": [
+        [
+          620,
+          838
+        ],
+        [
+          684,
+          838
+        ],
+        [
+          684,
+          900
+        ],
+        [
+          620,
+          900
+        ]
+      ],
+      "doors": [
+        [
+          650,
+          830
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N19",
+      "name": "Sala 2N19",
+      "type": "classroom",
+      "aliases": [],
+      "externalCodes": [
+        "2N19"
+      ],
+      "polygon": [
+        [
+          240,
+          55
+        ],
+        [
+          300,
+          55
+        ],
+        [
+          300,
+          103
+        ],
+        [
+          240,
+          103
+        ]
+      ],
+      "doors": [
+        [
+          270,
+          110
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N18",
+      "name": "Sala 2N18",
+      "type": "classroom",
+      "aliases": [],
+      "externalCodes": [
+        "2N18"
+      ],
+      "polygon": [
+        [
+          306,
+          55
+        ],
+        [
+          366,
+          55
+        ],
+        [
+          366,
+          103
+        ],
+        [
+          306,
+          103
+        ]
+      ],
+      "doors": [
+        [
+          336,
+          110
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N16",
+      "name": "Sala 2N16",
+      "type": "classroom",
+      "aliases": [],
+      "externalCodes": [
+        "2N16"
+      ],
+      "polygon": [
+        [
+          372,
+          55
+        ],
+        [
+          432,
+          55
+        ],
+        [
+          432,
+          103
+        ],
+        [
+          372,
+          103
+        ]
+      ],
+      "doors": [
+        [
+          402,
+          110
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N15",
+      "name": "Sala 2N15",
+      "type": "classroom",
+      "aliases": [],
+      "externalCodes": [
+        "2N15"
+      ],
+      "polygon": [
+        [
+          438,
+          55
+        ],
+        [
+          498,
+          55
+        ],
+        [
+          498,
+          103
+        ],
+        [
+          438,
+          103
+        ]
+      ],
+      "doors": [
+        [
+          468,
+          110
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N14",
+      "name": "Sala 2N14",
+      "type": "classroom",
+      "aliases": [],
+      "externalCodes": [
+        "2N14"
+      ],
+      "polygon": [
+        [
+          504,
+          55
+        ],
+        [
+          564,
+          55
+        ],
+        [
+          564,
+          103
+        ],
+        [
+          504,
+          103
+        ]
+      ],
+      "doors": [
+        [
+          534,
+          110
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N4",
+      "name": "Sala 2N4",
+      "type": "classroom",
+      "aliases": [
+        "2N04"
+      ],
+      "externalCodes": [
+        "2N4",
+        "2N04"
+      ],
+      "polygon": [
+        [
+          310,
+          120
+        ],
+        [
+          372,
+          120
+        ],
+        [
+          372,
+          178
+        ],
+        [
+          310,
+          178
+        ]
+      ],
+      "doors": [
+        [
+          341,
+          185
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N6",
+      "name": "Sala 2N6",
+      "type": "classroom",
+      "aliases": [
+        "2N06"
+      ],
+      "externalCodes": [
+        "2N6",
+        "2N06"
+      ],
+      "polygon": [
+        [
+          378,
+          120
+        ],
+        [
+          440,
+          120
+        ],
+        [
+          440,
+          178
+        ],
+        [
+          378,
+          178
+        ]
+      ],
+      "doors": [
+        [
+          409,
+          185
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N8",
+      "name": "Sala 2N8",
+      "type": "classroom",
+      "aliases": [
+        "2N08"
+      ],
+      "externalCodes": [
+        "2N8",
+        "2N08"
+      ],
+      "polygon": [
+        [
+          446,
+          120
+        ],
+        [
+          508,
+          120
+        ],
+        [
+          508,
+          178
+        ],
+        [
+          446,
+          178
+        ]
+      ],
+      "doors": [
+        [
+          477,
+          185
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N1",
+      "name": "Sala 2N1",
+      "type": "classroom",
+      "aliases": [
+        "2N01"
+      ],
+      "externalCodes": [
+        "2N1",
+        "2N01"
+      ],
+      "polygon": [
+        [
+          250,
+          210
+        ],
+        [
+          290,
+          210
+        ],
+        [
+          290,
+          248
+        ],
+        [
+          250,
+          248
+        ]
+      ],
+      "doors": [
+        [
+          270,
+          206
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N2",
+      "name": "Sala 2N2",
+      "type": "classroom",
+      "aliases": [
+        "2N02"
+      ],
+      "externalCodes": [
+        "2N2",
+        "2N02"
+      ],
+      "polygon": [
+        [
+          294,
+          210
+        ],
+        [
+          334,
+          210
+        ],
+        [
+          334,
+          248
+        ],
+        [
+          294,
+          248
+        ]
+      ],
+      "doors": [
+        [
+          314,
+          206
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N3",
+      "name": "Sala 2N3",
+      "type": "classroom",
+      "aliases": [
+        "2N03"
+      ],
+      "externalCodes": [
+        "2N3",
+        "2N03"
+      ],
+      "polygon": [
+        [
+          338,
+          210
+        ],
+        [
+          378,
+          210
+        ],
+        [
+          378,
+          248
+        ],
+        [
+          338,
+          248
+        ]
+      ],
+      "doors": [
+        [
+          358,
+          206
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N5",
+      "name": "Sala 2N5",
+      "type": "classroom",
+      "aliases": [
+        "2N05"
+      ],
+      "externalCodes": [
+        "2N5",
+        "2N05"
+      ],
+      "polygon": [
+        [
+          382,
+          210
+        ],
+        [
+          422,
+          210
+        ],
+        [
+          422,
+          248
+        ],
+        [
+          382,
+          248
+        ]
+      ],
+      "doors": [
+        [
+          402,
+          206
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N7",
+      "name": "Sala 2N7",
+      "type": "classroom",
+      "aliases": [
+        "2N07"
+      ],
+      "externalCodes": [
+        "2N7",
+        "2N07"
+      ],
+      "polygon": [
+        [
+          426,
+          210
+        ],
+        [
+          466,
+          210
+        ],
+        [
+          466,
+          248
+        ],
+        [
+          426,
+          248
+        ]
+      ],
+      "doors": [
+        [
+          446,
+          206
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N9",
+      "name": "Sala 2N9",
+      "type": "classroom",
+      "aliases": [
+        "2N09"
+      ],
+      "externalCodes": [
+        "2N9",
+        "2N09"
+      ],
+      "polygon": [
+        [
+          470,
+          210
+        ],
+        [
+          510,
+          210
+        ],
+        [
+          510,
+          248
+        ],
+        [
+          470,
+          248
+        ]
+      ],
+      "doors": [
+        [
+          490,
+          206
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2N10",
+      "name": "Sala 2N10",
+      "type": "classroom",
+      "aliases": [],
+      "externalCodes": [
+        "2N10"
+      ],
+      "polygon": [
+        [
+          514,
+          210
+        ],
+        [
+          554,
+          210
+        ],
+        [
+          554,
+          248
+        ],
+        [
+          514,
+          248
+        ]
+      ],
+      "doors": [
+        [
+          534,
+          206
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2E01",
+      "name": "Sala 2E01",
+      "type": "classroom",
+      "aliases": [
+        "2E1",
+        "Sala 2E1"
+      ],
+      "externalCodes": [
+        "2E01",
+        "2E1"
+      ],
+      "polygon": [
+        [
+          574,
+          310
+        ],
+        [
+          624,
+          310
+        ],
+        [
+          624,
+          350
+        ],
+        [
+          574,
+          350
+        ]
+      ],
+      "doors": [
+        [
+          628,
+          330.0
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "2E03",
+      "name": "Sala 2E03",
+      "type": "classroom",
+      "aliases": [
+        "2E3",
+        "Sala 2E3"
+      ],
+      "externalCodes": [
+        "2E03",
+        "2E3"
+      ],
+      "polygon": [
+        [
+          574,
+          354
+        ],
+        [
+          624,
+          354
+        ],
+        [
+          624,
+          396
+        ],
+        [
+          574,
+          396
+        ]
+      ],
+      "doors": [
+        [
+          628,
+          375.0
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "2E05",
+      "name": "Sala 2E05",
+      "type": "classroom",
+      "aliases": [
+        "2E5",
+        "Sala 2E5"
+      ],
+      "externalCodes": [
+        "2E05",
+        "2E5"
+      ],
+      "polygon": [
+        [
+          574,
+          404
+        ],
+        [
+          624,
+          404
+        ],
+        [
+          624,
+          474
+        ],
+        [
+          574,
+          474
+        ]
+      ],
+      "doors": [
+        [
+          628,
+          439.0
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "2E07",
+      "name": "Sala 2E07",
+      "type": "classroom",
+      "aliases": [
+        "2E7",
+        "Sala 2E7"
+      ],
+      "externalCodes": [
+        "2E07",
+        "2E7"
+      ],
+      "polygon": [
+        [
+          574,
+          482
+        ],
+        [
+          624,
+          482
+        ],
+        [
+          624,
+          552
+        ],
+        [
+          574,
+          552
+        ]
+      ],
+      "doors": [
+        [
+          628,
+          517.0
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "2E09",
+      "name": "Sala 2E09",
+      "type": "classroom",
+      "aliases": [
+        "2E9",
+        "Sala 2E9"
+      ],
+      "externalCodes": [
+        "2E09",
+        "2E9"
+      ],
+      "polygon": [
+        [
+          574,
+          560
+        ],
+        [
+          624,
+          560
+        ],
+        [
+          624,
+          630
+        ],
+        [
+          574,
+          630
+        ]
+      ],
+      "doors": [
+        [
+          628,
+          595.0
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "2E11",
+      "name": "Sala 2E11",
+      "type": "classroom",
+      "aliases": [
+        "2E11",
+        "Sala 2E11"
+      ],
+      "externalCodes": [
+        "2E11",
+        "2E11"
+      ],
+      "polygon": [
+        [
+          574,
+          638
+        ],
+        [
+          624,
+          638
+        ],
+        [
+          624,
+          712
+        ],
+        [
+          574,
+          712
+        ]
+      ],
+      "doors": [
+        [
+          628,
+          675.0
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "2E02",
+      "name": "Sala 2E02",
+      "type": "classroom",
+      "aliases": [
+        "2E2"
+      ],
+      "externalCodes": [
+        "2E02",
+        "2E2"
+      ],
+      "polygon": [
+        [
+          655,
+          315
+        ],
+        [
+          723,
+          315
+        ],
+        [
+          723,
+          387
+        ],
+        [
+          655,
+          387
+        ]
+      ],
+      "doors": [
+        [
+          650,
+          351
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "2E04",
+      "name": "Sala 2E04",
+      "type": "classroom",
+      "aliases": [
+        "2E4"
+      ],
+      "externalCodes": [
+        "2E04",
+        "2E4"
+      ],
+      "polygon": [
+        [
+          655,
+          395
+        ],
+        [
+          723,
+          395
+        ],
+        [
+          723,
+          467
+        ],
+        [
+          655,
+          467
+        ]
+      ],
+      "doors": [
+        [
+          650,
+          431
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "2E06",
+      "name": "Sala 2E06",
+      "type": "classroom",
+      "aliases": [
+        "2E6"
+      ],
+      "externalCodes": [
+        "2E06",
+        "2E6"
+      ],
+      "polygon": [
+        [
+          655,
+          475
+        ],
+        [
+          723,
+          475
+        ],
+        [
+          723,
+          547
+        ],
+        [
+          655,
+          547
+        ]
+      ],
+      "doors": [
+        [
+          650,
+          511
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "2E08",
+      "name": "Sala 2E08",
+      "type": "classroom",
+      "aliases": [
+        "2E8"
+      ],
+      "externalCodes": [
+        "2E08",
+        "2E8"
+      ],
+      "polygon": [
+        [
+          655,
+          555
+        ],
+        [
+          723,
+          555
+        ],
+        [
+          723,
+          627
+        ],
+        [
+          655,
+          627
+        ]
+      ],
+      "doors": [
+        [
+          650,
+          591
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "2E10",
+      "name": "Sala 2E10",
+      "type": "classroom",
+      "aliases": [
+        "2E10"
+      ],
+      "externalCodes": [
+        "2E10",
+        "2E10"
+      ],
+      "polygon": [
+        [
+          655,
+          635
+        ],
+        [
+          723,
+          635
+        ],
+        [
+          723,
+          707
+        ],
+        [
+          655,
+          707
+        ]
+      ],
+      "doors": [
+        [
+          650,
+          671
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "2S1",
+      "name": "Sala 2S1",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S1"
+      ],
+      "polygon": [
+        [
+          235,
+          722
+        ],
+        [
+          265,
+          722
+        ],
+        [
+          265,
+          754
+        ],
+        [
+          235,
+          754
+        ]
+      ],
+      "doors": [
+        [
+          250,
+          758
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S3",
+      "name": "Sala 2S3",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S3"
+      ],
+      "polygon": [
+        [
+          268,
+          722
+        ],
+        [
+          298,
+          722
+        ],
+        [
+          298,
+          754
+        ],
+        [
+          268,
+          754
+        ]
+      ],
+      "doors": [
+        [
+          283,
+          758
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S5",
+      "name": "Sala 2S5",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S5"
+      ],
+      "polygon": [
+        [
+          301,
+          722
+        ],
+        [
+          331,
+          722
+        ],
+        [
+          331,
+          754
+        ],
+        [
+          301,
+          754
+        ]
+      ],
+      "doors": [
+        [
+          316,
+          758
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S7",
+      "name": "Sala 2S7",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S7"
+      ],
+      "polygon": [
+        [
+          334,
+          722
+        ],
+        [
+          364,
+          722
+        ],
+        [
+          364,
+          754
+        ],
+        [
+          334,
+          754
+        ]
+      ],
+      "doors": [
+        [
+          349,
+          758
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S9",
+      "name": "Sala 2S9",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S9"
+      ],
+      "polygon": [
+        [
+          367,
+          722
+        ],
+        [
+          397,
+          722
+        ],
+        [
+          397,
+          754
+        ],
+        [
+          367,
+          754
+        ]
+      ],
+      "doors": [
+        [
+          382,
+          758
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S11",
+      "name": "Sala 2S11",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S11"
+      ],
+      "polygon": [
+        [
+          400,
+          722
+        ],
+        [
+          430,
+          722
+        ],
+        [
+          430,
+          754
+        ],
+        [
+          400,
+          754
+        ]
+      ],
+      "doors": [
+        [
+          415,
+          758
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S13",
+      "name": "Sala 2S13",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S13"
+      ],
+      "polygon": [
+        [
+          433,
+          722
+        ],
+        [
+          463,
+          722
+        ],
+        [
+          463,
+          754
+        ],
+        [
+          433,
+          754
+        ]
+      ],
+      "doors": [
+        [
+          448,
+          758
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S15",
+      "name": "Sala 2S15",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S15"
+      ],
+      "polygon": [
+        [
+          466,
+          722
+        ],
+        [
+          496,
+          722
+        ],
+        [
+          496,
+          754
+        ],
+        [
+          466,
+          754
+        ]
+      ],
+      "doors": [
+        [
+          481,
+          758
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S19",
+      "name": "Sala 2S19",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S19"
+      ],
+      "polygon": [
+        [
+          499,
+          722
+        ],
+        [
+          529,
+          722
+        ],
+        [
+          529,
+          754
+        ],
+        [
+          499,
+          754
+        ]
+      ],
+      "doors": [
+        [
+          514,
+          758
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S21",
+      "name": "Sala 2S21",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S21"
+      ],
+      "polygon": [
+        [
+          532,
+          722
+        ],
+        [
+          562,
+          722
+        ],
+        [
+          562,
+          754
+        ],
+        [
+          532,
+          754
+        ]
+      ],
+      "doors": [
+        [
+          547,
+          758
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S2",
+      "name": "Sala 2S2",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S2"
+      ],
+      "polygon": [
+        [
+          235,
+          868
+        ],
+        [
+          263,
+          868
+        ],
+        [
+          263,
+          904
+        ],
+        [
+          235,
+          904
+        ]
+      ],
+      "doors": [
+        [
+          249,
+          864
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S4",
+      "name": "Sala 2S4",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S4"
+      ],
+      "polygon": [
+        [
+          266,
+          868
+        ],
+        [
+          294,
+          868
+        ],
+        [
+          294,
+          904
+        ],
+        [
+          266,
+          904
+        ]
+      ],
+      "doors": [
+        [
+          280,
+          864
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S6",
+      "name": "Sala 2S6",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S6"
+      ],
+      "polygon": [
+        [
+          297,
+          868
+        ],
+        [
+          325,
+          868
+        ],
+        [
+          325,
+          904
+        ],
+        [
+          297,
+          904
+        ]
+      ],
+      "doors": [
+        [
+          311,
+          864
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S8",
+      "name": "Sala 2S8",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S8"
+      ],
+      "polygon": [
+        [
+          328,
+          868
+        ],
+        [
+          356,
+          868
+        ],
+        [
+          356,
+          904
+        ],
+        [
+          328,
+          904
+        ]
+      ],
+      "doors": [
+        [
+          342,
+          864
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S10",
+      "name": "Sala 2S10",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S10"
+      ],
+      "polygon": [
+        [
+          359,
+          868
+        ],
+        [
+          387,
+          868
+        ],
+        [
+          387,
+          904
+        ],
+        [
+          359,
+          904
+        ]
+      ],
+      "doors": [
+        [
+          373,
+          864
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S12",
+      "name": "Sala 2S12",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S12"
+      ],
+      "polygon": [
+        [
+          390,
+          868
+        ],
+        [
+          418,
+          868
+        ],
+        [
+          418,
+          904
+        ],
+        [
+          390,
+          904
+        ]
+      ],
+      "doors": [
+        [
+          404,
+          864
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S14",
+      "name": "Sala 2S14",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S14"
+      ],
+      "polygon": [
+        [
+          421,
+          868
+        ],
+        [
+          449,
+          868
+        ],
+        [
+          449,
+          904
+        ],
+        [
+          421,
+          904
+        ]
+      ],
+      "doors": [
+        [
+          435,
+          864
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S16",
+      "name": "Sala 2S16",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S16"
+      ],
+      "polygon": [
+        [
+          452,
+          868
+        ],
+        [
+          480,
+          868
+        ],
+        [
+          480,
+          904
+        ],
+        [
+          452,
+          904
+        ]
+      ],
+      "doors": [
+        [
+          466,
+          864
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S18",
+      "name": "Sala 2S18",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S18"
+      ],
+      "polygon": [
+        [
+          483,
+          868
+        ],
+        [
+          511,
+          868
+        ],
+        [
+          511,
+          904
+        ],
+        [
+          483,
+          904
+        ]
+      ],
+      "doors": [
+        [
+          497,
+          864
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S20",
+      "name": "Sala 2S20",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S20"
+      ],
+      "polygon": [
+        [
+          514,
+          868
+        ],
+        [
+          542,
+          868
+        ],
+        [
+          542,
+          904
+        ],
+        [
+          514,
+          904
+        ]
+      ],
+      "doors": [
+        [
+          528,
+          864
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "2S22",
+      "name": "Sala 2S22",
+      "type": "office",
+      "aliases": [],
+      "externalCodes": [
+        "2S22"
+      ],
+      "polygon": [
+        [
+          545,
+          868
+        ],
+        [
+          573,
+          868
+        ],
+        [
+          573,
+          904
+        ],
+        [
+          545,
+          904
+        ]
+      ],
+      "doors": [
+        [
+          559,
+          864
+        ]
+      ],
+      "tags": []
+    }
+  ],
+  "pois": [
+    {
+      "id": "e1_p2_wc_w",
+      "name": "WC Oeste (Piso 2)",
+      "category": "wc",
+      "pos": [
+        145,
+        295
+      ],
+      "notes": "",
+      "verified": true
+    },
+    {
+      "id": "e1_p2_wc_ne",
+      "name": "WC Nordeste (Piso 2)",
+      "category": "wc",
+      "pos": [
+        600,
+        112
+      ],
+      "notes": "",
+      "verified": true
+    },
+    {
+      "id": "e1_p2_wc_se",
+      "name": "WC Sudeste (Piso 2)",
+      "category": "wc",
+      "pos": [
+        690,
+        745
+      ],
+      "notes": "",
+      "verified": true
+    },
+    {
+      "id": "e1_p2_wc_sw",
+      "name": "WC Sudoeste (Piso 2)",
+      "category": "wc",
+      "pos": [
+        215,
+        815
+      ],
+      "notes": "",
+      "verified": true
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_se",
+      "kind": "elevator",
+      "pos": [
+        735,
+        810
+      ],
+      "shaftId": "e1_elev_se",
+      "accessible": true,
+      "label": "Elevador Sudeste (Ed. 1)"
+    },
+    {
+      "id": "stairs_se",
+      "kind": "stairs",
+      "pos": [
+        665,
+        760
+      ],
+      "shaftId": "e1_stairs_se",
+      "accessible": false,
+      "label": "Escadas Sudeste (Ed. 1)"
+    },
+    {
+      "id": "stairs_ne",
+      "kind": "stairs",
+      "pos": [
+        655,
+        180
+      ],
+      "shaftId": "e1_stairs_ne",
+      "accessible": false,
+      "label": "Escadas Nordeste (Ed. 1)"
+    },
+    {
+      "id": "stairs_nw",
+      "kind": "stairs",
+      "pos": [
+        160,
+        180
+      ],
+      "shaftId": "e1_stairs_nw",
+      "accessible": false,
+      "label": "Escadas Noroeste (Ed. 1)"
+    }
+  ]
+}

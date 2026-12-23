@@ -1,0 +1,1911 @@
+{
+  "meta": {
+    "campusId": "lisboa",
+    "buildingId": "e2",
+    "floorId": "e2_p4",
+    "level": 4,
+    "code": "Piso 4",
+    "viewBox": {
+      "width": 1120,
+      "height": 700
+    },
+    "metersPerUnit": 0.085,
+    "schematic": false
+  },
+  "outline": [
+    [
+      35,
+      45
+    ],
+    [
+      580,
+      265
+    ],
+    [
+      1085,
+      265
+    ],
+    [
+      1085,
+      535
+    ],
+    [
+      610,
+      535
+    ],
+    [
+      610,
+      675
+    ],
+    [
+      390,
+      675
+    ],
+    [
+      390,
+      480
+    ],
+    [
+      35,
+      480
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        130,
+        385
+      ],
+      [
+        625,
+        385
+      ]
+    ],
+    [
+      [
+        625,
+        385
+      ],
+      [
+        1065,
+        385
+      ]
+    ],
+    [
+      [
+        625,
+        445
+      ],
+      [
+        1065,
+        445
+      ]
+    ],
+    [
+      [
+        625,
+        385
+      ],
+      [
+        625,
+        445
+      ]
+    ],
+    [
+      [
+        800,
+        385
+      ],
+      [
+        800,
+        445
+      ]
+    ],
+    [
+      [
+        965,
+        385
+      ],
+      [
+        965,
+        445
+      ]
+    ],
+    [
+      [
+        515,
+        385
+      ],
+      [
+        515,
+        625
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "B400",
+      "name": "Biblioteca ISCTE-IUL (B400)",
+      "type": "library",
+      "aliases": [
+        "Biblioteca",
+        "Library",
+        "Estudo",
+        "Salas de Grupo",
+        "B400",
+        "B4.00"
+      ],
+      "externalCodes": [
+        "B400",
+        "B4.00"
+      ],
+      "polygon": [
+        [
+          55,
+          65
+        ],
+        [
+          425,
+          205
+        ],
+        [
+          385,
+          375
+        ],
+        [
+          85,
+          375
+        ]
+      ],
+      "doors": [
+        [
+          395,
+          345
+        ],
+        [
+          320,
+          378
+        ]
+      ],
+      "tags": [
+        "quiet_study",
+        "group_study",
+        "power_outlets",
+        "printer"
+      ]
+    },
+    {
+      "code": "LIVRARIA",
+      "name": "Livraria / Bookshop",
+      "type": "service",
+      "aliases": [
+        "Bookshop",
+        "Livraria",
+        "Escolar Editora"
+      ],
+      "externalCodes": [
+        "LIVRARIA"
+      ],
+      "polygon": [
+        [
+          435,
+          395
+        ],
+        [
+          515,
+          395
+        ],
+        [
+          515,
+          490
+        ],
+        [
+          435,
+          490
+        ]
+      ],
+      "doors": [
+        [
+          475,
+          390
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "C4.01",
+      "name": "Sala C4.01",
+      "type": "classroom",
+      "aliases": [
+        "C401"
+      ],
+      "externalCodes": [
+        "C4.01",
+        "C401"
+      ],
+      "polygon": [
+        [
+          435,
+          215
+        ],
+        [
+          495,
+          215
+        ],
+        [
+          495,
+          355
+        ],
+        [
+          435,
+          355
+        ]
+      ],
+      "doors": [
+        [
+          465,
+          360
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "C4.02",
+      "name": "Sala C4.02",
+      "type": "classroom",
+      "aliases": [
+        "C402"
+      ],
+      "externalCodes": [
+        "C4.02",
+        "C402"
+      ],
+      "polygon": [
+        [
+          545,
+          260
+        ],
+        [
+          620,
+          260
+        ],
+        [
+          620,
+          355
+        ],
+        [
+          545,
+          355
+        ]
+      ],
+      "doors": [
+        [
+          582,
+          360
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "C4.03",
+      "name": "Sala C4.03",
+      "type": "classroom",
+      "aliases": [
+        "C403"
+      ],
+      "externalCodes": [
+        "C4.03",
+        "C403"
+      ],
+      "polygon": [
+        [
+          585,
+          405
+        ],
+        [
+          623,
+          405
+        ],
+        [
+          623,
+          470
+        ],
+        [
+          585,
+          470
+        ]
+      ],
+      "doors": [
+        [
+          580,
+          435
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "C4.04",
+      "name": "Sala C4.04",
+      "type": "classroom",
+      "aliases": [
+        "C404"
+      ],
+      "externalCodes": [
+        "C4.04",
+        "C404"
+      ],
+      "polygon": [
+        [
+          585,
+          475
+        ],
+        [
+          623,
+          475
+        ],
+        [
+          623,
+          530
+        ],
+        [
+          585,
+          530
+        ]
+      ],
+      "doors": [
+        [
+          580,
+          502
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "C4.08",
+      "name": "Sala C4.08",
+      "type": "classroom",
+      "aliases": [
+        "C408"
+      ],
+      "externalCodes": [
+        "C4.08",
+        "C408"
+      ],
+      "polygon": [
+        [
+          435,
+          495
+        ],
+        [
+          513,
+          495
+        ],
+        [
+          513,
+          563
+        ],
+        [
+          435,
+          563
+        ]
+      ],
+      "doors": [
+        [
+          515,
+          530
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "C4.07",
+      "name": "Sala C4.07",
+      "type": "classroom",
+      "aliases": [
+        "C407"
+      ],
+      "externalCodes": [
+        "C4.07",
+        "C407"
+      ],
+      "polygon": [
+        [
+          435,
+          570
+        ],
+        [
+          513,
+          570
+        ],
+        [
+          513,
+          658
+        ],
+        [
+          435,
+          658
+        ]
+      ],
+      "doors": [
+        [
+          515,
+          610
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "C4.05",
+      "name": "Sala C4.05",
+      "type": "classroom",
+      "aliases": [
+        "C405"
+      ],
+      "externalCodes": [
+        "C4.05",
+        "C405"
+      ],
+      "polygon": [
+        [
+          540,
+          535
+        ],
+        [
+          615,
+          535
+        ],
+        [
+          615,
+          583
+        ],
+        [
+          540,
+          583
+        ]
+      ],
+      "doors": [
+        [
+          535,
+          558
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "C4.06",
+      "name": "Sala C4.06",
+      "type": "classroom",
+      "aliases": [
+        "C406"
+      ],
+      "externalCodes": [
+        "C4.06",
+        "C406"
+      ],
+      "polygon": [
+        [
+          540,
+          588
+        ],
+        [
+          615,
+          588
+        ],
+        [
+          615,
+          660
+        ],
+        [
+          540,
+          660
+        ]
+      ],
+      "doors": [
+        [
+          535,
+          620
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.01",
+      "name": "Sala D4.01",
+      "type": "classroom",
+      "aliases": [
+        "D401"
+      ],
+      "externalCodes": [
+        "D4.01",
+        "D401"
+      ],
+      "polygon": [
+        [
+          635,
+          295
+        ],
+        [
+          654,
+          295
+        ],
+        [
+          654,
+          373
+        ],
+        [
+          635,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          645.75,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.03",
+      "name": "Sala D4.03",
+      "type": "classroom",
+      "aliases": [
+        "D403"
+      ],
+      "externalCodes": [
+        "D4.03",
+        "D403"
+      ],
+      "polygon": [
+        [
+          656,
+          295
+        ],
+        [
+          676,
+          295
+        ],
+        [
+          676,
+          373
+        ],
+        [
+          656,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          667.25,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.05",
+      "name": "Sala D4.05",
+      "type": "classroom",
+      "aliases": [
+        "D405"
+      ],
+      "externalCodes": [
+        "D4.05",
+        "D405"
+      ],
+      "polygon": [
+        [
+          678,
+          295
+        ],
+        [
+          698,
+          295
+        ],
+        [
+          698,
+          373
+        ],
+        [
+          678,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          688.75,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.07",
+      "name": "Sala D4.07",
+      "type": "classroom",
+      "aliases": [
+        "D407"
+      ],
+      "externalCodes": [
+        "D4.07",
+        "D407"
+      ],
+      "polygon": [
+        [
+          700,
+          295
+        ],
+        [
+          719,
+          295
+        ],
+        [
+          719,
+          373
+        ],
+        [
+          700,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          710.25,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.09",
+      "name": "Sala D4.09",
+      "type": "classroom",
+      "aliases": [
+        "D409"
+      ],
+      "externalCodes": [
+        "D4.09",
+        "D409"
+      ],
+      "polygon": [
+        [
+          721,
+          295
+        ],
+        [
+          740,
+          295
+        ],
+        [
+          740,
+          373
+        ],
+        [
+          721,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          731.75,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.11",
+      "name": "Sala D4.11",
+      "type": "classroom",
+      "aliases": [
+        "D411"
+      ],
+      "externalCodes": [
+        "D4.11",
+        "D411"
+      ],
+      "polygon": [
+        [
+          742,
+          295
+        ],
+        [
+          762,
+          295
+        ],
+        [
+          762,
+          373
+        ],
+        [
+          742,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          753.25,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.13",
+      "name": "Sala D4.13",
+      "type": "classroom",
+      "aliases": [
+        "D413"
+      ],
+      "externalCodes": [
+        "D4.13",
+        "D413"
+      ],
+      "polygon": [
+        [
+          764,
+          295
+        ],
+        [
+          784,
+          295
+        ],
+        [
+          784,
+          373
+        ],
+        [
+          764,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          774.75,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.15",
+      "name": "Sala D4.15",
+      "type": "classroom",
+      "aliases": [
+        "D415"
+      ],
+      "externalCodes": [
+        "D4.15",
+        "D415"
+      ],
+      "polygon": [
+        [
+          786,
+          295
+        ],
+        [
+          805,
+          295
+        ],
+        [
+          805,
+          373
+        ],
+        [
+          786,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          796.25,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.17",
+      "name": "Sala D4.17",
+      "type": "classroom",
+      "aliases": [
+        "D417"
+      ],
+      "externalCodes": [
+        "D4.17",
+        "D417"
+      ],
+      "polygon": [
+        [
+          807,
+          295
+        ],
+        [
+          826,
+          295
+        ],
+        [
+          826,
+          373
+        ],
+        [
+          807,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          817.75,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.19",
+      "name": "Sala D4.19",
+      "type": "classroom",
+      "aliases": [
+        "D419"
+      ],
+      "externalCodes": [
+        "D4.19",
+        "D419"
+      ],
+      "polygon": [
+        [
+          828,
+          295
+        ],
+        [
+          848,
+          295
+        ],
+        [
+          848,
+          373
+        ],
+        [
+          828,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          839.25,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.21",
+      "name": "Sala D4.21",
+      "type": "classroom",
+      "aliases": [
+        "D421"
+      ],
+      "externalCodes": [
+        "D4.21",
+        "D421"
+      ],
+      "polygon": [
+        [
+          850,
+          295
+        ],
+        [
+          870,
+          295
+        ],
+        [
+          870,
+          373
+        ],
+        [
+          850,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          860.75,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.23",
+      "name": "Sala D4.23",
+      "type": "classroom",
+      "aliases": [
+        "D423"
+      ],
+      "externalCodes": [
+        "D4.23",
+        "D423"
+      ],
+      "polygon": [
+        [
+          872,
+          295
+        ],
+        [
+          891,
+          295
+        ],
+        [
+          891,
+          373
+        ],
+        [
+          872,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          882.25,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.25",
+      "name": "Sala D4.25",
+      "type": "classroom",
+      "aliases": [
+        "D425"
+      ],
+      "externalCodes": [
+        "D4.25",
+        "D425"
+      ],
+      "polygon": [
+        [
+          893,
+          295
+        ],
+        [
+          912,
+          295
+        ],
+        [
+          912,
+          373
+        ],
+        [
+          893,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          903.75,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.27",
+      "name": "Sala D4.27",
+      "type": "classroom",
+      "aliases": [
+        "D427"
+      ],
+      "externalCodes": [
+        "D4.27",
+        "D427"
+      ],
+      "polygon": [
+        [
+          914,
+          295
+        ],
+        [
+          934,
+          295
+        ],
+        [
+          934,
+          373
+        ],
+        [
+          914,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          925.25,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.29",
+      "name": "Sala D4.29",
+      "type": "classroom",
+      "aliases": [
+        "D429"
+      ],
+      "externalCodes": [
+        "D4.29",
+        "D429"
+      ],
+      "polygon": [
+        [
+          936,
+          295
+        ],
+        [
+          956,
+          295
+        ],
+        [
+          956,
+          373
+        ],
+        [
+          936,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          946.75,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.31",
+      "name": "Sala D4.31",
+      "type": "classroom",
+      "aliases": [
+        "D431"
+      ],
+      "externalCodes": [
+        "D4.31",
+        "D431"
+      ],
+      "polygon": [
+        [
+          958,
+          295
+        ],
+        [
+          977,
+          295
+        ],
+        [
+          977,
+          373
+        ],
+        [
+          958,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          968.25,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.33",
+      "name": "Sala D4.33",
+      "type": "classroom",
+      "aliases": [
+        "D433"
+      ],
+      "externalCodes": [
+        "D4.33",
+        "D433"
+      ],
+      "polygon": [
+        [
+          979,
+          295
+        ],
+        [
+          998,
+          295
+        ],
+        [
+          998,
+          373
+        ],
+        [
+          979,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          989.75,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.35",
+      "name": "Sala D4.35",
+      "type": "classroom",
+      "aliases": [
+        "D435"
+      ],
+      "externalCodes": [
+        "D4.35",
+        "D435"
+      ],
+      "polygon": [
+        [
+          1000,
+          295
+        ],
+        [
+          1020,
+          295
+        ],
+        [
+          1020,
+          373
+        ],
+        [
+          1000,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          1011.25,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.37",
+      "name": "Sala D4.37",
+      "type": "classroom",
+      "aliases": [
+        "D437"
+      ],
+      "externalCodes": [
+        "D4.37",
+        "D437"
+      ],
+      "polygon": [
+        [
+          1022,
+          295
+        ],
+        [
+          1042,
+          295
+        ],
+        [
+          1042,
+          373
+        ],
+        [
+          1022,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          1032.75,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.39",
+      "name": "Sala D4.39",
+      "type": "classroom",
+      "aliases": [
+        "D439"
+      ],
+      "externalCodes": [
+        "D4.39",
+        "D439"
+      ],
+      "polygon": [
+        [
+          1044,
+          295
+        ],
+        [
+          1063,
+          295
+        ],
+        [
+          1063,
+          373
+        ],
+        [
+          1044,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          1054.25,
+          378
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.02",
+      "name": "Sala D4.02",
+      "type": "classroom",
+      "aliases": [
+        "D402"
+      ],
+      "externalCodes": [
+        "D4.02",
+        "D402"
+      ],
+      "polygon": [
+        [
+          635,
+          455
+        ],
+        [
+          661,
+          455
+        ],
+        [
+          661,
+          523
+        ],
+        [
+          635,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          648.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.04",
+      "name": "Sala D4.04",
+      "type": "classroom",
+      "aliases": [
+        "D404"
+      ],
+      "externalCodes": [
+        "D4.04",
+        "D404"
+      ],
+      "polygon": [
+        [
+          663,
+          455
+        ],
+        [
+          689,
+          455
+        ],
+        [
+          689,
+          523
+        ],
+        [
+          663,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          676.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.06",
+      "name": "Sala D4.06",
+      "type": "classroom",
+      "aliases": [
+        "D406"
+      ],
+      "externalCodes": [
+        "D4.06",
+        "D406"
+      ],
+      "polygon": [
+        [
+          691,
+          455
+        ],
+        [
+          717,
+          455
+        ],
+        [
+          717,
+          523
+        ],
+        [
+          691,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          704.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.08",
+      "name": "Sala D4.08",
+      "type": "classroom",
+      "aliases": [
+        "D408"
+      ],
+      "externalCodes": [
+        "D4.08",
+        "D408"
+      ],
+      "polygon": [
+        [
+          719,
+          455
+        ],
+        [
+          745,
+          455
+        ],
+        [
+          745,
+          523
+        ],
+        [
+          719,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          732.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.10",
+      "name": "Sala D4.10",
+      "type": "classroom",
+      "aliases": [
+        "D410"
+      ],
+      "externalCodes": [
+        "D4.10",
+        "D410"
+      ],
+      "polygon": [
+        [
+          747,
+          455
+        ],
+        [
+          773,
+          455
+        ],
+        [
+          773,
+          523
+        ],
+        [
+          747,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          760.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.12",
+      "name": "Sala D4.12",
+      "type": "classroom",
+      "aliases": [
+        "D412"
+      ],
+      "externalCodes": [
+        "D4.12",
+        "D412"
+      ],
+      "polygon": [
+        [
+          775,
+          455
+        ],
+        [
+          801,
+          455
+        ],
+        [
+          801,
+          523
+        ],
+        [
+          775,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          788.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.14",
+      "name": "Sala D4.14",
+      "type": "classroom",
+      "aliases": [
+        "D414"
+      ],
+      "externalCodes": [
+        "D4.14",
+        "D414"
+      ],
+      "polygon": [
+        [
+          803,
+          455
+        ],
+        [
+          829,
+          455
+        ],
+        [
+          829,
+          523
+        ],
+        [
+          803,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          816.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.16",
+      "name": "Sala D4.16",
+      "type": "classroom",
+      "aliases": [
+        "D416"
+      ],
+      "externalCodes": [
+        "D4.16",
+        "D416"
+      ],
+      "polygon": [
+        [
+          831,
+          455
+        ],
+        [
+          857,
+          455
+        ],
+        [
+          857,
+          523
+        ],
+        [
+          831,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          844.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.18",
+      "name": "Sala D4.18",
+      "type": "classroom",
+      "aliases": [
+        "D418"
+      ],
+      "externalCodes": [
+        "D4.18",
+        "D418"
+      ],
+      "polygon": [
+        [
+          859,
+          455
+        ],
+        [
+          885,
+          455
+        ],
+        [
+          885,
+          523
+        ],
+        [
+          859,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          872.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.20",
+      "name": "Sala D4.20",
+      "type": "classroom",
+      "aliases": [
+        "D420"
+      ],
+      "externalCodes": [
+        "D4.20",
+        "D420"
+      ],
+      "polygon": [
+        [
+          887,
+          455
+        ],
+        [
+          913,
+          455
+        ],
+        [
+          913,
+          523
+        ],
+        [
+          887,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          900.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.22",
+      "name": "Sala D4.22",
+      "type": "classroom",
+      "aliases": [
+        "D422"
+      ],
+      "externalCodes": [
+        "D4.22",
+        "D422"
+      ],
+      "polygon": [
+        [
+          915,
+          455
+        ],
+        [
+          941,
+          455
+        ],
+        [
+          941,
+          523
+        ],
+        [
+          915,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          928.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.24",
+      "name": "Sala D4.24",
+      "type": "classroom",
+      "aliases": [
+        "D424"
+      ],
+      "externalCodes": [
+        "D4.24",
+        "D424"
+      ],
+      "polygon": [
+        [
+          943,
+          455
+        ],
+        [
+          969,
+          455
+        ],
+        [
+          969,
+          523
+        ],
+        [
+          943,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          956.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.26",
+      "name": "Sala D4.26",
+      "type": "classroom",
+      "aliases": [
+        "D426"
+      ],
+      "externalCodes": [
+        "D4.26",
+        "D426"
+      ],
+      "polygon": [
+        [
+          971,
+          455
+        ],
+        [
+          997,
+          455
+        ],
+        [
+          997,
+          523
+        ],
+        [
+          971,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          984.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.28",
+      "name": "Sala D4.28",
+      "type": "classroom",
+      "aliases": [
+        "D428"
+      ],
+      "externalCodes": [
+        "D4.28",
+        "D428"
+      ],
+      "polygon": [
+        [
+          999,
+          455
+        ],
+        [
+          1025,
+          455
+        ],
+        [
+          1025,
+          523
+        ],
+        [
+          999,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          1012.0,
+          450
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D4.30",
+      "name": "Sala D4.30",
+      "type": "classroom",
+      "aliases": [
+        "D430"
+      ],
+      "externalCodes": [
+        "D4.30",
+        "D430"
+      ],
+      "polygon": [
+        [
+          1027,
+          455
+        ],
+        [
+          1053,
+          455
+        ],
+        [
+          1053,
+          523
+        ],
+        [
+          1027,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          1040.0,
+          450
+        ]
+      ],
+      "tags": []
+    }
+  ],
+  "pois": [
+    {
+      "id": "e2_p4_printer",
+      "name": "Impressoras / Digitalização (Biblioteca)",
+      "category": "printer",
+      "pos": [
+        380,
+        385
+      ],
+      "notes": "Acesso com cartão Iscte",
+      "verified": true
+    },
+    {
+      "id": "e2_p4_outlets",
+      "name": "Tomadas & Salas de Grupo (Biblioteca)",
+      "category": "power_outlets",
+      "pos": [
+        310,
+        385
+      ],
+      "notes": "Requisitável online",
+      "verified": true
+    },
+    {
+      "id": "e2_p4_wc_c",
+      "name": "WC Bloco C (Piso 4)",
+      "category": "wc",
+      "pos": [
+        515,
+        355
+      ],
+      "notes": "",
+      "verified": true
+    },
+    {
+      "id": "e2_p4_wc_d1",
+      "name": "WC Bloco D Oeste (Piso 4)",
+      "category": "wc",
+      "pos": [
+        785,
+        415
+      ],
+      "notes": "",
+      "verified": true
+    },
+    {
+      "id": "e2_p4_wc_d2",
+      "name": "WC Bloco D Este (Piso 4)",
+      "category": "wc",
+      "pos": [
+        905,
+        415
+      ],
+      "notes": "",
+      "verified": true
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_c",
+      "kind": "elevator",
+      "pos": [
+        540,
+        445
+      ],
+      "shaftId": "e2_elev_c",
+      "accessible": true,
+      "label": "Elevador Bloco C (Ed. 2)"
+    },
+    {
+      "id": "stairs_c",
+      "kind": "stairs",
+      "pos": [
+        505,
+        505
+      ],
+      "shaftId": "e2_stairs_c",
+      "accessible": false,
+      "label": "Escadas Bloco C (Ed. 2)"
+    },
+    {
+      "id": "elev_d",
+      "kind": "elevator",
+      "pos": [
+        855,
+        415
+      ],
+      "shaftId": "e2_elev_d",
+      "accessible": true,
+      "label": "Elevador Bloco D (Ed. 2)"
+    },
+    {
+      "id": "stairs_d",
+      "kind": "stairs",
+      "pos": [
+        800,
+        415
+      ],
+      "shaftId": "e2_stairs_d",
+      "accessible": false,
+      "label": "Escadas Bloco D (Ed. 2)"
+    }
+  ]
+}

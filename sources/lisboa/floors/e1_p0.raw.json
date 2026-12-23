@@ -1,0 +1,1153 @@
+{
+  "meta": {
+    "campusId": "lisboa",
+    "buildingId": "e1",
+    "floorId": "e1_p0",
+    "level": 0,
+    "code": "Piso 0",
+    "viewBox": {
+      "width": 840,
+      "height": 960
+    },
+    "metersPerUnit": 0.09,
+    "schematic": false
+  },
+  "outline": [
+    [
+      50,
+      40
+    ],
+    [
+      790,
+      40
+    ],
+    [
+      790,
+      920
+    ],
+    [
+      50,
+      920
+    ]
+  ],
+  "courtyards": [
+    [
+      [
+        230,
+        250
+      ],
+      [
+        590,
+        250
+      ],
+      [
+        590,
+        720
+      ],
+      [
+        230,
+        720
+      ]
+    ]
+  ],
+  "corridors": [
+    [
+      [
+        185,
+        210
+      ],
+      [
+        635,
+        210
+      ],
+      [
+        635,
+        760
+      ],
+      [
+        185,
+        760
+      ],
+      [
+        185,
+        210
+      ]
+    ],
+    [
+      [
+        185,
+        210
+      ],
+      [
+        140,
+        160
+      ]
+    ],
+    [
+      [
+        635,
+        210
+      ],
+      [
+        670,
+        160
+      ]
+    ],
+    [
+      [
+        635,
+        760
+      ],
+      [
+        735,
+        810
+      ]
+    ],
+    [
+      [
+        635,
+        580
+      ],
+      [
+        770,
+        580
+      ]
+    ],
+    [
+      [
+        185,
+        760
+      ],
+      [
+        140,
+        810
+      ]
+    ],
+    [
+      [
+        600,
+        760
+      ],
+      [
+        600,
+        900
+      ]
+    ],
+    [
+      [
+        280,
+        145
+      ],
+      [
+        280,
+        210
+      ]
+    ],
+    [
+      [
+        592,
+        145
+      ],
+      [
+        592,
+        210
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "AUD_LAGINHA",
+      "name": "Auditório J.J. Laginha",
+      "type": "auditorium",
+      "aliases": [
+        "Aud Laginha",
+        "J.J. Laginha",
+        "Laginha",
+        "Auditorio JJ Laginha"
+      ],
+      "externalCodes": [
+        "AUD_LAGINHA",
+        "JJ Laginha"
+      ],
+      "polygon": [
+        [
+          630,
+          55
+        ],
+        [
+          780,
+          55
+        ],
+        [
+          780,
+          200
+        ],
+        [
+          680,
+          200
+        ],
+        [
+          630,
+          155
+        ]
+      ],
+      "doors": [
+        [
+          650,
+          185
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0N12",
+      "name": "Associação de Estudantes (AEISCTE) — 0N12",
+      "type": "service",
+      "aliases": [
+        "AE",
+        "AEISCTE",
+        "Associacao de Estudantes",
+        "0N12"
+      ],
+      "externalCodes": [
+        "0N12"
+      ],
+      "polygon": [
+        [
+          225,
+          60
+        ],
+        [
+          335,
+          60
+        ],
+        [
+          335,
+          145
+        ],
+        [
+          225,
+          145
+        ]
+      ],
+      "doors": [
+        [
+          280,
+          145
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "E1_BAR_N",
+      "name": "Bar AE / Refeições Norte",
+      "type": "food",
+      "aliases": [
+        "Bar AE",
+        "Cafetaria Ed1",
+        "Refeicoes Norte",
+        "Comida"
+      ],
+      "externalCodes": [
+        "BAR_AE_E1"
+      ],
+      "polygon": [
+        [
+          345,
+          95
+        ],
+        [
+          555,
+          95
+        ],
+        [
+          555,
+          195
+        ],
+        [
+          345,
+          195
+        ]
+      ],
+      "doors": [
+        [
+          450,
+          195
+        ]
+      ],
+      "tags": [
+        "food",
+        "microwave"
+      ]
+    },
+    {
+      "code": "E1_ESP_EST",
+      "name": "Espaço Estudante",
+      "type": "service",
+      "aliases": [
+        "Espaco Estudante",
+        "Apoio Estudante"
+      ],
+      "externalCodes": [
+        "ESPACO_ESTUDANTE"
+      ],
+      "polygon": [
+        [
+          560,
+          60
+        ],
+        [
+          625,
+          60
+        ],
+        [
+          625,
+          145
+        ],
+        [
+          560,
+          145
+        ]
+      ],
+      "doors": [
+        [
+          592,
+          145
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0E2",
+      "name": "0E2 — Núcleos de Estudantes",
+      "type": "office",
+      "aliases": [
+        "0E02",
+        "Nucleos de Estudantes"
+      ],
+      "externalCodes": [
+        "0E2",
+        "0E02"
+      ],
+      "polygon": [
+        [
+          655,
+          305
+        ],
+        [
+          770,
+          305
+        ],
+        [
+          770,
+          395
+        ],
+        [
+          655,
+          395
+        ]
+      ],
+      "doors": [
+        [
+          655,
+          350
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0E3",
+      "name": "Sala 0E3",
+      "type": "classroom",
+      "aliases": [
+        "0E03"
+      ],
+      "externalCodes": [
+        "0E3",
+        "0E03"
+      ],
+      "polygon": [
+        [
+          655,
+          405
+        ],
+        [
+          710,
+          405
+        ],
+        [
+          710,
+          485
+        ],
+        [
+          655,
+          485
+        ]
+      ],
+      "doors": [
+        [
+          655,
+          445
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0E4",
+      "name": "0E4 — Tuna Académica (TAISCTE)",
+      "type": "office",
+      "aliases": [
+        "0E04",
+        "TAISCTE",
+        "Tuna"
+      ],
+      "externalCodes": [
+        "0E4",
+        "0E04"
+      ],
+      "polygon": [
+        [
+          715,
+          405
+        ],
+        [
+          770,
+          405
+        ],
+        [
+          770,
+          485
+        ],
+        [
+          715,
+          485
+        ]
+      ],
+      "doors": [
+        [
+          715,
+          445
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0E1",
+      "name": "Sala 0E1",
+      "type": "classroom",
+      "aliases": [
+        "0E01"
+      ],
+      "externalCodes": [
+        "0E1",
+        "0E01"
+      ],
+      "polygon": [
+        [
+          655,
+          620
+        ],
+        [
+          710,
+          620
+        ],
+        [
+          710,
+          675
+        ],
+        [
+          655,
+          675
+        ]
+      ],
+      "doors": [
+        [
+          655,
+          645
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0E5",
+      "name": "0E5 — Núcleo de Estudantes Africanos (NEA)",
+      "type": "office",
+      "aliases": [
+        "0E05",
+        "NEA"
+      ],
+      "externalCodes": [
+        "0E5",
+        "0E05"
+      ],
+      "polygon": [
+        [
+          715,
+          620
+        ],
+        [
+          770,
+          620
+        ],
+        [
+          770,
+          675
+        ],
+        [
+          715,
+          675
+        ]
+      ],
+      "doors": [
+        [
+          715,
+          645
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "SAMS",
+      "name": "Clínica SAMS-ISCTE (Porta Este)",
+      "type": "service",
+      "aliases": [
+        "Clinica",
+        "SAMS",
+        "Saude",
+        "Enfermaria"
+      ],
+      "externalCodes": [
+        "SAMS"
+      ],
+      "polygon": [
+        [
+          715,
+          520
+        ],
+        [
+          780,
+          520
+        ],
+        [
+          780,
+          565
+        ],
+        [
+          715,
+          565
+        ]
+      ],
+      "doors": [
+        [
+          715,
+          550
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "E1_BAR_S",
+      "name": "Espaço Refeições Sul",
+      "type": "food",
+      "aliases": [
+        "Refeicoes Sul",
+        "Cafetaria Sul",
+        "Micro-ondas Ed1"
+      ],
+      "externalCodes": [
+        "E1_REF_SUL"
+      ],
+      "polygon": [
+        [
+          355,
+          785
+        ],
+        [
+          555,
+          785
+        ],
+        [
+          555,
+          895
+        ],
+        [
+          355,
+          895
+        ]
+      ],
+      "doors": [
+        [
+          455,
+          785
+        ]
+      ],
+      "tags": [
+        "food",
+        "microwave"
+      ]
+    },
+    {
+      "code": "0S1",
+      "name": "Sala 0S1",
+      "type": "classroom",
+      "aliases": [
+        "0S01"
+      ],
+      "externalCodes": [
+        "0S1",
+        "0S01"
+      ],
+      "polygon": [
+        [
+          250,
+          725
+        ],
+        [
+          330,
+          725
+        ],
+        [
+          330,
+          790
+        ],
+        [
+          250,
+          790
+        ]
+      ],
+      "doors": [
+        [
+          290,
+          760
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0S2",
+      "name": "Sala 0S2",
+      "type": "classroom",
+      "aliases": [
+        "0S02"
+      ],
+      "externalCodes": [
+        "0S2",
+        "0S02"
+      ],
+      "polygon": [
+        [
+          250,
+          815
+        ],
+        [
+          345,
+          815
+        ],
+        [
+          345,
+          900
+        ],
+        [
+          250,
+          900
+        ]
+      ],
+      "doors": [
+        [
+          295,
+          815
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0S5",
+      "name": "Reprografia (junto a 0S05)",
+      "type": "service",
+      "aliases": [
+        "Reprografia",
+        "Impressora",
+        "Fotocopias",
+        "0S05",
+        "0S5"
+      ],
+      "externalCodes": [
+        "0S5",
+        "0S05"
+      ],
+      "polygon": [
+        [
+          565,
+          785
+        ],
+        [
+          630,
+          785
+        ],
+        [
+          630,
+          850
+        ],
+        [
+          565,
+          850
+        ]
+      ],
+      "doors": [
+        [
+          595,
+          785
+        ]
+      ],
+      "tags": [
+        "printer"
+      ]
+    },
+    {
+      "code": "0S08",
+      "name": "Sala 0S08",
+      "type": "classroom",
+      "aliases": [
+        "0S8"
+      ],
+      "externalCodes": [
+        "0S08",
+        "0S8"
+      ],
+      "polygon": [
+        [
+          565,
+          855
+        ],
+        [
+          630,
+          855
+        ],
+        [
+          630,
+          905
+        ],
+        [
+          565,
+          905
+        ]
+      ],
+      "doors": [
+        [
+          595,
+          855
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0W8",
+      "name": "Sala 0W8",
+      "type": "office",
+      "aliases": [
+        "0W08"
+      ],
+      "externalCodes": [
+        "0W8",
+        "0W08"
+      ],
+      "polygon": [
+        [
+          105,
+          215
+        ],
+        [
+          165,
+          215
+        ],
+        [
+          165,
+          271
+        ],
+        [
+          105,
+          271
+        ]
+      ],
+      "doors": [
+        [
+          165,
+          243
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0W7",
+      "name": "Sala 0W7",
+      "type": "office",
+      "aliases": [
+        "0W07"
+      ],
+      "externalCodes": [
+        "0W7",
+        "0W07"
+      ],
+      "polygon": [
+        [
+          105,
+          279
+        ],
+        [
+          165,
+          279
+        ],
+        [
+          165,
+          335
+        ],
+        [
+          105,
+          335
+        ]
+      ],
+      "doors": [
+        [
+          165,
+          307
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0W6",
+      "name": "Sala 0W6",
+      "type": "office",
+      "aliases": [
+        "0W06"
+      ],
+      "externalCodes": [
+        "0W6",
+        "0W06"
+      ],
+      "polygon": [
+        [
+          105,
+          343
+        ],
+        [
+          165,
+          343
+        ],
+        [
+          165,
+          399
+        ],
+        [
+          105,
+          399
+        ]
+      ],
+      "doors": [
+        [
+          165,
+          371
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0W5",
+      "name": "Sala 0W5",
+      "type": "office",
+      "aliases": [
+        "0W05"
+      ],
+      "externalCodes": [
+        "0W5",
+        "0W05"
+      ],
+      "polygon": [
+        [
+          105,
+          407
+        ],
+        [
+          165,
+          407
+        ],
+        [
+          165,
+          463
+        ],
+        [
+          105,
+          463
+        ]
+      ],
+      "doors": [
+        [
+          165,
+          435
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0W4",
+      "name": "Sala 0W4",
+      "type": "office",
+      "aliases": [
+        "0W04"
+      ],
+      "externalCodes": [
+        "0W4",
+        "0W04"
+      ],
+      "polygon": [
+        [
+          105,
+          471
+        ],
+        [
+          165,
+          471
+        ],
+        [
+          165,
+          527
+        ],
+        [
+          105,
+          527
+        ]
+      ],
+      "doors": [
+        [
+          165,
+          499
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0W3",
+      "name": "Sala 0W3",
+      "type": "office",
+      "aliases": [
+        "0W03"
+      ],
+      "externalCodes": [
+        "0W3",
+        "0W03"
+      ],
+      "polygon": [
+        [
+          105,
+          535
+        ],
+        [
+          165,
+          535
+        ],
+        [
+          165,
+          591
+        ],
+        [
+          105,
+          591
+        ]
+      ],
+      "doors": [
+        [
+          165,
+          563
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0W2",
+      "name": "Sala 0W2",
+      "type": "office",
+      "aliases": [
+        "0W02"
+      ],
+      "externalCodes": [
+        "0W2",
+        "0W02"
+      ],
+      "polygon": [
+        [
+          105,
+          599
+        ],
+        [
+          165,
+          599
+        ],
+        [
+          165,
+          655
+        ],
+        [
+          105,
+          655
+        ]
+      ],
+      "doors": [
+        [
+          165,
+          627
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "0W1",
+      "name": "Sala 0W1",
+      "type": "office",
+      "aliases": [
+        "0W01"
+      ],
+      "externalCodes": [
+        "0W1",
+        "0W01"
+      ],
+      "polygon": [
+        [
+          105,
+          663
+        ],
+        [
+          165,
+          663
+        ],
+        [
+          165,
+          719
+        ],
+        [
+          105,
+          719
+        ]
+      ],
+      "doors": [
+        [
+          165,
+          691
+        ]
+      ],
+      "tags": []
+    }
+  ],
+  "pois": [
+    {
+      "id": "e1_p0_wc_w",
+      "name": "WC Oeste (Piso 0)",
+      "category": "wc",
+      "pos": [
+        145,
+        315
+      ],
+      "notes": "",
+      "verified": true
+    },
+    {
+      "id": "e1_p0_wc_ne",
+      "name": "WC Nordeste (Piso 0)",
+      "category": "wc",
+      "pos": [
+        610,
+        170
+      ],
+      "notes": "",
+      "verified": true
+    },
+    {
+      "id": "e1_p0_wc_se",
+      "name": "WC Sudeste (Piso 0)",
+      "category": "wc",
+      "pos": [
+        690,
+        735
+      ],
+      "notes": "",
+      "verified": true
+    },
+    {
+      "id": "e1_p0_micro",
+      "name": "Micro-ondas / Refeições Sul",
+      "category": "microwave",
+      "pos": [
+        455,
+        775
+      ],
+      "notes": "Espaço refeições Piso 0",
+      "verified": true
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_se",
+      "kind": "elevator",
+      "pos": [
+        735,
+        810
+      ],
+      "shaftId": "e1_elev_se",
+      "accessible": true,
+      "label": "Elevador Sudeste (Ed. 1)"
+    },
+    {
+      "id": "stairs_se",
+      "kind": "stairs",
+      "pos": [
+        665,
+        760
+      ],
+      "shaftId": "e1_stairs_se",
+      "accessible": false,
+      "label": "Escadas Sudeste (Ed. 1)"
+    },
+    {
+      "id": "stairs_ne",
+      "kind": "stairs",
+      "pos": [
+        655,
+        180
+      ],
+      "shaftId": "e1_stairs_ne",
+      "accessible": false,
+      "label": "Escadas Nordeste (Ed. 1)"
+    },
+    {
+      "id": "stairs_nw",
+      "kind": "stairs",
+      "pos": [
+        160,
+        180
+      ],
+      "shaftId": "e1_stairs_nw",
+      "accessible": false,
+      "label": "Escadas Noroeste (Ed. 1)"
+    },
+    {
+      "id": "ent_east",
+      "kind": "outdoor_link",
+      "pos": [
+        765,
+        580
+      ],
+      "linkId": "outdoor_e1_p0_east",
+      "accessible": true,
+      "label": "Porta Este (Praça Central)"
+    },
+    {
+      "id": "ent_south",
+      "kind": "entrance",
+      "pos": [
+        600,
+        895
+      ],
+      "accessible": true,
+      "label": "Entrada Sul (Ed. 1)"
+    }
+  ]
+}

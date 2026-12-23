@@ -1,0 +1,1142 @@
+{
+  "meta": {
+    "campusId": "lisboa",
+    "buildingId": "e2",
+    "floorId": "e2_p1",
+    "level": 1,
+    "code": "Piso 1",
+    "viewBox": {
+      "width": 1120,
+      "height": 700
+    },
+    "metersPerUnit": 0.085,
+    "schematic": false
+  },
+  "outline": [
+    [
+      35,
+      45
+    ],
+    [
+      580,
+      265
+    ],
+    [
+      1085,
+      265
+    ],
+    [
+      1085,
+      535
+    ],
+    [
+      610,
+      535
+    ],
+    [
+      610,
+      675
+    ],
+    [
+      390,
+      675
+    ],
+    [
+      390,
+      480
+    ],
+    [
+      35,
+      480
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        130,
+        385
+      ],
+      [
+        625,
+        385
+      ]
+    ],
+    [
+      [
+        625,
+        385
+      ],
+      [
+        1065,
+        385
+      ]
+    ],
+    [
+      [
+        625,
+        445
+      ],
+      [
+        1065,
+        445
+      ]
+    ],
+    [
+      [
+        625,
+        385
+      ],
+      [
+        625,
+        445
+      ]
+    ],
+    [
+      [
+        800,
+        385
+      ],
+      [
+        800,
+        445
+      ]
+    ],
+    [
+      [
+        965,
+        385
+      ],
+      [
+        965,
+        445
+      ]
+    ],
+    [
+      [
+        515,
+        385
+      ],
+      [
+        515,
+        625
+      ]
+    ],
+    [
+      [
+        180,
+        240
+      ],
+      [
+        180,
+        385
+      ]
+    ],
+    [
+      [
+        310,
+        280
+      ],
+      [
+        310,
+        385
+      ]
+    ],
+    [
+      [
+        245,
+        385
+      ],
+      [
+        245,
+        485
+      ]
+    ],
+    [
+      [
+        350,
+        385
+      ],
+      [
+        350,
+        540
+      ]
+    ],
+    [
+      [
+        585,
+        250
+      ],
+      [
+        585,
+        385
+      ]
+    ],
+    [
+      [
+        515,
+        625
+      ],
+      [
+        515,
+        670
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "GRANDE_AUD",
+      "name": "Grande Auditório",
+      "type": "auditorium",
+      "aliases": [
+        "Grande Auditorio",
+        "GA",
+        "Auditorio Grande"
+      ],
+      "externalCodes": [
+        "GRANDE_AUD",
+        "GA"
+      ],
+      "polygon": [
+        [
+          70,
+          485
+        ],
+        [
+          335,
+          485
+        ],
+        [
+          275,
+          660
+        ],
+        [
+          70,
+          660
+        ]
+      ],
+      "doors": [
+        [
+          245,
+          485
+        ],
+        [
+          335,
+          540
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "B1.03",
+      "name": "Auditório B1.03",
+      "type": "auditorium",
+      "aliases": [
+        "B103"
+      ],
+      "externalCodes": [
+        "B1.03",
+        "B103"
+      ],
+      "polygon": [
+        [
+          65,
+          65
+        ],
+        [
+          235,
+          130
+        ],
+        [
+          205,
+          245
+        ],
+        [
+          65,
+          215
+        ]
+      ],
+      "doors": [
+        [
+          180,
+          240
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "B1.04",
+      "name": "Auditório B1.04",
+      "type": "auditorium",
+      "aliases": [
+        "B104"
+      ],
+      "externalCodes": [
+        "B1.04",
+        "B104"
+      ],
+      "polygon": [
+        [
+          65,
+          255
+        ],
+        [
+          210,
+          255
+        ],
+        [
+          210,
+          370
+        ],
+        [
+          65,
+          370
+        ]
+      ],
+      "doors": [
+        [
+          210,
+          315
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "B1.02",
+      "name": "Sala B1.02",
+      "type": "classroom",
+      "aliases": [
+        "B102"
+      ],
+      "externalCodes": [
+        "B1.02",
+        "B102"
+      ],
+      "polygon": [
+        [
+          235,
+          145
+        ],
+        [
+          320,
+          145
+        ],
+        [
+          320,
+          275
+        ],
+        [
+          235,
+          275
+        ]
+      ],
+      "doors": [
+        [
+          275,
+          275
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "B1.01",
+      "name": "Sala B1.01",
+      "type": "classroom",
+      "aliases": [
+        "B101"
+      ],
+      "externalCodes": [
+        "B1.01",
+        "B101"
+      ],
+      "polygon": [
+        [
+          330,
+          180
+        ],
+        [
+          415,
+          180
+        ],
+        [
+          415,
+          310
+        ],
+        [
+          330,
+          310
+        ]
+      ],
+      "doors": [
+        [
+          370,
+          310
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "EXP_E2",
+      "name": "Área de Exposição",
+      "type": "study",
+      "aliases": [
+        "Exposicao",
+        "Exposition area"
+      ],
+      "externalCodes": [
+        "EXP_E2"
+      ],
+      "polygon": [
+        [
+          225,
+          315
+        ],
+        [
+          400,
+          315
+        ],
+        [
+          400,
+          370
+        ],
+        [
+          225,
+          370
+        ]
+      ],
+      "doors": [
+        [
+          310,
+          375
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "C1.01",
+      "name": "Sala C1.01",
+      "type": "classroom",
+      "aliases": [
+        "C101"
+      ],
+      "externalCodes": [
+        "C1.01",
+        "C101"
+      ],
+      "polygon": [
+        [
+          425,
+          215
+        ],
+        [
+          487,
+          215
+        ],
+        [
+          487,
+          340
+        ],
+        [
+          425,
+          340
+        ]
+      ],
+      "doors": [
+        [
+          455,
+          345
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "C1.04",
+      "name": "Sala C1.04",
+      "type": "classroom",
+      "aliases": [
+        "C104"
+      ],
+      "externalCodes": [
+        "C1.04",
+        "C104"
+      ],
+      "polygon": [
+        [
+          425,
+          540
+        ],
+        [
+          500,
+          540
+        ],
+        [
+          500,
+          660
+        ],
+        [
+          425,
+          660
+        ]
+      ],
+      "doors": [
+        [
+          500,
+          595
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "C1.03",
+      "name": "Sala C1.03",
+      "type": "classroom",
+      "aliases": [
+        "C103"
+      ],
+      "externalCodes": [
+        "C1.03",
+        "C103"
+      ],
+      "polygon": [
+        [
+          535,
+          540
+        ],
+        [
+          610,
+          540
+        ],
+        [
+          610,
+          660
+        ],
+        [
+          535,
+          660
+        ]
+      ],
+      "doors": [
+        [
+          535,
+          595
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "D1.01",
+      "name": "Lab. Informática D1.01",
+      "type": "lab",
+      "aliases": [
+        "D101",
+        "Lab Informatica"
+      ],
+      "externalCodes": [
+        "D1.01",
+        "D101"
+      ],
+      "polygon": [
+        [
+          635,
+          295
+        ],
+        [
+          703,
+          295
+        ],
+        [
+          703,
+          373
+        ],
+        [
+          635,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          669,
+          378
+        ]
+      ],
+      "tags": [
+        "power_outlets",
+        "group_study"
+      ]
+    },
+    {
+      "code": "D1.03",
+      "name": "Lab. Informática D1.03",
+      "type": "lab",
+      "aliases": [
+        "D103",
+        "Lab Informatica"
+      ],
+      "externalCodes": [
+        "D1.03",
+        "D103"
+      ],
+      "polygon": [
+        [
+          707,
+          295
+        ],
+        [
+          775,
+          295
+        ],
+        [
+          775,
+          373
+        ],
+        [
+          707,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          741,
+          378
+        ]
+      ],
+      "tags": [
+        "power_outlets",
+        "group_study"
+      ]
+    },
+    {
+      "code": "D1.05",
+      "name": "Sala D1.05",
+      "type": "classroom",
+      "aliases": [
+        "D105",
+        ""
+      ],
+      "externalCodes": [
+        "D1.05",
+        "D105"
+      ],
+      "polygon": [
+        [
+          779,
+          295
+        ],
+        [
+          847,
+          295
+        ],
+        [
+          847,
+          373
+        ],
+        [
+          779,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          813,
+          378
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "D1.07",
+      "name": "Sala D1.07",
+      "type": "classroom",
+      "aliases": [
+        "D107",
+        ""
+      ],
+      "externalCodes": [
+        "D1.07",
+        "D107"
+      ],
+      "polygon": [
+        [
+          851,
+          295
+        ],
+        [
+          919,
+          295
+        ],
+        [
+          919,
+          373
+        ],
+        [
+          851,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          885,
+          378
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "D1.09",
+      "name": "Sala D1.09",
+      "type": "classroom",
+      "aliases": [
+        "D109",
+        ""
+      ],
+      "externalCodes": [
+        "D1.09",
+        "D109"
+      ],
+      "polygon": [
+        [
+          923,
+          295
+        ],
+        [
+          991,
+          295
+        ],
+        [
+          991,
+          373
+        ],
+        [
+          923,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          957,
+          378
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "D1.11",
+      "name": "Sala D1.11",
+      "type": "classroom",
+      "aliases": [
+        "D111",
+        ""
+      ],
+      "externalCodes": [
+        "D1.11",
+        "D111"
+      ],
+      "polygon": [
+        [
+          995,
+          295
+        ],
+        [
+          1063,
+          295
+        ],
+        [
+          1063,
+          373
+        ],
+        [
+          995,
+          373
+        ]
+      ],
+      "doors": [
+        [
+          1029,
+          378
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "D1.02",
+      "name": "Lab. Informática D1.02",
+      "type": "lab",
+      "aliases": [
+        "D102",
+        "Lab Informatica"
+      ],
+      "externalCodes": [
+        "D1.02",
+        "D102"
+      ],
+      "polygon": [
+        [
+          635,
+          455
+        ],
+        [
+          693,
+          455
+        ],
+        [
+          693,
+          523
+        ],
+        [
+          635,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          664,
+          450
+        ]
+      ],
+      "tags": [
+        "power_outlets",
+        "group_study"
+      ]
+    },
+    {
+      "code": "D1.04",
+      "name": "Lab. Informática D1.04",
+      "type": "lab",
+      "aliases": [
+        "D104",
+        "Lab Informatica"
+      ],
+      "externalCodes": [
+        "D1.04",
+        "D104"
+      ],
+      "polygon": [
+        [
+          697,
+          455
+        ],
+        [
+          755,
+          455
+        ],
+        [
+          755,
+          523
+        ],
+        [
+          697,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          726,
+          450
+        ]
+      ],
+      "tags": [
+        "power_outlets",
+        "group_study"
+      ]
+    },
+    {
+      "code": "D1.06",
+      "name": "Sala D1.06",
+      "type": "classroom",
+      "aliases": [
+        "D106",
+        ""
+      ],
+      "externalCodes": [
+        "D1.06",
+        "D106"
+      ],
+      "polygon": [
+        [
+          759,
+          455
+        ],
+        [
+          817,
+          455
+        ],
+        [
+          817,
+          523
+        ],
+        [
+          759,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          788,
+          450
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "D1.08",
+      "name": "Sala D1.08",
+      "type": "classroom",
+      "aliases": [
+        "D108",
+        ""
+      ],
+      "externalCodes": [
+        "D1.08",
+        "D108"
+      ],
+      "polygon": [
+        [
+          821,
+          455
+        ],
+        [
+          879,
+          455
+        ],
+        [
+          879,
+          523
+        ],
+        [
+          821,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          850,
+          450
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "D1.10",
+      "name": "Sala D1.10",
+      "type": "classroom",
+      "aliases": [
+        "D110",
+        ""
+      ],
+      "externalCodes": [
+        "D1.10",
+        "D110"
+      ],
+      "polygon": [
+        [
+          883,
+          455
+        ],
+        [
+          941,
+          455
+        ],
+        [
+          941,
+          523
+        ],
+        [
+          883,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          912,
+          450
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "D1.12",
+      "name": "Sala D1.12",
+      "type": "classroom",
+      "aliases": [
+        "D112",
+        ""
+      ],
+      "externalCodes": [
+        "D1.12",
+        "D112"
+      ],
+      "polygon": [
+        [
+          945,
+          455
+        ],
+        [
+          1003,
+          455
+        ],
+        [
+          1003,
+          523
+        ],
+        [
+          945,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          974,
+          450
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    },
+    {
+      "code": "D1.14",
+      "name": "Sala D1.14",
+      "type": "classroom",
+      "aliases": [
+        "D114",
+        ""
+      ],
+      "externalCodes": [
+        "D1.14",
+        "D114"
+      ],
+      "polygon": [
+        [
+          1007,
+          455
+        ],
+        [
+          1065,
+          455
+        ],
+        [
+          1065,
+          523
+        ],
+        [
+          1007,
+          523
+        ]
+      ],
+      "doors": [
+        [
+          1036,
+          450
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "id": "e2_p1_rec",
+      "name": "Receção Edifício 2",
+      "category": "info",
+      "pos": [
+        515,
+        315
+      ],
+      "notes": "Entrada Norte",
+      "verified": true
+    },
+    {
+      "id": "e2_p1_wc_d",
+      "name": "WC Bloco D (Piso 1)",
+      "category": "wc",
+      "pos": [
+        905,
+        415
+      ],
+      "notes": "",
+      "verified": true
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_c",
+      "kind": "elevator",
+      "pos": [
+        540,
+        445
+      ],
+      "shaftId": "e2_elev_c",
+      "accessible": true,
+      "label": "Elevador Bloco C (Ed. 2)"
+    },
+    {
+      "id": "stairs_c",
+      "kind": "stairs",
+      "pos": [
+        505,
+        505
+      ],
+      "shaftId": "e2_stairs_c",
+      "accessible": false,
+      "label": "Escadas Bloco C (Ed. 2)"
+    },
+    {
+      "id": "elev_d",
+      "kind": "elevator",
+      "pos": [
+        855,
+        415
+      ],
+      "shaftId": "e2_elev_d",
+      "accessible": true,
+      "label": "Elevador Bloco D (Ed. 2)"
+    },
+    {
+      "id": "stairs_d",
+      "kind": "stairs",
+      "pos": [
+        800,
+        415
+      ],
+      "shaftId": "e2_stairs_d",
+      "accessible": false,
+      "label": "Escadas Bloco D (Ed. 2)"
+    },
+    {
+      "id": "ent_north",
+      "kind": "entrance",
+      "pos": [
+        585,
+        255
+      ],
+      "accessible": true,
+      "label": "Entrada Norte (Av. Aníbal Bettencourt)"
+    },
+    {
+      "id": "ent_south",
+      "kind": "outdoor_link",
+      "pos": [
+        515,
+        665
+      ],
+      "linkId": "outdoor_e2_p1_south",
+      "accessible": true,
+      "label": "Saída Sul (Praça Central)"
+    }
+  ]
+}

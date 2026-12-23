@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="amoled" data-motion="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Mapa ISCTE IA — Navegação Multi-Campus</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/map.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" title="Mapa ISCTE IA — SVG Vetorial + A*">
+        <i class="brand-dot" aria-hidden="true"></i>
+        <span>Mapa ISCTE IA</span>
+      </div>
+
+      <div id="campusSwitch" class="segmented" role="group" aria-label="Selecionar campus"></div>
+
+      <div class="search-box">
+        <input
+          id="searchInput"
+          type="search"
+          autocomplete="off"
+          placeholder="Pesquisar sala, auditório, WC, biblioteca... ( / )"
+          aria-label="Pesquisar sala ou ponto de interesse"
+        />
+        <button id="searchClear" class="search-clear" type="button" hidden aria-label="Limpar pesquisa">✕</button>
+        <div id="searchResults" class="search-results" hidden></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnAccessible" class="icon-btn" type="button" aria-pressed="false" title="Modo Acessível (evita escadas)">♿</button>
+        <button id="btnIcs" class="icon-btn" type="button" title="Importar horário .ics (Próxima Aula)">📅 .ics</button>
+        <input id="icsFileInput" type="file" accept=".ics,text/calendar" hidden />
+        <button id="btnMotion" class="icon-btn" type="button" title="Reduzir animações">⚡</button>
+        <button id="btnTheme" class="icon-btn" type="button" title="Alternar modo AMOLED / Claro">☾</button>
+      </div>
+    </header>
+
+    <nav class="subbar" aria-label="Navegação de edifícios, pisos e filtros">
+      <div class="subbar-row">
+        <div id="buildingTabs" class="subbar-row"></div>
+        <div class="subbar-divider" aria-hidden="true"></div>
+        <div id="floorTabs" class="subbar-row"></div>
+        <span id="schematicBadge" class="schematic-badge" hidden>Planta esquemática — em calibração</span>
+      </div>
+      <div id="filterChips" class="subbar-row" role="group" aria-label="Filtros Sobrevivência no Campus">
+        <button type="button" class="chip-btn" data-filter="wc">WC</button>
+        <button type="button" class="chip-btn" data-filter="food">Cantina / Bar</button>
+        <button type="button" class="chip-btn" data-filter="microwave">Micro-ondas</button>
+        <button type="button" class="chip-btn" data-filter="quiet_study">Estudo Silencioso</button>
+        <button type="button" class="chip-btn" data-filter="group_study">Grupo / Labs</button>
+        <button type="button" class="chip-btn" data-filter="power_outlets">Tomadas</button>
+        <button type="button" class="chip-btn" data-filter="printer">Impressoras</button>
+        <button type="button" class="chip-btn" data-filter="elevator">Elevadores</button>
+      </div>
+    </nav>
+
+    <main class="map-stage">
+      <svg id="mapSvg" class="map-svg" aria-label="Mapa interativo do campus ISCTE"></svg>
+
+      <div class="floating-stack">
+        <section id="routePanel" class="panel-card" hidden aria-live="polite"></section>
+        <section id="detailCard" class="panel-card" hidden aria-live="polite"></section>
+      </div>
+
+      <div class="zoom-controls" role="group" aria-label="Controlos de zoom">
+        <button id="btnZoomIn" class="icon-btn" type="button" aria-label="Aumentar zoom">+</button>
+        <button id="btnZoomOut" class="icon-btn" type="button" aria-label="Diminuir zoom">−</button>
+        <button id="btnZoomReset" class="icon-btn" type="button" aria-label="Repor enquadramento">◎</button>
+      </div>
+    </main>
+
+    <footer class="statusbar">
+      <span id="statsFooter">A carregar campus...</span>
+      <span>Arrastar / Pinch para mover · Roda para zoom</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <title>Calibrador Visual — Mapa ISCTE IA</title>
+  <style>
+    :root { --bg:#000; --s:#11131a; --b:#252a3a; --t:#f1f5f9; --a:#3b82f6; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--t); font-family:system-ui,sans-serif; display:grid; grid-template-rows:auto 1fr; height:100vh; }
+    header { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 14px; background:var(--s); border-bottom:1px solid var(--b); font-size:.82rem; }
+    button, label.btn { background:#1c2130; color:var(--t); border:1px solid var(--b); border-radius:8px; padding:6px 10px; cursor:pointer; font-size:.8rem; }
+    button.active { background:var(--a); border-color:var(--a); }
+    main { position:relative; overflow:hidden; }
+    svg { width:100%; height:100%; display:block; background:#07080c; }
+    .handle { cursor:move; fill:#f59e0b; stroke:#000; stroke-width:1.5; }
+    .door { cursor:move; fill:#22c55e; stroke:#000; stroke-width:1.5; }
+    .info { margin-left:auto; color:#94a3b8; font-family:monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Calibrador Local (.raw.json)</strong>
+    <label class="btn">1. Imagem Planta <input id="imgIn" type="file" accept="image/*" hidden /></label>
+    <label class="btn">2. Abrir .raw.json <input id="jsonIn" type="file" accept=".json" hidden /></label>
+    <label>Opacidade <input id="opIn" type="range" min="0" max="1" step="0.05" value="0.45" /></label>
+    <button id="btnScale" type="button">Régua Escala (2 cliques)</button>
+    <button id="btnExport" type="button">Exportar .raw.json</button>
+    <span id="coords" class="info">x: 0, y: 0</span>
+  </header>
+  <main><svg id="svg" viewBox="0 0 1000 700"></svg></main>
+  <script>
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.getElementById("svg");
+    const coordsEl = document.getElementById("coords");
+    let rawData = null, bgHref = null, bgOpacity = 0.45, scaleMode = false, scalePts = [];
+    let dragTarget = null;
+
+    function el(tag, attrs = {}) {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      return n;
+    }
+
+    function clientToSvg(e) {
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX; pt.y = e.clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+
+    function render() {
+      svg.innerHTML = "";
+      const vb = rawData?.meta?.viewBox || { width: 1000, height: 700 };
+      svg.setAttribute("viewBox", `0 0 ${vb.width} ${vb.height}`);
+      if (bgHref) {
+        svg.appendChild(el("image", { href: bgHref, x: 0, y: 0, width: vb.width, height: vb.height, opacity: bgOpacity }));
+      }
+      if (!rawData) return;
+
+      for (const poly of rawData.corridors || []) {
+        svg.appendChild(el("polyline", { points: poly.map(p => p.join(",")).join(" "), fill: "none", stroke: "#3b82f6", "stroke-width": 4 }));
+        poly.forEach((p) => {
+          const c = el("circle", { cx: p[0], cy: p[1], r: 5, class: "handle" });
+          c.addEventListener("pointerdown", () => (dragTarget = p));
+          svg.appendChild(c);
+        });
+      }
+
+      for (const r of rawData.rooms || []) {
+        svg.appendChild(el("polygon", { points: r.polygon.map(p => p.join(",")).join(" "), fill: "rgba(59,130,246,0.18)", stroke: "#93c5fd", "stroke-width": 1.5 }));
+        for (const d of r.doors || []) {
+          const c = el("circle", { cx: d[0], cy: d[1], r: 5.5, class: "door" });
+          c.addEventListener("pointerdown", () => (dragTarget = d));
+          svg.appendChild(c);
+        }
+      }
+    }
+
+    svg.addEventListener("pointermove", (e) => {
+      const p = clientToSvg(e);
+      coordsEl.textContent = `x: ${Math.round(p.x)}, y: ${Math.round(p.y)}`;
+      if (dragTarget) {
+        dragTarget[0] = Math.round(p.x);
+        dragTarget[1] = Math.round(p.y);
+        render();
+      }
+    });
+    window.addEventListener("pointerup", () => (dragTarget = null));
+
+    svg.addEventListener("click", (e) => {
+      if (!scaleMode || !rawData) return;
+      const p = clientToSvg(e);
+      scalePts.push([p.x, p.y]);
+      if (scalePts.length === 2) {
+        const distU = Math.hypot(scalePts[0][0] - scalePts[1][0], scalePts[0][1] - scalePts[1][1]);
+        const meters = Number(prompt(`Distância medida: ${distU.toFixed(1)} unidades SVG.\nQuantos metros reais correspondem?`, "20"));
+        if (meters > 0 && distU > 0) {
+          rawData.meta.metersPerUnit = Number((meters / distU).toFixed(4));
+          alert(`Nova escala gravada: metersPerUnit = ${rawData.meta.metersPerUnit}`);
+        }
+        scalePts = []; scaleMode = false;
+        document.getElementById("btnScale").classList.remove("active");
+      }
+    });
+
+    document.getElementById("imgIn").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { bgHref = r.result; render(); };
+      r.readAsDataURL(f);
+    });
+    document.getElementById("jsonIn").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      rawData = JSON.parse(await f.text());
+      render();
+    });
+    document.getElementById("opIn").addEventListener("input", (e) => { bgOpacity = Number(e.target.value); render(); });
+    document.getElementById("btnScale").addEventListener("click", (e) => {
+      scaleMode = !scaleMode; scalePts = [];
+      e.currentTarget.classList.toggle("active", scaleMode);
+    });
+    document.getElementById("btnExport").addEventListener("click", () => {
+      if (!rawData) return;
+      const blob = new Blob([JSON.stringify(rawData, null, 2) + "\n"], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${rawData.meta.floorId}.raw.json`;
+      a.click();
+    });
+  </script>
+</body>
+</html>

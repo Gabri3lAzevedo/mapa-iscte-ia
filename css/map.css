@@ -1,0 +1,145 @@
+/* css/map.css — Estilização SVG 2D vetorial e Rota A* animada */
+
+.map-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  cursor: grab;
+}
+
+.map-svg:active { cursor: grabbing; }
+
+.building-outline {
+  fill: var(--map-outline-fill);
+  stroke: var(--map-outline-stroke);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.building-courtyard {
+  fill: var(--map-courtyard);
+  stroke: var(--map-outline-stroke);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.corridor-line {
+  fill: none;
+  stroke: var(--map-corridor);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.room-group {
+  cursor: pointer;
+  outline: none;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.room-poly {
+  fill: var(--room-fill);
+  stroke: var(--room-stroke);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.room-type-auditorium .room-poly { fill: var(--room-auditorium); }
+.room-type-lab .room-poly { fill: var(--room-lab); }
+.room-type-library .room-poly { fill: var(--room-library); }
+.room-type-food .room-poly { fill: var(--room-food); }
+.room-type-service .room-poly { fill: var(--room-service); }
+.room-type-study .room-poly { fill: var(--room-study); }
+.room-type-office .room-poly { fill: var(--room-office); }
+
+.room-group.is-selected .room-poly {
+  stroke: var(--accent-strong);
+  stroke-width: 3.5;
+  fill: var(--accent-soft);
+}
+
+.room-group.is-filter-match .room-poly {
+  stroke: var(--success);
+  stroke-width: 3;
+}
+
+.room-group.is-dimmed,
+.poi-marker.is-dimmed,
+.connector-badge.is-dimmed {
+  opacity: 0.22;
+}
+
+.room-label {
+  fill: var(--room-label);
+  font-size: 9.5px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.map-svg.is-zoomed-in .room-label {
+  font-size: 10.5px;
+}
+
+.connector-circle {
+  fill: var(--surface-3);
+  stroke: var(--border);
+  stroke-width: 1.6;
+}
+
+.conn-elevator .connector-circle { stroke: var(--accent-strong); }
+.conn-bridge .connector-circle,
+.conn-outdoor_link .connector-circle { stroke: var(--success); }
+
+.connector-glyph, .poi-glyph {
+  fill: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.poi-marker { cursor: pointer; }
+
+.poi-circle {
+  fill: var(--surface-2);
+  stroke: var(--warn);
+  stroke-width: 1.6;
+}
+
+.poi-marker.is-selected .poi-circle,
+.poi-marker.is-filter-match .poi-circle {
+  stroke: var(--success);
+  stroke-width: 3;
+}
+
+.route-glow {
+  fill: none;
+  stroke: rgba(59, 130, 246, 0.35);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.route-line {
+  fill: none;
+  stroke: var(--accent-strong);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.route-pin-start { fill: var(--success); stroke: #ffffff; stroke-width: 2.2; }
+.route-pin-end { fill: var(--danger); stroke: #ffffff; stroke-width: 2.2; }
+.route-pin-transfer { fill: var(--warn); stroke: #ffffff; stroke-width: 2; }
+
+@media (hover: hover) and (pointer: fine) {
+  .room-group:hover .room-poly {
+    stroke: var(--accent-strong);
+    stroke-width: 2.6;
+  }
+}

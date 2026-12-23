@@ -1,0 +1,159 @@
+{
+  "meta": {
+    "campusId": "sintra",
+    "buildingId": "palacete",
+    "floorId": "pal_p0",
+    "level": 0,
+    "code": "Piso 0",
+    "viewBox": {
+      "width": 720,
+      "height": 520
+    },
+    "metersPerUnit": 0.06,
+    "schematic": true
+  },
+  "outline": [
+    [
+      60,
+      60
+    ],
+    [
+      660,
+      60
+    ],
+    [
+      660,
+      460
+    ],
+    [
+      60,
+      460
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        140,
+        260
+      ],
+      [
+        580,
+        260
+      ]
+    ],
+    [
+      [
+        360,
+        260
+      ],
+      [
+        360,
+        440
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "PAL_GAB",
+      "name": "Gabinetes de Trabalho (Palacete)",
+      "type": "office",
+      "aliases": [
+        "Gabinetes",
+        "Palacete"
+      ],
+      "externalCodes": [
+        "PAL_GAB"
+      ],
+      "polygon": [
+        [
+          110,
+          95
+        ],
+        [
+          340,
+          95
+        ],
+        [
+          340,
+          225
+        ],
+        [
+          110,
+          225
+        ]
+      ],
+      "doors": [
+        [
+          225,
+          230
+        ]
+      ],
+      "tags": []
+    },
+    {
+      "code": "PAL_APOIO",
+      "name": "Espaço de Apoio e Reuniões",
+      "type": "study",
+      "aliases": [
+        "Apoio Palacete"
+      ],
+      "externalCodes": [
+        "PAL_APOIO"
+      ],
+      "polygon": [
+        [
+          380,
+          95
+        ],
+        [
+          610,
+          95
+        ],
+        [
+          610,
+          225
+        ],
+        [
+          380,
+          225
+        ]
+      ],
+      "doors": [
+        [
+          495,
+          230
+        ]
+      ],
+      "tags": [
+        "group_study"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "id": "pal_wc",
+      "name": "WC (Palacete)",
+      "category": "wc",
+      "pos": [
+        290,
+        260
+      ],
+      "notes": "",
+      "verified": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "ent_pal",
+      "kind": "outdoor_link",
+      "pos": [
+        360,
+        435
+      ],
+      "linkId": "sintra_palacete_out",
+      "accessible": true,
+      "label": "Entrada Palacete (Largo Afonso de Albuquerque)"
+    }
+  ]
+}

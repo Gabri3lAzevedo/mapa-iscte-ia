@@ -1,0 +1,250 @@
+{
+  "meta": {
+    "campusId": "sintra",
+    "buildingId": "bnu",
+    "floorId": "bnu_p0",
+    "level": 0,
+    "code": "Piso 0",
+    "viewBox": {
+      "width": 880,
+      "height": 620
+    },
+    "metersPerUnit": 0.06,
+    "schematic": true
+  },
+  "outline": [
+    [
+      60,
+      60
+    ],
+    [
+      820,
+      60
+    ],
+    [
+      820,
+      560
+    ],
+    [
+      60,
+      560
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        130,
+        310
+      ],
+      [
+        750,
+        310
+      ]
+    ],
+    [
+      [
+        440,
+        310
+      ],
+      [
+        440,
+        540
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "SINTRA_REC",
+      "name": "Receção BNU",
+      "type": "service",
+      "aliases": [
+        "Rececao",
+        "Secretariado Sintra"
+      ],
+      "externalCodes": [
+        "SINTRA_REC"
+      ],
+      "polygon": [
+        [
+          100,
+          95
+        ],
+        [
+          320,
+          95
+        ],
+        [
+          320,
+          270
+        ],
+        [
+          100,
+          270
+        ]
+      ],
+      "doors": [
+        [
+          210,
+          275
+        ]
+      ],
+      "tags": [
+        "printer"
+      ]
+    },
+    {
+      "code": "SINTRA_COPA",
+      "name": "Copa / Espaço Refeições",
+      "type": "food",
+      "aliases": [
+        "Copa",
+        "Micro-ondas",
+        "Refeicoes"
+      ],
+      "externalCodes": [
+        "SINTRA_COPA"
+      ],
+      "polygon": [
+        [
+          510,
+          95
+        ],
+        [
+          770,
+          95
+        ],
+        [
+          770,
+          270
+        ],
+        [
+          510,
+          270
+        ]
+      ],
+      "doors": [
+        [
+          640,
+          275
+        ]
+      ],
+      "tags": [
+        "food",
+        "microwave"
+      ]
+    },
+    {
+      "code": "SINTRA_MULTI",
+      "name": "Sala Multiusos (Estudo)",
+      "type": "study",
+      "aliases": [
+        "Sala Multiusos",
+        "Estudo",
+        "07h30-23h00"
+      ],
+      "externalCodes": [
+        "SINTRA_MULTI"
+      ],
+      "polygon": [
+        [
+          500,
+          355
+        ],
+        [
+          780,
+          355
+        ],
+        [
+          780,
+          520
+        ],
+        [
+          500,
+          520
+        ]
+      ],
+      "doors": [
+        [
+          640,
+          350
+        ]
+      ],
+      "tags": [
+        "quiet_study",
+        "group_study",
+        "power_outlets"
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "id": "bnu_p0_print",
+      "name": "Impressoras / Multifunções (Receção BNU)",
+      "category": "printer",
+      "pos": [
+        250,
+        300
+      ],
+      "notes": "Confirmado SIIC",
+      "verified": true
+    },
+    {
+      "id": "bnu_p0_micro",
+      "name": "Micro-ondas (Copa BNU)",
+      "category": "microwave",
+      "pos": [
+        640,
+        295
+      ],
+      "notes": "",
+      "verified": true
+    },
+    {
+      "id": "bnu_p0_wc",
+      "name": "WC (BNU Piso 0)",
+      "category": "wc",
+      "pos": [
+        320,
+        310
+      ],
+      "notes": "",
+      "verified": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_bnu",
+      "kind": "elevator",
+      "pos": [
+        440,
+        310
+      ],
+      "shaftId": "bnu_elev",
+      "accessible": true,
+      "label": "Elevador BNU"
+    },
+    {
+      "id": "stairs_bnu",
+      "kind": "stairs",
+      "pos": [
+        380,
+        310
+      ],
+      "shaftId": "bnu_stairs",
+      "accessible": false,
+      "label": "Escadas BNU"
+    },
+    {
+      "id": "ent_bnu",
+      "kind": "outdoor_link",
+      "pos": [
+        440,
+        535
+      ],
+      "linkId": "sintra_bnu_out",
+      "accessible": true,
+      "label": "Entrada Principal BNU (Av. Heliodoro Salgado)"
+    }
+  ]
+}
