@@ -1,24 +1,49 @@
-// js/store.js — Gestão de estado, lazy load por campus, preferências e leitor leve .ics
+// js/store.js — Estado persistente (compatível com v0.1), lazy load por campus e parser .ics
 
-const PREFS_KEY = "mapa_iscte_prefs_v1";
+import { enrichThemePrefs } from "./theme.js";
+
+export const PREFS_KEY = "mapa_iscte_prefs_v1";
+
+const DEFAULT_PREFS = {
+  theme: "amoled",
+  isDark: true,
+  themeColor: "#000000",
+  lastDarkTheme: "amoled",
+  lastLightTheme: "light",
+  accentId: "blue",
+  accentHex: "#2563eb",
+  accentContrast: "#ffffff",
+  radius: "normal",
+  density: "comfortable",
+  font: "sans",
+  glass: true,
+  motion: "auto",
+  sidebarCollapsed: false,
+  accessibleOnly: false,
+  lastCampusId: null,
+  pinnedByCampus: {},
+};
 
 export function loadPrefs() {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     const parsed = raw ? JSON.parse(raw) : {};
-    return {
-      theme: parsed.theme === "light" ? "light" : "amoled",
-      motion: parsed.motion === "reduced" ? "reduced" : "auto",
-      accessibleOnly: Boolean(parsed.accessibleOnly),
-      lastCampusId: parsed.lastCampusId || null,
+    const merged = {
+      ...DEFAULT_PREFS,
+      ...parsed,
+      pinnedByCampus:
+        parsed.pinnedByCampus && typeof parsed.pinnedByCampus === "object"
+          ? parsed.pinnedByCampus
+          : {},
     };
+    return enrichThemePrefs(merged);
   } catch {
-    return { theme: "amoled", motion: "auto", accessibleOnly: false, lastCampusId: null };
+    return enrichThemePrefs({ ...DEFAULT_PREFS });
   }
 }
 
 export function savePrefs(partial) {
-  const next = { ...loadPrefs(), ...partial };
+  const next = enrichThemePrefs({ ...loadPrefs(), ...partial });
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(next));
   } catch {
@@ -58,7 +83,6 @@ export class CampusStore {
 
 /**
  * Parser leve client-side de .ics (Deadliner / Fénix+ / Moodle)
- * Deteta a próxima aula futura (ou a aula a decorrer) com campo LOCATION.
  */
 export function parseNextClassFromIcs(icsText, now = new Date()) {
   const unfolded = String(icsText || "").replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "");
@@ -78,7 +102,6 @@ export function parseNextClassFromIcs(icsText, now = new Date()) {
     const dtStartRaw = getField("DTSTART");
     const dt = parseIcsDate(dtStartRaw);
     if (!dt) continue;
-    // Aceita aulas a começar daqui em diante ou que começaram há menos de 90 min
     const diffMs = dt.getTime() - now.getTime();
     if (diffMs > -90 * 60 * 1000) {
       candidates.push({ summary, location, start: dt, diffMs });
@@ -94,8 +117,6 @@ function parseIcsDate(raw) {
   const m = s.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/);
   if (!m) return null;
   const [, y, mo, d, h, mi, sec, isUtc] = m;
-  if (isUtc) {
-    return new Date(Date.UTC(+y, +mo - 1, +d, +h, +mi, +sec));
-  }
+  if (isUtc) return new Date(Date.UTC(+y, +mo - 1, +d, +h, +mi, +sec));
   return new Date(+y, +mo - 1, +d, +h, +mi, +sec);
 }

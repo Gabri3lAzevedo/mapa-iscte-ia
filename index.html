@@ -1,87 +1,205 @@
 <!DOCTYPE html>
-<html lang="pt-PT" data-theme="amoled" data-motion="auto">
+<html lang="pt-PT" data-theme="amoled" data-is-dark="1" data-radius="normal" data-density="comfortable" data-font="sans" data-motion="auto" data-sidebar="expanded">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
   <title>Mapa ISCTE IA — Navegação Multi-Campus</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Cpath d='M16 44V20l12 6 12-6 8 4v24l-8-4-12 6-12-6z' fill='none' stroke='%233b82f6' stroke-width='4.5' stroke-linejoin='round'/%3E%3Ccircle cx='44' cy='24' r='5' fill='%2322c55e'/%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.webmanifest" />
+  <!-- Anti-FOUC síncrono antes do primeiro paint -->
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("mapa_iscte_prefs_v1");
+        if (!raw) return;
+        var p = JSON.parse(raw);
+        var h = document.documentElement;
+        if (p.theme) h.dataset.theme = p.theme;
+        if (typeof p.isDark === "boolean") h.dataset.isDark = p.isDark ? "1" : "0";
+        if (p.radius) h.dataset.radius = p.radius;
+        if (p.density) h.dataset.density = p.density;
+        if (p.font) h.dataset.font = p.font;
+        if (p.motion) h.dataset.motion = p.motion;
+        if (p.sidebarCollapsed) h.dataset.sidebar = "rail";
+        if (p.accentHex) h.style.setProperty("--accent", p.accentHex);
+        if (p.accentContrast) h.style.setProperty("--accent-contrast", p.accentContrast);
+        if (p.themeColor) {
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute("content", p.themeColor);
+        }
+        window.__MAPA_GLASS__ = p.glass !== false;
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="./css/tokens.css" />
   <link rel="stylesheet" href="./css/layout.css" />
   <link rel="stylesheet" href="./css/map.css" />
 </head>
-<body>
+<body class="glass-cards">
+  <script>if (window.__MAPA_GLASS__ === false) document.body.classList.remove("glass-cards");</script>
+
   <div class="app-shell">
-    <header class="topbar">
-      <div class="brand" title="Mapa ISCTE IA — SVG Vetorial + A*">
-        <i class="brand-dot" aria-hidden="true"></i>
-        <span>Mapa ISCTE IA</span>
+    <!-- SIDEBAR FIXA (264px) / MODO CARRIL (70px) / DRAWER (<900px) -->
+    <aside id="sidebar" class="sidebar" aria-label="Navegação principal do campus">
+      <div class="sidebar-head">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+              <line x1="9" y1="3" x2="9" y2="18" />
+              <line x1="15" y1="6" x2="15" y2="21" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">Mapa ISCTE IA</span>
+            <span class="brand-sub">Multi-Campus · A*</span>
+          </div>
+        </div>
+        <button id="btnRailToggle" class="icon-btn is-square" type="button" data-tooltip="Modo carril (70px)" aria-label="Alternar modo carril">«</button>
       </div>
 
-      <div id="campusSwitch" class="segmented" role="group" aria-label="Selecionar campus"></div>
+      <div class="sidebar-scroll">
+        <div class="sidebar-section">
+          <div class="section-label"><span>Campus</span></div>
+          <div id="campusSwitch" class="segmented" role="group" aria-label="Selecionar campus"></div>
+        </div>
 
-      <div class="search-box">
-        <input
-          id="searchInput"
-          type="search"
-          autocomplete="off"
-          placeholder="Pesquisar sala, auditório, WC, biblioteca... ( / )"
-          aria-label="Pesquisar sala ou ponto de interesse"
-        />
-        <button id="searchClear" class="search-clear" type="button" hidden aria-label="Limpar pesquisa">✕</button>
-        <div id="searchResults" class="search-results" hidden></div>
+        <div class="sidebar-section">
+          <button id="btnOpenPalette" class="cmd-trigger" type="button" data-tooltip="Command Palette (Ctrl+K)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Comandos & Pesquisa...</span>
+            <span class="kbd">Ctrl+K</span>
+          </button>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-label"><span>Edifícios</span></div>
+          <nav id="buildingNav" class="nav-list" aria-label="Edifícios do campus"></nav>
+        </div>
+
+        <div class="sidebar-section pinned-section">
+          <div class="section-label"><span>Locais Guardados</span></div>
+          <div id="pinnedList" class="pinned-list"></div>
+        </div>
       </div>
 
-      <div class="topbar-actions">
-        <button id="btnAccessible" class="icon-btn" type="button" aria-pressed="false" title="Modo Acessível (evita escadas)">♿</button>
-        <button id="btnIcs" class="icon-btn" type="button" title="Importar horário .ics (Próxima Aula)">📅 .ics</button>
+      <div class="sidebar-footer">
+        <button id="btnAccessible" class="footer-action" type="button" aria-pressed="false" data-tooltip="Modo Acessível (sem escadas)">
+          <span>♿</span><span class="footer-btn-text">Acessível</span>
+        </button>
+        <button id="btnIcs" class="footer-action" type="button" data-tooltip="Importar .ics (Próxima Aula)">
+          <span>📅</span><span class="footer-btn-text">.ics</span>
+        </button>
         <input id="icsFileInput" type="file" accept=".ics,text/calendar" hidden />
-        <button id="btnMotion" class="icon-btn" type="button" title="Reduzir animações">⚡</button>
-        <button id="btnTheme" class="icon-btn" type="button" title="Alternar modo AMOLED / Claro">☾</button>
+        <button id="btnAppearance" class="footer-action" type="button" data-tooltip="Aparência & 9 Temas">
+          <span>🎨</span><span class="footer-btn-text">Temas</span>
+        </button>
+        <button id="btnQuickTheme" class="footer-action" type="button" data-tooltip="Alternar escuro / claro">
+          <span class="theme-glyph">☀</span>
+        </button>
+        <button id="btnShortcuts" class="footer-action" type="button" data-tooltip="Atalhos de teclado (?)">
+          <span>?</span>
+        </button>
       </div>
-    </header>
+    </aside>
 
-    <nav class="subbar" aria-label="Navegação de edifícios, pisos e filtros">
-      <div class="subbar-row">
-        <div id="buildingTabs" class="subbar-row"></div>
-        <div class="subbar-divider" aria-hidden="true"></div>
-        <div id="floorTabs" class="subbar-row"></div>
-        <span id="schematicBadge" class="schematic-badge" hidden>Planta esquemática — em calibração</span>
-      </div>
-      <div id="filterChips" class="subbar-row" role="group" aria-label="Filtros Sobrevivência no Campus">
-        <button type="button" class="chip-btn" data-filter="wc">WC</button>
-        <button type="button" class="chip-btn" data-filter="food">Cantina / Bar</button>
-        <button type="button" class="chip-btn" data-filter="microwave">Micro-ondas</button>
-        <button type="button" class="chip-btn" data-filter="quiet_study">Estudo Silencioso</button>
-        <button type="button" class="chip-btn" data-filter="group_study">Grupo / Labs</button>
-        <button type="button" class="chip-btn" data-filter="power_outlets">Tomadas</button>
-        <button type="button" class="chip-btn" data-filter="printer">Impressoras</button>
-        <button type="button" class="chip-btn" data-filter="elevator">Elevadores</button>
-      </div>
-    </nav>
+    <!-- MAIN WORKSPACE (Container Query workspace) -->
+    <div class="main-content">
+      <header class="workspace-header">
+        <button id="btnMobileMenu" class="icon-btn is-square mobile-menu-btn" type="button" aria-label="Abrir menu lateral">☰</button>
 
-    <main class="map-stage">
-      <svg id="mapSvg" class="map-svg" aria-label="Mapa interativo do campus ISCTE"></svg>
+        <div class="breadcrumb-wrap">
+          <span id="activeBuildingTitle" class="active-building-title">Edifício 1</span>
+          <div id="floorTabs" class="floor-strip" role="group" aria-label="Pisos"></div>
+          <span id="schematicBadge" class="schematic-badge" hidden>Esquemática</span>
+        </div>
 
-      <div class="floating-stack">
-        <section id="routePanel" class="panel-card" hidden aria-live="polite"></section>
-        <section id="detailCard" class="panel-card" hidden aria-live="polite"></section>
-      </div>
+        <div class="search-box">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            id="searchInput"
+            type="search"
+            autocomplete="off"
+            placeholder="Pesquisar sala, WC, auditório... (/)"
+            aria-label="Pesquisar sala ou ponto de interesse"
+          />
+          <button id="searchClear" class="search-clear" type="button" hidden aria-label="Limpar pesquisa">✕</button>
+          <div id="searchResults" class="search-results" hidden></div>
+        </div>
+      </header>
 
-      <div class="zoom-controls" role="group" aria-label="Controlos de zoom">
-        <button id="btnZoomIn" class="icon-btn" type="button" aria-label="Aumentar zoom">+</button>
-        <button id="btnZoomOut" class="icon-btn" type="button" aria-label="Diminuir zoom">−</button>
-        <button id="btnZoomReset" class="icon-btn" type="button" aria-label="Repor enquadramento">◎</button>
-      </div>
-    </main>
+      <main class="map-stage">
+        <div id="filterChips" class="floating-bar" role="group" aria-label="Filtros Sobrevivência no Campus">
+          <button type="button" class="chip-btn" data-filter="wc">WC</button>
+          <button type="button" class="chip-btn" data-filter="food">Cantina / Bar</button>
+          <button type="button" class="chip-btn" data-filter="microwave">Micro-ondas</button>
+          <button type="button" class="chip-btn" data-filter="quiet_study">Silêncio</button>
+          <button type="button" class="chip-btn" data-filter="group_study">Grupo / Labs</button>
+          <button type="button" class="chip-btn" data-filter="power_outlets">Tomadas</button>
+          <button type="button" class="chip-btn" data-filter="printer">Impressoras</button>
+          <button type="button" class="chip-btn" data-filter="elevator">Elevadores</button>
+        </div>
 
-    <footer class="statusbar">
-      <span id="statsFooter">A carregar campus...</span>
-      <span>Arrastar / Pinch para mover · Roda para zoom</span>
-    </footer>
+        <svg id="mapSvg" class="map-svg" aria-label="Mapa interativo do campus ISCTE"></svg>
+
+        <div class="floating-stack">
+          <section id="routePanel" class="panel-card" hidden aria-live="polite"></section>
+          <section id="detailCard" class="panel-card" hidden aria-live="polite"></section>
+        </div>
+
+        <div class="zoom-controls" role="group" aria-label="Controlos de mapa">
+          <button id="btnOverviewToggle" class="icon-btn" type="button" title="Alternar Vista Geral do Campus" aria-label="Vista Geral">🗺</button>
+          <button id="btnZoomIn" class="icon-btn" type="button" aria-label="Aumentar zoom">+</button>
+          <button id="btnZoomOut" class="icon-btn" type="button" aria-label="Diminuir zoom">−</button>
+          <button id="btnZoomReset" class="icon-btn" type="button" aria-label="Repor enquadramento">◎</button>
+        </div>
+      </main>
+
+      <footer class="statusbar">
+        <span id="statsFooter">A carregar campus...</span>
+        <span class="statusbar-hint">Ctrl+K Comandos · / Pesquisar · Arrastar / Roda para navegar</span>
+      </footer>
+
+      <!-- BARRA INFERIOR MOBILE (<900px com safe-area-inset-bottom) -->
+      <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navegação rápida móvel">
+        <button type="button" class="mob-nav-btn" data-mob="drawer"><span>☰</span><span>Edifícios</span></button>
+        <button type="button" class="mob-nav-btn" data-mob="palette"><span>⌕</span><span>Pesquisar</span></button>
+        <button type="button" class="mob-nav-btn" data-mob="overview"><span>🗺</span><span>Campus</span></button>
+        <button type="button" class="mob-nav-btn" data-mob="accessible"><span>♿</span><span>Acessível</span></button>
+        <button type="button" class="mob-nav-btn" data-mob="appearance"><span>🎨</span><span>Temas</span></button>
+      </nav>
+    </div>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- BACKDROP, MODAL UNIFICADO, COMMAND PALETTE, TOOLTIP & TOASTS -->
+  <div id="backdrop" class="backdrop"></div>
+
+  <div id="modalLayer" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Definições</h2>
+        <button id="btnModalClose" class="icon-btn is-square" type="button" aria-label="Fechar janela">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <div id="paletteLayer" class="palette-layer" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="palette-card">
+      <div class="palette-input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="paletteInput" type="search" autocomplete="off" placeholder="Ir para sala, POI, edifício ou comando..." />
+        <span class="kbd">Esc</span>
+      </div>
+      <div id="paletteResults" class="palette-results"></div>
+    </div>
+  </div>
+
+  <div id="railTooltip" class="rail-tooltip" role="tooltip"></div>
+  <div id="toastStack" class="toast-stack" role="status" aria-live="polite"></div>
+
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>

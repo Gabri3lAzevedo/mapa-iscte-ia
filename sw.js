@@ -1,5 +1,5 @@
-// sw.js — Service Worker leve para PWA offline (app-shell + JSONs por campus)
-const CACHE_NAME = "mapa-iscte-ia-v0.1.0";
+// sw.js — Service Worker PWA v0.2.0 (app-shell + JSONs por campus)
+const CACHE_NAME = "mapa-iscte-ia-v0.2.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const APP_SHELL = [
   "./css/tokens.css",
   "./css/layout.css",
   "./css/map.css",
+  "./js/theme.js",
   "./js/main.js",
   "./js/store.js",
   "./js/astar.js",

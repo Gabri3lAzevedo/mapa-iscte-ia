@@ -1,4 +1,4 @@
-/* css/map.css — Estilização SVG 2D vetorial e Rota A* animada */
+/* css/map.css — Mapa Vetorial SVG 2D Arquitetural, Vista Geral e Rota Animada */
 
 .map-svg {
   width: 100%;
@@ -13,23 +13,32 @@
 .building-outline {
   fill: var(--map-outline-fill);
   stroke: var(--map-outline-stroke);
-  stroke-width: 3;
+  stroke-width: 2.8;
   stroke-linejoin: round;
+  filter: url(#bldgShadow);
 }
 
 .building-courtyard {
   fill: var(--map-courtyard);
   stroke: var(--map-outline-stroke);
-  stroke-width: 2;
-  stroke-dasharray: 6 4;
+  stroke-width: 1.8;
+  stroke-dasharray: 6 5;
 }
 
 .corridor-line {
   fill: none;
   stroke: var(--map-corridor);
-  stroke-width: 12;
+  stroke-width: 13;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.corridor-axis {
+  fill: none;
+  stroke: color-mix(in srgb, var(--map-outline-stroke) 45%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 6;
+  pointer-events: none;
 }
 
 .room-group {
@@ -41,7 +50,7 @@
 .room-poly {
   fill: var(--room-fill);
   stroke: var(--room-stroke);
-  stroke-width: 1.8;
+  stroke-width: 1.6;
   stroke-linejoin: round;
 }
 
@@ -54,29 +63,34 @@
 .room-type-office .room-poly { fill: var(--room-office); }
 
 .room-group.is-selected .room-poly {
-  stroke: var(--accent-strong);
-  stroke-width: 3.5;
+  stroke: var(--accent);
+  stroke-width: 3.4;
   fill: var(--accent-soft);
 }
 
 .room-group.is-filter-match .room-poly {
   stroke: var(--success);
-  stroke-width: 3;
+  stroke-width: 2.8;
 }
 
 .room-group.is-dimmed,
 .poi-marker.is-dimmed,
 .connector-badge.is-dimmed {
-  opacity: 0.22;
+  opacity: 0.2;
 }
 
 .room-label {
   fill: var(--room-label);
+  stroke: var(--room-label-halo);
+  stroke-width: 2.8px;
+  paint-order: stroke;
+  font-family: var(--font-active);
   font-size: 9.5px;
-  font-weight: 600;
+  font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
+  letter-spacing: -0.01em;
 }
 
 .map-svg.is-zoomed-in .room-label {
@@ -86,17 +100,24 @@
 .connector-circle {
   fill: var(--surface-3);
   stroke: var(--border);
-  stroke-width: 1.6;
+  stroke-width: 1.7;
 }
 
-.conn-elevator .connector-circle { stroke: var(--accent-strong); }
+.conn-elevator .connector-circle {
+  fill: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  stroke: var(--accent);
+}
+
 .conn-bridge .connector-circle,
-.conn-outdoor_link .connector-circle { stroke: var(--success); }
+.conn-outdoor_link .connector-circle {
+  fill: color-mix(in srgb, var(--success) 18%, var(--surface));
+  stroke: var(--success);
+}
 
 .connector-glyph, .poi-glyph {
   fill: var(--text);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 9.5px;
+  font-weight: 800;
   text-anchor: middle;
   pointer-events: none;
 }
@@ -106,7 +127,7 @@
 .poi-circle {
   fill: var(--surface-2);
   stroke: var(--warn);
-  stroke-width: 1.6;
+  stroke-width: 1.8;
 }
 
 .poi-marker.is-selected .poi-circle,
@@ -117,8 +138,8 @@
 
 .route-glow {
   fill: none;
-  stroke: rgba(59, 130, 246, 0.35);
-  stroke-width: 10;
+  stroke: var(--accent-glow);
+  stroke-width: 11;
   stroke-linecap: round;
   stroke-linejoin: round;
   pointer-events: none;
@@ -126,20 +147,106 @@
 
 .route-line {
   fill: none;
-  stroke: var(--accent-strong);
+  stroke: var(--accent);
   stroke-width: 4.5;
   stroke-linecap: round;
   stroke-linejoin: round;
   pointer-events: none;
 }
 
-.route-pin-start { fill: var(--success); stroke: #ffffff; stroke-width: 2.2; }
-.route-pin-end { fill: var(--danger); stroke: #ffffff; stroke-width: 2.2; }
-.route-pin-transfer { fill: var(--warn); stroke: #ffffff; stroke-width: 2; }
+.route-flow {
+  fill: none;
+  stroke: var(--accent-contrast);
+  stroke-width: 2;
+  stroke-dasharray: 5 11;
+  stroke-linecap: round;
+  pointer-events: none;
+  opacity: 0.85;
+  animation: routeFlow 1.2s linear infinite;
+}
+
+@keyframes routeFlow {
+  from { stroke-dashoffset: 32; }
+  to { stroke-dashoffset: 0; }
+}
+
+.route-pin-start { fill: var(--success); stroke: #ffffff; stroke-width: 2.4; }
+.route-pin-end { fill: var(--danger); stroke: #ffffff; stroke-width: 2.4; }
+.route-pin-transfer { fill: var(--warn); stroke: #ffffff; stroke-width: 2.2; }
+
+/* Vista Geral do Campus (Overview interativo) */
+.overview-road {
+  fill: none;
+  stroke: var(--map-corridor);
+  stroke-width: 22;
+  stroke-linecap: round;
+}
+
+.overview-road-label {
+  fill: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.overview-plaza {
+  fill: color-mix(in srgb, var(--accent) 6%, var(--map-outline-fill));
+  stroke: var(--border-subtle);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 6;
+}
+
+.overview-bldg {
+  cursor: pointer;
+  outline: none;
+}
+
+.overview-bldg-poly {
+  fill: var(--room-fill);
+  stroke: var(--accent-border);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  filter: url(#bldgShadow);
+}
+
+.overview-bldg-title {
+  fill: var(--text);
+  stroke: var(--room-label-halo);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: 15px;
+  font-weight: 800;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.overview-bldg-sub {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.overview-link {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 2.4;
+  stroke-dasharray: 5 5;
+  opacity: 0.75;
+}
 
 @media (hover: hover) and (pointer: fine) {
   .room-group:hover .room-poly {
-    stroke: var(--accent-strong);
+    stroke: var(--accent);
     stroke-width: 2.6;
+  }
+  .overview-bldg:hover .overview-bldg-poly {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 3.4;
   }
 }
