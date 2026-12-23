@@ -1,4 +1,4 @@
-// js/mapRenderer.js — Motor SVG 2D v0.3: Câmara 1:1 com Viewport, Zoom Ancorado, Pan & Pinch Suaves
+// js/mapRenderer.js — Motor SVG 2D v0.4: Vista Geral Inteligente, Transição GPU Clean & Câmara 1:1
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -40,6 +40,27 @@ function formatSvgRoomLabel(room) {
   return clean.length > 16 ? `${clean.slice(0, 15)}…` : clean;
 }
 
+export function floorHasFilterMatch(floor, filterCat) {
+  if (!floor || !filterCat) return 0;
+  let count = 0;
+  for (const r of floor.rooms || []) {
+    if (
+      r.tags?.includes(filterCat) ||
+      (filterCat === "food" && r.type === "food") ||
+      (filterCat === "quiet_study" && (r.type === "library" || r.type === "study"))
+    ) count++;
+  }
+  for (const p of floor.pois || []) {
+    if (p.category === filterCat) count++;
+  }
+  if (filterCat === "elevator") {
+    for (const c of floor.connectors || []) {
+      if (c.kind === "elevator") count++;
+    }
+  }
+  return count;
+}
+
 export class MapRenderer {
   constructor(svgEl, { onSelectRoom, onSelectPoi, onSelectBuilding, onZoomChange } = {}) {
     this.svg = svgEl;
@@ -48,11 +69,11 @@ export class MapRenderer {
     this.onSelectBuilding = onSelectBuilding || (() => {});
     this.onZoomChange = onZoomChange || (() => {});
 
-    this.mode = "floor";
+    this.mode = "overview";
     this.floor = null;
-    // Caixa lógica do conteúdo (edifício ou campus)
+    this.campusData = null;
+    this.overviewCenters = new Map();
     this.contentBox = { x: 0, y: 0, w: 1000, h: 700 };
-    // Estado de câmara: centro (cx, cy) em unidades SVG + zoom relativo ao enquadramento base (1.0 = fit)
     this.cam = { cx: 500, cy: 350, zoom: 1.0 };
     this.fitUnitsPerPx = 1.0;
 
@@ -60,8 +81,8 @@ export class MapRenderer {
     this.activeFilter = null;
     this.route = null;
     this.animFrame = null;
+    this.transitionTimer = null;
 
-    // Gestos Pointer Events (sem capturar no pointerdown para preservar cliques!)
     this.pointers = new Map();
     this.panState = null;
     this.pinchState = null;
@@ -71,9 +92,13 @@ export class MapRenderer {
     this.initLayers();
     this.bindInteractions();
 
-    // Redimensionamento reativo (ex.: colapsar sidebar para carril ou redimensionar janela)
     if (typeof ResizeObserver !== "undefined") {
-      this.ro = new ResizeObserver(() => this.syncViewBox());
+      this.ro = new ResizeObserver(() => {
+        if (Math.abs(this.cam.zoom - 1.0) < 0.02 && !this.animFrame) {
+          this.cam = this.computeFitCamera();
+        }
+        this.syncViewBox();
+      });
       this.ro.observe(this.svg);
     }
   }
@@ -114,6 +139,14 @@ export class MapRenderer {
     this.layerRoute.innerHTML = "";
   }
 
+  cancelTransition() {
+    if (this.transitionTimer) {
+      clearTimeout(this.transitionTimer);
+      this.transitionTimer = null;
+    }
+    this.svg.classList.remove("is-transitioning-out", "is-transitioning-out-back", "is-entering", "is-entering-back");
+  }
+
   isReducedMotion() {
     return (
       document.documentElement.dataset.motion === "reduced" ||
@@ -133,17 +166,12 @@ export class MapRenderer {
 
   computeFitCamera() {
     const vp = this.getViewportSize();
-    // Margem visual confortável para a barra de filtros no topo (~58px) e respiro lateral
     const padTop = 64;
     const padOther = 28;
     const availW = Math.max(120, vp.width - padOther * 2);
     const availH = Math.max(120, vp.height - padTop - padOther);
 
-    const scaleX = this.contentBox.w / availW;
-    const scaleY = this.contentBox.h / availH;
-    this.fitUnitsPerPx = Math.max(scaleX, scaleY);
-
-    // Compensar ligeiramente o centro vertical por causa da barra flutuante no topo
+    this.fitUnitsPerPx = Math.max(this.contentBox.w / availW, this.contentBox.h / availH);
     const topBiasSvg = ((padTop - padOther) / 2) * this.fitUnitsPerPx;
     return {
       cx: this.contentBox.x + this.contentBox.w / 2,
@@ -156,14 +184,9 @@ export class MapRenderer {
     const zoom = Math.max(0.55, Math.min(6.5, cam.zoom));
     const marginX = this.contentBox.w * 0.55;
     const marginY = this.contentBox.h * 0.55;
-    const minX = this.contentBox.x - marginX;
-    const maxX = this.contentBox.x + this.contentBox.w + marginX;
-    const minY = this.contentBox.y - marginY;
-    const maxY = this.contentBox.y + this.contentBox.h + marginY;
-
     return {
-      cx: Math.max(minX, Math.min(maxX, cam.cx)),
-      cy: Math.max(minY, Math.min(maxY, cam.cy)),
+      cx: Math.max(this.contentBox.x - marginX, Math.min(this.contentBox.x + this.contentBox.w + marginX, cam.cx)),
+      cy: Math.max(this.contentBox.y - marginY, Math.min(this.contentBox.y + this.contentBox.h + marginY, cam.cy)),
       zoom,
     };
   }
@@ -173,18 +196,11 @@ export class MapRenderer {
     const unitsPerPx = this.fitUnitsPerPx / this.cam.zoom;
     const w = vp.width * unitsPerPx;
     const h = vp.height * unitsPerPx;
-    return {
-      x: this.cam.cx - w / 2,
-      y: this.cam.cy - h / 2,
-      w,
-      h,
-      unitsPerPx,
-    };
+    return { x: this.cam.cx - w / 2, y: this.cam.cy - h / 2, w, h, unitsPerPx };
   }
 
   syncViewBox() {
     if (!this.contentBox.w || !this.contentBox.h) return;
-    // Recalcular apenas fitUnitsPerPx mantendo o centro e zoom relativo do utilizador
     const vp = this.getViewportSize();
     const availW = Math.max(120, vp.width - 56);
     const availH = Math.max(120, vp.height - 92);
@@ -197,7 +213,7 @@ export class MapRenderer {
     this.onZoomChange(Math.round(this.cam.zoom * 100));
   }
 
-  animateCameraTo(targetCam, animate = true) {
+  animateCameraTo(targetCam, animate = true, duration = 240) {
     if (this.animFrame) {
       cancelAnimationFrame(this.animFrame);
       this.animFrame = null;
@@ -210,10 +226,9 @@ export class MapRenderer {
     }
     const start = { ...this.cam };
     const t0 = performance.now();
-    const dur = 240;
 
     const step = (now) => {
-      const t = Math.min(1, (now - t0) / dur);
+      const t = Math.min(1, (now - t0) / duration);
       const e = 1 - Math.pow(1 - t, 3);
       this.cam = {
         cx: start.cx + (goal.cx - start.cx) * e,
@@ -227,6 +242,59 @@ export class MapRenderer {
     this.animFrame = requestAnimationFrame(step);
   }
 
+  /**
+   * Animação cinematográfica limpa: faz zoom suave sobre o edifício na Vista Geral,
+   * desvanece com GPU transform e revela o piso interior com entrada fluida.
+   */
+  transitionToBuilding(buildingId, onRenderFloor) {
+    this.cancelTransition();
+    if (this.isReducedMotion() || this.mode !== "overview") {
+      onRenderFloor();
+      return;
+    }
+
+    const center = this.overviewCenters.get(buildingId);
+    if (center) {
+      this.animateCameraTo({ cx: center[0], cy: center[1], zoom: 2.55 }, true, 240);
+    }
+    this.svg.classList.add("is-transitioning-out");
+
+    this.transitionTimer = setTimeout(() => {
+      this.transitionTimer = null;
+      this.svg.classList.remove("is-transitioning-out");
+      this.svg.classList.add("is-entering");
+      onRenderFloor();
+      // Forçar reflow antes de animar entrada GPU
+      void this.svg.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        this.svg.classList.remove("is-entering");
+      });
+    }, 220);
+  }
+
+  /**
+   * Transição suave de regresso do interior de um edifício para a Vista Geral.
+   */
+  transitionToOverview(onRenderOverview) {
+    this.cancelTransition();
+    if (this.isReducedMotion() || this.mode === "overview") {
+      onRenderOverview();
+      return;
+    }
+
+    this.svg.classList.add("is-transitioning-out-back");
+    this.transitionTimer = setTimeout(() => {
+      this.transitionTimer = null;
+      this.svg.classList.remove("is-transitioning-out-back");
+      this.svg.classList.add("is-entering-back");
+      onRenderOverview();
+      void this.svg.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        this.svg.classList.remove("is-entering-back");
+      });
+    }, 180);
+  }
+
   clientToSvg(clientX, clientY) {
     const vp = this.getViewportSize();
     const vb = this.getCurrentViewBox();
@@ -237,6 +305,7 @@ export class MapRenderer {
   }
 
   zoomAtClient(factor, clientX = null, clientY = null, animate = false) {
+    this.cancelTransition();
     if (this.animFrame) {
       cancelAnimationFrame(this.animFrame);
       this.animFrame = null;
@@ -246,7 +315,6 @@ export class MapRenderer {
       this.animateCameraTo({ ...this.cam, zoom: nextZoom }, animate);
       return;
     }
-    // Zoom matematicamente cravado ao píxel debaixo do cursor
     const vp = this.getViewportSize();
     const before = this.clientToSvg(clientX, clientY);
     const nextUnitsPerPx = this.fitUnitsPerPx / nextZoom;
@@ -261,7 +329,6 @@ export class MapRenderer {
   }
 
   zoomBy(scaleFactor) {
-    // scaleFactor < 1 aproxima (compatibilidade), > 1 afasta
     this.zoomAtClient(1 / scaleFactor, null, null, true);
   }
 
@@ -277,22 +344,32 @@ export class MapRenderer {
   renderCampusOverview(campusData) {
     this.mode = "overview";
     this.floor = null;
+    this.campusData = campusData;
+    this.overviewCenters.clear();
     this.clearAllLayers();
 
     const campusId = campusData.campus.id;
     const statsByBldg = new Map();
+    const filterCountByBldg = new Map();
+    const routeBuildings = new Set((this.route?.segments || []).map((s) => s.buildingId));
+
     for (const b of campusData.buildings || []) {
       const fCount = b.floorIds.length;
       const rCount = b.floorIds.reduce((acc, fid) => acc + (campusData.floors[fid]?.rooms?.length || 0), 0);
       statsByBldg.set(b.id, `${fCount} pisos · ${rCount} salas`);
+      if (this.activeFilter) {
+        const fc = b.floorIds.reduce((acc, fid) => acc + floorHasFilterMatch(campusData.floors[fid], this.activeFilter), 0);
+        filterCountByBldg.set(b.id, fc);
+      }
     }
 
+    let shapes = [];
     if (campusId === "lisboa") {
       this.contentBox = { x: 40, y: 20, w: 920, h: 635 };
       this.layerOutline.appendChild(el("polyline", { class: "overview-road", points: "220,95 880,35" }));
       this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 520, y: 52 }, "Av. Prof. Aníbal de Bettencourt"));
       this.layerOutline.appendChild(el("polyline", { class: "overview-road", points: "80,625 940,595" }));
-      this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 540, y: 632 }, "Av. das Forças Armadas"));
+      this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 540, y: 632 }, "Av. das Forças Armadas · Metro Entrecampos / Cidade Univ."));
       this.layerOutline.appendChild(el("polygon", { class: "overview-plaza", points: "295,285 605,225 655,395 340,425" }));
       this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 470, y: 332 }, "Praça Central"));
 
@@ -300,43 +377,78 @@ export class MapRenderer {
         this.layerCorridors.appendChild(el("polyline", { class: "overview-link", points: pointsAttr(pts) }));
       }
 
-      const shapes = [
-        { id: "e1", title: "Edifício 1", sub: "Sedas Nunes", poly: [[95, 185], [270, 145], [315, 395], [140, 440]], cx: 205, cy: 292, hole: [[155, 225], [235, 206], [260, 345], [180, 365]] },
-        { id: "e2", title: "Edifício 2", sub: "Biblioteca · Cantina · GA", poly: [[335, 130], [740, 88], [765, 195], [535, 225], [510, 265], [400, 278], [395, 210]], cx: 525, cy: 175 },
-        { id: "e3", title: "Edifício 3", sub: "Ala Autónoma (AA)", poly: [[360, 385], [600, 315], [630, 445], [395, 495]], cx: 495, cy: 408 },
-        { id: "e4", title: "Edifício 4", sub: "Conhecimento e Inovação", poly: [[640, 455], [910, 455], [910, 545], [640, 545]], cx: 775, cy: 498 },
-      ];
-
       this.layerOutline.appendChild(el("polygon", { class: "building-courtyard", points: "655,235 745,235 765,360 675,360" }));
       this.layerOutline.appendChild(el("text", { class: "overview-bldg-sub", x: 710, y: 300 }, "Executive Ed."));
 
-      for (const s of shapes) {
-        const g = el("g", { class: "overview-bldg", tabindex: "0", role: "button", "aria-label": `Abrir ${s.title}` });
-        g.appendChild(el("polygon", { class: "overview-bldg-poly", points: pointsAttr(s.poly) }));
-        if (s.hole) g.appendChild(el("polygon", { class: "building-courtyard", points: pointsAttr(s.hole) }));
-        g.appendChild(el("text", { class: "overview-bldg-title", x: s.cx, y: s.cy - 6 }, s.title));
-        g.appendChild(el("text", { class: "overview-bldg-sub", x: s.cx, y: s.cy + 14 }, statsByBldg.get(s.id) || s.sub));
-        g.addEventListener("click", (ev) => { if (this.movedDistance <= 6) { ev.stopPropagation(); this.onSelectBuilding(s.id); } });
-        g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.onSelectBuilding(s.id); } });
-        this.layerRooms.appendChild(g);
-      }
+      shapes = [
+        { id: "e1", title: "Edifício 1", sub: "Sedas Nunes", poly: [[95, 185], [270, 145], [315, 395], [140, 440]], cx: 205, cy: 292, badgePos: [262, 165], hole: [[155, 225], [235, 206], [260, 345], [180, 365]] },
+        { id: "e2", title: "Edifício 2", sub: "Biblioteca · Cantina · GA", poly: [[335, 130], [740, 88], [765, 195], [535, 225], [510, 265], [400, 278], [395, 210]], cx: 525, cy: 175, badgePos: [728, 108] },
+        { id: "e3", title: "Edifício 3", sub: "Ala Autónoma (AA)", poly: [[360, 385], [600, 315], [630, 445], [395, 495]], cx: 495, cy: 408, badgePos: [592, 336] },
+        { id: "e4", title: "Edifício 4", sub: "Conhecimento e Inovação", poly: [[640, 455], [910, 455], [910, 545], [640, 545]], cx: 775, cy: 498, badgePos: [890, 472] },
+      ];
     } else {
       this.contentBox = { x: 80, y: 90, w: 770, h: 420 };
       this.layerOutline.appendChild(el("polyline", { class: "overview-road", points: "90,480 840,260" }));
-      this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 470, y: 405 }, "Av. Heliodoro Salgado"));
+      this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 470, y: 405 }, "Av. Heliodoro Salgado · Estação Portela / Sintra"));
       this.layerCorridors.appendChild(el("polyline", { class: "overview-link", points: "355,310 580,260" }));
 
-      const shapes = [
-        { id: "bnu", title: "Edifício 1 — BNU", sub: "Salas · Labs · Multiusos", poly: [[170, 175], [405, 175], [405, 365], [170, 365]], cx: 288, cy: 270 },
-        { id: "palacete", title: "Edifício 2 — Palacete", sub: "Gabinetes · Apoio", poly: [[535, 120], [760, 120], [760, 295], [535, 295]], cx: 648, cy: 205 },
+      shapes = [
+        { id: "bnu", title: "Edifício 1 — BNU", sub: "Salas · Labs · Multiusos", poly: [[170, 175], [405, 175], [405, 365], [170, 365]], cx: 288, cy: 270, badgePos: [385, 194] },
+        { id: "palacete", title: "Edifício 2 — Palacete", sub: "Gabinetes · Apoio", poly: [[535, 120], [760, 120], [760, 295], [535, 295]], cx: 648, cy: 205, badgePos: [740, 140] },
       ];
-      for (const s of shapes) {
-        const g = el("g", { class: "overview-bldg", tabindex: "0", role: "button", "aria-label": `Abrir ${s.title}` });
-        g.appendChild(el("polygon", { class: "overview-bldg-poly", points: pointsAttr(s.poly) }));
-        g.appendChild(el("text", { class: "overview-bldg-title", x: s.cx, y: s.cy - 6 }, s.title));
-        g.appendChild(el("text", { class: "overview-bldg-sub", x: s.cx, y: s.cy + 15 }, statsByBldg.get(s.id) || s.sub));
-        g.addEventListener("click", (ev) => { if (this.movedDistance <= 6) { ev.stopPropagation(); this.onSelectBuilding(s.id); } });
-        this.layerRooms.appendChild(g);
+    }
+
+    for (const s of shapes) {
+      this.overviewCenters.set(s.id, [s.cx, s.cy]);
+      const matchCount = filterCountByBldg.get(s.id) || 0;
+      const inRoute = routeBuildings.has(s.id);
+      const cls = [
+        "overview-bldg",
+        inRoute ? "has-route" : "",
+        this.activeFilter ? (matchCount > 0 ? "is-filter-match" : "is-dimmed") : "",
+      ].filter(Boolean).join(" ");
+
+      const g = el("g", { class: cls, tabindex: "0", role: "button", "aria-label": `Explorar ${s.title}` });
+      g.appendChild(el("polygon", { class: "overview-bldg-poly", points: pointsAttr(s.poly) }));
+      if (s.hole) g.appendChild(el("polygon", { class: "building-courtyard", points: pointsAttr(s.hole) }));
+      g.appendChild(el("text", { class: "overview-bldg-title", x: s.cx, y: s.cy - 6 }, s.title));
+      g.appendChild(el("text", { class: "overview-bldg-sub", x: s.cx, y: s.cy + 14 }, statsByBldg.get(s.id) || s.sub));
+
+      if (this.activeFilter && matchCount > 0) {
+        const [bx, by] = s.badgePos;
+        g.appendChild(el("circle", { cx: bx, cy: by, r: 13, class: "overview-badge-bg" }));
+        g.appendChild(el("text", { x: bx, y: by, class: "overview-badge-txt" }, String(matchCount)));
+      }
+
+      g.addEventListener("click", (ev) => {
+        if (this.movedDistance <= 6) {
+          ev.stopPropagation();
+          this.onSelectBuilding(s.id);
+        }
+      });
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          this.onSelectBuilding(s.id);
+        }
+      });
+      this.layerRooms.appendChild(g);
+    }
+
+    // Se houver rota multi-edifício ativa, desenhar linha de ligação destacada na Vista Geral
+    if (this.route?.segments?.length > 1) {
+      const bldgSeq = [];
+      for (const seg of this.route.segments) {
+        if (bldgSeq[bldgSeq.length - 1] !== seg.buildingId) bldgSeq.push(seg.buildingId);
+      }
+      if (bldgSeq.length >= 2) {
+        const pts = bldgSeq.map((bid) => this.overviewCenters.get(bid)).filter(Boolean);
+        if (pts.length >= 2) {
+          const pStr = pointsAttr(pts);
+          this.layerRoute.appendChild(el("polyline", { class: "route-glow", points: pStr }));
+          this.layerRoute.appendChild(el("polyline", { class: "overview-route-link", points: pStr }));
+          this.layerRoute.appendChild(el("polyline", { class: "route-flow", points: pStr }));
+        }
       }
     }
 
@@ -346,13 +458,7 @@ export class MapRenderer {
   renderFloor(floor, { resetView = true } = {}) {
     this.mode = "floor";
     this.floor = floor;
-    this.contentBox = {
-      x: 0,
-      y: 0,
-      w: floor.viewBox.width,
-      h: floor.viewBox.height,
-    };
-
+    this.contentBox = { x: 0, y: 0, w: floor.viewBox.width, h: floor.viewBox.height };
     this.clearAllLayers();
 
     if (floor.outline?.length) {
@@ -440,6 +546,10 @@ export class MapRenderer {
 
   setFilter(category) {
     this.activeFilter = category;
+    if (this.mode === "overview" && this.campusData) {
+      this.renderCampusOverview(this.campusData);
+      return;
+    }
     this.applyHighlights();
   }
 
@@ -492,7 +602,11 @@ export class MapRenderer {
 
   setRoute(route) {
     this.route = route;
-    this.renderRouteOverlay();
+    if (this.mode === "overview" && this.campusData) {
+      this.renderCampusOverview(this.campusData);
+    } else {
+      this.renderRouteOverlay();
+    }
   }
 
   renderRouteOverlay() {
@@ -543,7 +657,6 @@ export class MapRenderer {
   }
 
   bindInteractions() {
-    // Roda do rato / trackpad: zoom suave exponencial ancorado 100% no cursor
     this.svg.addEventListener("wheel", (ev) => {
       ev.preventDefault();
       let dy = ev.deltaY;
@@ -554,7 +667,6 @@ export class MapRenderer {
       this.zoomAtClient(factor, ev.clientX, ev.clientY, false);
     }, { passive: false });
 
-    // Duplo clique no fundo repõe enquadramento
     this.svg.addEventListener("dblclick", (ev) => {
       if (ev.target.closest(".room-group, .poi-marker, .overview-bldg")) return;
       this.resetZoom(true);
@@ -601,7 +713,6 @@ export class MapRenderer {
         const dy = ev.clientY - this.panState.startY;
         this.movedDistance = Math.max(this.movedDistance, Math.hypot(dx, dy));
 
-        // BUG #5 FIX: Só capturar ponteiro após arrastar >4px (preserva cliques em salas/POIs!)
         if (this.movedDistance > 4 && !this.hasCaptured) {
           this.hasCaptured = true;
           this.svg.classList.add("is-panning");
@@ -642,11 +753,24 @@ export class MapRenderer {
         try { this.svg.releasePointerCapture(ev.pointerId); } catch {}
       }
       this.pointers.delete(ev.pointerId);
-      if (this.pointers.size < 2) this.pinchState = null;
-      if (this.pointers.size === 0) {
+
+      // Retomar pan suavemente se ainda houver 1 dedo após um pinch de 2 dedos
+      if (this.pointers.size === 1) {
+        const [remId, remPt] = Array.from(this.pointers.entries())[0];
+        this.pinchState = null;
+        this.panState = {
+          pointerId: remId,
+          startX: remPt.x,
+          startY: remPt.y,
+          startCam: { ...this.cam },
+          unitsPerPx: this.fitUnitsPerPx / this.cam.zoom,
+        };
+      } else if (this.pointers.size === 0) {
+        this.pinchState = null;
         this.panState = null;
         this.hasCaptured = false;
         this.svg.classList.remove("is-panning");
+        requestAnimationFrame(() => { this.movedDistance = 0; });
       }
     };
 

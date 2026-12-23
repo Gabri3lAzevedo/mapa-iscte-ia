@@ -1,7 +1,7 @@
-// js/main.js — Controlador v0.3: Fix Layout/Mapa/Definições + AI Center UX
+// js/main.js — Controlador v0.4: Vista Geral Primeiro, Transição GPU, Teclado na Pesquisa & Fixes
 
 import { findIndoorPath } from "./astar.js";
-import { MapRenderer } from "./mapRenderer.js";
+import { MapRenderer, floorHasFilterMatch } from "./mapRenderer.js";
 import { buildSearchIndex, findEntityByExternalCode, searchEntities } from "./search.js";
 import { CampusStore, loadPrefs, parseNextClassFromIcs, savePrefs } from "./store.js";
 import { applyThemeToDom, toggleQuickDarkLight } from "./theme.js";
@@ -26,7 +26,7 @@ const state = {
   manifest: null,
   campusData: null,
   searchIndex: [],
-  viewMode: "floor",
+  viewMode: "overview",
   buildingId: null,
   floorId: null,
   selectedEntity: null,
@@ -38,6 +38,8 @@ const state = {
   paletteOpen: false,
   paletteItems: [],
   paletteIdx: 0,
+  searchResults: [],
+  searchIdx: -1,
 };
 
 const dom = {
@@ -48,9 +50,11 @@ const dom = {
   btnOpenPalette: document.getElementById("btnOpenPalette"),
   buildingNav: document.getElementById("buildingNav"),
   pinnedList: document.getElementById("pinnedList"),
+  btnBackOverview: document.getElementById("btnBackOverview"),
   activeBuildingTitle: document.getElementById("activeBuildingTitle"),
   floorTabs: document.getElementById("floorTabs"),
   schematicBadge: document.getElementById("schematicBadge"),
+  overviewHint: document.getElementById("overviewHint"),
   searchInput: document.getElementById("searchInput"),
   searchClear: document.getElementById("searchClear"),
   searchResults: document.getElementById("searchResults"),
@@ -96,7 +100,7 @@ const renderer = new MapRenderer(dom.mapSvg, {
     const ent = state.searchIndex.find((e) => e.entityType === "poi" && e.id === poi.id);
     if (ent) selectEntity(ent, false);
   },
-  onSelectBuilding: (bid) => enterBuilding(bid),
+  onSelectBuilding: (bid) => enterBuilding(bid, { animateFromOverview: true }),
   onZoomChange: (pct) => {
     if (dom.zoomReadout) dom.zoomReadout.textContent = `${pct}%`;
   },
@@ -140,6 +144,7 @@ function updateBackdrop() {
 function closeModal(revert = true) {
   if (revert && typeof state.activeModalCleanup === "function") {
     state.activeModalCleanup();
+    syncPrefsUI();
   }
   state.activeModalCleanup = null;
   dom.modalLayer.classList.remove("is-open");
@@ -169,7 +174,7 @@ function openSettings(initialTab = "themes") {
         closeModal(false);
         toast("Definições aplicadas.");
       },
-      onCancel: () => closeModal(false),
+      onCancel: () => closeModal(true),
       onImportIcs: () => {
         closeModal(true);
         dom.icsFileInput.click();
@@ -221,7 +226,7 @@ function refreshPalette() {
     .slice(0, 3)
     .map((b) => ({
       label: b.name, sub: `${b.floorIds.length} pisos disponíveis`, badge: "Edifício",
-      run: () => enterBuilding(b.id),
+      run: () => enterBuilding(b.id, { animateFromOverview: state.viewMode === "overview" }),
     }));
 
   const otherCampus = state.manifest?.campuses?.find((c) => c.id !== campusId);
@@ -251,11 +256,12 @@ function refreshPalette() {
   }
 }
 
-async function switchCampus(campusId, { resetRoute = true } = {}) {
+async function switchCampus(campusId, { resetRoute = true, startInOverview = true } = {}) {
+  renderer.cancelTransition();
   const campusData = await store.loadCampus(campusId);
   state.campusData = campusData;
   state.searchIndex = buildSearchIndex(campusData);
-  state.viewMode = "floor";
+  state.viewMode = startInOverview ? "overview" : "floor";
   state.buildingId = campusData.campus.defaultBuildingId;
   state.floorId = campusData.campus.defaultFloorId;
   state.selectedEntity = null;
@@ -268,7 +274,7 @@ async function switchCampus(campusId, { resetRoute = true } = {}) {
   prefs = savePrefs({ lastCampusId: campusData.campus.id });
 
   renderCampusSwitch(dom.campusSwitch, state.manifest.campuses, campusData.campus.id, (id) => {
-    switchCampus(id).catch((err) => toast(err.message, { type: "error" }));
+    switchCampus(id, { startInOverview: true }).catch((err) => toast(err.message, { type: "error" }));
   });
 
   renderNavigation();
@@ -279,23 +285,62 @@ async function switchCampus(campusId, { resetRoute = true } = {}) {
 }
 
 function showOverview() {
-  state.viewMode = "overview";
   closeDrawer();
-  renderNavigation();
-  renderCurrentView(true);
+  if (state.viewMode === "overview") {
+    renderer.resetZoom(true);
+    return;
+  }
+  renderer.transitionToOverview(() => {
+    state.viewMode = "overview";
+    renderNavigation();
+    renderCurrentView(true);
+    updateCards();
+  });
 }
 
-function enterBuilding(bid) {
+function pickBestFloorForBuilding(building) {
+  // 1) Se há rota a passar por este edifício, abrir nesse piso
+  const matchingSeg = (state.route?.segments || []).find((s) => s.buildingId === building.id);
+  if (matchingSeg) return matchingSeg.floorId;
+  // 2) Se há filtro ativo, abrir no 1.º piso deste edifício com resultados
+  if (state.activeFilter) {
+    const withMatch = building.floorIds.find(
+      (fid) => floorHasFilterMatch(state.campusData.floors[fid], state.activeFilter) > 0
+    );
+    if (withMatch) return withMatch;
+  }
+  // 3) Se for o edifício padrão do campus, abrir no piso padrão (ex.: Piso 1 no Ed. 1)
+  if (building.id === state.campusData.campus.defaultBuildingId && building.floorIds.includes(state.campusData.campus.defaultFloorId)) {
+    return state.campusData.campus.defaultFloorId;
+  }
+  return building.floorIds[0];
+}
+
+function enterBuilding(bid, { animateFromOverview = false, floorIdOverride = null, afterRender = null } = {}) {
   const b = state.campusData.buildings.find((x) => x.id === bid);
   if (!b) return;
-  state.viewMode = "floor";
-  state.buildingId = bid;
-  const matchingSeg = (state.route?.segments || []).find((s) => s.buildingId === bid);
-  state.floorId = matchingSeg ? matchingSeg.floorId : b.floorIds[0];
   closeDrawer();
-  renderNavigation();
-  renderCurrentView(true);
-  updateCards();
+
+  const targetFloorId = floorIdOverride && b.floorIds.includes(floorIdOverride)
+    ? floorIdOverride
+    : pickBestFloorForBuilding(b);
+
+  const commit = () => {
+    state.viewMode = "floor";
+    state.buildingId = bid;
+    state.floorId = targetFloorId;
+    renderNavigation();
+    renderCurrentView(true);
+    updateCards();
+    if (typeof afterRender === "function") afterRender();
+  };
+
+  if (animateFromOverview && state.viewMode === "overview") {
+    renderer.transitionToBuilding(bid, commit);
+  } else {
+    renderer.cancelTransition();
+    commit();
+  }
 }
 
 function renderNavigation() {
@@ -312,17 +357,20 @@ function renderNavigation() {
     state.buildingId,
     state.viewMode === "overview",
     showOverview,
-    enterBuilding
+    (bid) => enterBuilding(bid, { animateFromOverview: state.viewMode === "overview" })
   );
 
   dom.btnOverviewToggle.classList.toggle("is-active", state.viewMode === "overview");
 
   if (state.viewMode === "overview") {
+    dom.btnBackOverview.hidden = true;
     dom.activeBuildingTitle.textContent = `Vista Geral — ${state.campusData.campus.shortName}`;
     dom.floorTabs.innerHTML = "";
     dom.floorTabs.hidden = true;
     dom.schematicBadge.hidden = true;
   } else {
+    dom.btnBackOverview.hidden = false;
+    dom.btnBackOverview.textContent = `← ${state.campusData.campus.shortName}`;
     dom.activeBuildingTitle.textContent = activeBuilding.shortName || activeBuilding.name;
     dom.floorTabs.hidden = false;
     const routeFloorIds = new Set((state.route?.segments || []).map((s) => s.floorId));
@@ -333,6 +381,13 @@ function renderNavigation() {
       updateCards();
     });
   }
+
+  updateOverviewHint();
+}
+
+function updateOverviewHint() {
+  const show = state.viewMode === "overview" && !state.route && !state.selectedEntity;
+  dom.overviewHint.hidden = !show;
 }
 
 function renderCurrentView(resetView = true) {
@@ -377,16 +432,28 @@ function renderPins() {
 
 function selectEntity(entity, shouldFocus = true) {
   state.selectedEntity = entity;
-  if (state.viewMode !== "floor" || entity.buildingId !== state.buildingId || entity.floorId !== state.floorId) {
-    state.viewMode = "floor";
+  const finishFocus = () => {
+    renderer.setSelected(entity.id);
+    if (shouldFocus && entity.center) renderer.focusPoint(entity.center, 2.25);
+    updateCards();
+  };
+
+  if (state.viewMode === "overview") {
+    enterBuilding(entity.buildingId, {
+      animateFromOverview: true,
+      floorIdOverride: entity.floorId,
+      afterRender: finishFocus,
+    });
+    return;
+  }
+
+  if (entity.buildingId !== state.buildingId || entity.floorId !== state.floorId) {
     state.buildingId = entity.buildingId;
     state.floorId = entity.floorId;
     renderNavigation();
     renderCurrentView(true);
   }
-  renderer.setSelected(entity.id);
-  if (shouldFocus && entity.center) renderer.focusPoint(entity.center, 2.25);
-  updateCards();
+  finishFocus();
 }
 
 function recomputeRoute() {
@@ -417,6 +484,7 @@ function recomputeRoute() {
 }
 
 function updateCards() {
+  updateOverviewHint();
   const pinnedIds = getPinnedIds();
   renderDetailCard(dom.detailCard, state.selectedEntity, {
     isPinned: Boolean(state.selectedEntity && pinnedIds.includes(state.selectedEntity.id)),
@@ -439,12 +507,14 @@ function updateCards() {
       state.destEntity = ent;
       if (!state.originEntity) {
         const fallback =
-          state.searchIndex.find((e) => e.type === "info" && e.buildingId === ent.buildingId) ||
-          state.searchIndex.find((e) => e.type === "info") ||
-          state.searchIndex[0];
-        if (fallback && fallback.id !== ent.id) {
+          state.searchIndex.find((e) => e.type === "info" && e.buildingId === ent.buildingId && e.id !== ent.id) ||
+          state.searchIndex.find((e) => e.type === "info" && e.id !== ent.id) ||
+          state.searchIndex.find((e) => e.id !== ent.id);
+        if (fallback) {
           state.originEntity = fallback;
           toast(`Origem automática: ${fallback.name}`, { type: "warn" });
+        } else {
+          toast("Seleciona também um ponto de origem no mapa.", { type: "warn" });
         }
       }
       recomputeRoute();
@@ -510,6 +580,22 @@ function toggleAccessible() {
   toast(prefs.accessibleOnly ? "Modo Acessível ativo (sem escadas)." : "Modo padrão restaurado.");
 }
 
+function pickInlineSearchItem(item) {
+  dom.searchResults.hidden = true;
+  dom.searchInput.value = item.name;
+  dom.searchClear.hidden = false;
+  state.searchIdx = -1;
+  selectEntity(item, true);
+}
+
+function refreshInlineSearch() {
+  const val = dom.searchInput.value;
+  dom.searchClear.hidden = !val;
+  state.searchResults = searchEntities(state.searchIndex, val, 12);
+  if (state.searchIdx >= state.searchResults.length) state.searchIdx = -1;
+  renderSearchResults(dom.searchResults, state.searchResults, pickInlineSearchItem, state.searchIdx);
+}
+
 function bindEvents() {
   initRailTooltips(dom.railTooltip);
 
@@ -519,6 +605,7 @@ function bindEvents() {
   });
 
   dom.btnMobileMenu.addEventListener("click", openDrawer);
+  dom.btnBackOverview.addEventListener("click", showOverview);
   dom.btnOpenPalette.addEventListener("click", openPalette);
   dom.btnSettings.addEventListener("click", () => openSettings("themes"));
   dom.btnAccessible.addEventListener("click", toggleAccessible);
@@ -537,21 +624,26 @@ function bindEvents() {
   dom.btnModalClose.addEventListener("click", () => closeModal(true));
   dom.backdrop.addEventListener("click", () => { closeDrawer(); closePalette(); closeModal(true); });
 
+  // Pesquisa inline com navegação ↑/↓/Enter
   dom.searchInput.addEventListener("input", () => {
-    const val = dom.searchInput.value;
-    dom.searchClear.hidden = !val;
-    renderSearchResults(dom.searchResults, searchEntities(state.searchIndex, val, 12), (item) => {
-      dom.searchResults.hidden = true;
-      dom.searchInput.value = item.name;
-      dom.searchClear.hidden = false;
-      selectEntity(item, true);
-    });
+    state.searchIdx = 0;
+    refreshInlineSearch();
   });
 
   dom.searchInput.addEventListener("keydown", (ev) => {
-    if (ev.key === "Enter") {
-      const first = searchEntities(state.searchIndex, dom.searchInput.value, 1)[0];
-      if (first) { dom.searchResults.hidden = true; selectEntity(first, true); }
+    if (!state.searchResults.length) return;
+    if (ev.key === "ArrowDown") {
+      ev.preventDefault();
+      state.searchIdx = (state.searchIdx + 1) % state.searchResults.length;
+      renderSearchResults(dom.searchResults, state.searchResults, pickInlineSearchItem, state.searchIdx);
+    } else if (ev.key === "ArrowUp") {
+      ev.preventDefault();
+      state.searchIdx = (state.searchIdx - 1 + state.searchResults.length) % state.searchResults.length;
+      renderSearchResults(dom.searchResults, state.searchResults, pickInlineSearchItem, state.searchIdx);
+    } else if (ev.key === "Enter") {
+      ev.preventDefault();
+      const target = state.searchResults[Math.max(0, state.searchIdx)];
+      if (target) pickInlineSearchItem(target);
     }
   });
 
@@ -559,6 +651,8 @@ function bindEvents() {
     dom.searchInput.value = "";
     dom.searchClear.hidden = true;
     dom.searchResults.hidden = true;
+    state.searchResults = [];
+    state.searchIdx = -1;
     dom.searchInput.focus();
   });
 
@@ -612,6 +706,7 @@ function bindEvents() {
     }
   });
 
+  // Filtros de sobrevivência inteligentes (na Vista Geral mostra badges por edifício!)
   dom.filterChips.addEventListener("click", (ev) => {
     const btn = ev.target.closest("[data-filter]");
     if (!btn) return;
@@ -620,8 +715,24 @@ function bindEvents() {
     for (const c of dom.filterChips.querySelectorAll("[data-filter]")) {
       c.classList.toggle("is-active", c.getAttribute("data-filter") === state.activeFilter);
     }
-    if (state.viewMode === "overview" && state.activeFilter) enterBuilding(state.buildingId);
     renderer.setFilter(state.activeFilter);
+
+    if (state.activeFilter && state.viewMode === "floor") {
+      const curFloor = state.campusData.floors[state.floorId];
+      const countHere = floorHasFilterMatch(curFloor, state.activeFilter);
+      if (countHere === 0) {
+        const b = state.campusData.buildings.find((x) => x.id === state.buildingId);
+        const altFloorId = b?.floorIds.find((fid) => floorHasFilterMatch(state.campusData.floors[fid], state.activeFilter) > 0);
+        if (altFloorId) {
+          state.floorId = altFloorId;
+          renderNavigation();
+          renderCurrentView(true);
+          toast(`Movido para ${state.campusData.floors[altFloorId].code} (${btn.textContent.trim()} disponível).`);
+        } else {
+          toast(`Sem "${btn.textContent.trim()}" neste edifício. Consulta a Vista Geral.`, { type: "warn" });
+        }
+      }
+    }
   });
 
   dom.btnZoomIn.addEventListener("click", () => renderer.zoomBy(0.76));
@@ -629,7 +740,7 @@ function bindEvents() {
   dom.btnZoomReset.addEventListener("click", () => renderer.resetZoom(true));
   dom.zoomReadout.addEventListener("click", () => renderer.resetZoom(true));
   dom.btnOverviewToggle.addEventListener("click", () => {
-    if (state.viewMode === "overview") enterBuilding(state.buildingId);
+    if (state.viewMode === "overview") enterBuilding(state.buildingId, { animateFromOverview: true });
     else showOverview();
   });
 
@@ -639,7 +750,7 @@ function bindEvents() {
     const act = btn.getAttribute("data-mob");
     if (act === "drawer") openDrawer();
     else if (act === "palette") openPalette();
-    else if (act === "overview") { if (state.viewMode === "overview") enterBuilding(state.buildingId); else showOverview(); }
+    else if (act === "overview") { if (state.viewMode === "overview") enterBuilding(state.buildingId, { animateFromOverview: true }); else showOverview(); }
     else if (act === "accessible") toggleAccessible();
     else if (act === "settings") openSettings("themes");
   });
@@ -677,7 +788,10 @@ async function applyUrlParams() {
     syncPrefsUI();
   }
 
-  await switchCampus(reqCampus || prefs.lastCampusId || state.manifest.defaultCampusId);
+  const hasDeepLink = Boolean(reqTo || reqFrom);
+  await switchCampus(reqCampus || prefs.lastCampusId || state.manifest.defaultCampusId, {
+    startInOverview: !hasDeepLink,
+  });
 
   if (reqFrom) {
     const f = findEntityByExternalCode(state.searchIndex, reqFrom);

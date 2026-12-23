@@ -1,4 +1,4 @@
-// js/store.js — Estado persistente (compatível com v0.1), lazy load por campus e parser .ics
+// js/store.js — Estado persistente, lazy load por campus e parser .ics com suporte a RRULE semanal
 
 import { enrichThemePrefs } from "./theme.js";
 
@@ -11,7 +11,7 @@ const DEFAULT_PREFS = {
   lastDarkTheme: "amoled",
   lastLightTheme: "light",
   accentId: "blue",
-  accentHex: "#2563eb",
+  accentHex: "#3b82f6",
   accentContrast: "#ffffff",
   radius: "normal",
   density: "comfortable",
@@ -81,12 +81,17 @@ export class CampusStore {
   }
 }
 
+const ICS_DAY_MAP = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+
 /**
- * Parser leve client-side de .ics (Deadliner / Fénix+ / Moodle)
+ * Parser client-side de .ics (Deadliner / Fénix+ / Moodle) com expansão de RRULE:FREQ=WEEKLY.
+ * Encontra a próxima aula futura (ou aula iniciada há menos de 90 min) com campo LOCATION.
  */
 export function parseNextClassFromIcs(icsText, now = new Date()) {
   const unfolded = String(icsText || "").replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "");
   const blocks = unfolded.split("BEGIN:VEVENT").slice(1);
+  const minTimeMs = now.getTime() - 90 * 60 * 1000;
+  const horizonMs = now.getTime() + 14 * 24 * 3600 * 1000;
   const candidates = [];
 
   for (const blk of blocks) {
@@ -96,15 +101,76 @@ export function parseNextClassFromIcs(icsText, now = new Date()) {
       const m = body.match(new RegExp(`^${name}(?:;[^:]*)?:(.*)$`, "mi"));
       return m ? m[1].trim() : "";
     };
-    const location = getField("LOCATION").replace(/\\,/g, ",").replace(/\\n/g, " ");
+
+    const location = getField("LOCATION").replace(/\\,/g, ",").replace(/\\n/g, " ").trim();
     if (!location) continue;
-    const summary = getField("SUMMARY").replace(/\\,/g, ",");
-    const dtStartRaw = getField("DTSTART");
-    const dt = parseIcsDate(dtStartRaw);
-    if (!dt) continue;
-    const diffMs = dt.getTime() - now.getTime();
-    if (diffMs > -90 * 60 * 1000) {
-      candidates.push({ summary, location, start: dt, diffMs });
+    const summary = getField("SUMMARY").replace(/\\,/g, ",").trim() || "Aula";
+    const dtStart = parseIcsDate(getField("DTSTART"));
+    if (!dtStart) continue;
+
+    const rruleRaw = getField("RRULE");
+    if (!rruleRaw) {
+      const ms = dtStart.getTime();
+      if (ms >= minTimeMs) {
+        candidates.push({ summary, location, start: dtStart });
+      }
+      continue;
+    }
+
+    // Parse EXDATEs (datas excluídas, ex.: feriados)
+    const exDates = new Set();
+    for (const m of body.matchAll(/^EXDATE(?:;[^:]*)?:(.*)$/gmi)) {
+      for (const tok of m[1].split(",")) {
+        const d = parseIcsDate(tok);
+        if (d) exDates.add(toDayKey(d));
+      }
+    }
+
+    const rparts = Object.fromEntries(
+      rruleRaw.split(";").map((kv) => kv.split("=")).filter((p) => p.length === 2).map(([k, v]) => [k.toUpperCase(), v.toUpperCase()])
+    );
+
+    if (rparts.FREQ !== "WEEKLY") {
+      if (dtStart.getTime() >= minTimeMs) candidates.push({ summary, location, start: dtStart });
+      continue;
+    }
+
+    const interval = Math.max(1, parseInt(rparts.INTERVAL || "1", 10) || 1);
+    const until = rparts.UNTIL ? parseIcsDate(rparts.UNTIL) : null;
+    const count = rparts.COUNT ? parseInt(rparts.COUNT, 10) : Infinity;
+    const byDays = rparts.BYDAY
+      ? rparts.BYDAY.split(",").map((d) => ICS_DAY_MAP[d.slice(-2)]).filter((n) => n !== undefined)
+      : [dtStart.getDay()];
+
+    const effectiveEnd = Math.min(horizonMs, until ? until.getTime() : horizonMs);
+    if (effectiveEnd < minTimeMs) continue;
+
+    // Avançar semanalmente a partir de dtStart (máx 104 semanas para segurança)
+    const startWeekAnchor = new Date(dtStart.getFullYear(), dtStart.getMonth(), dtStart.getDate() - dtStart.getDay());
+    let emitted = 0;
+    for (let w = 0; w < 104 && emitted < count; w += interval) {
+      const weekBase = new Date(startWeekAnchor.getFullYear(), startWeekAnchor.getMonth(), startWeekAnchor.getDate() + w * 7);
+      if (weekBase.getTime() > effectiveEnd + 7 * 86400000) break;
+
+      for (const dow of byDays) {
+        const occ = new Date(
+          weekBase.getFullYear(),
+          weekBase.getMonth(),
+          weekBase.getDate() + dow,
+          dtStart.getHours(),
+          dtStart.getMinutes(),
+          dtStart.getSeconds()
+        );
+        const ms = occ.getTime();
+        if (ms < dtStart.getTime()) continue;
+        if (ms > effectiveEnd) continue;
+        emitted++;
+        if (emitted > count) break;
+        if (exDates.has(toDayKey(occ))) continue;
+        if (ms >= minTimeMs) {
+          candidates.push({ summary, location, start: occ });
+        }
+      }
     }
   }
 
@@ -112,11 +178,15 @@ export function parseNextClassFromIcs(icsText, now = new Date()) {
   return candidates[0] || null;
 }
 
+function toDayKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 function parseIcsDate(raw) {
   const s = String(raw || "").trim();
-  const m = s.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/);
+  const m = s.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
   if (!m) return null;
-  const [, y, mo, d, h, mi, sec, isUtc] = m;
+  const [, y, mo, d, h = "08", mi = "00", sec = "00", isUtc] = m;
   if (isUtc) return new Date(Date.UTC(+y, +mo - 1, +d, +h, +mi, +sec));
   return new Date(+y, +mo - 1, +d, +h, +mi, +sec);
 }

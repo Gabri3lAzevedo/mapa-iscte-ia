@@ -262,13 +262,13 @@ function attachFlipDrag(row, container, onReorder) {
   });
 }
 
-export function renderSearchResults(container, results, onPick) {
+export function renderSearchResults(container, results, onPick, highlightIndex = -1) {
   container.innerHTML = "";
   if (!results.length) { container.hidden = true; return; }
   for (const item of results) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "search-item";
+    btn.className = `search-item${results.indexOf(item) === highlightIndex ? " is-highlighted" : ""}`;
 
     const main = document.createElement("div");
     main.className = "search-item-main";
@@ -642,6 +642,7 @@ export function openSettingsModal(els, currentPrefs, { initialTab = "themes", on
       customLbl.querySelector("input").addEventListener("input", (ev) => {
         themeDraft = applyThemeToDom({ ...themeDraft, accentId: "custom", accentHex: ev.target.value });
         customLbl.querySelector("span").textContent = `Livre ${ev.target.value.toUpperCase()}`;
+        for (const d of els.body.querySelectorAll(".wf-dot")) d.style.background = ev.target.value;
         updatePreview();
       });
       row.appendChild(customLbl);

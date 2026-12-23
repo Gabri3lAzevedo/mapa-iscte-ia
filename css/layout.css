@@ -671,6 +671,24 @@ html[data-sidebar="rail"] .footer-main-row {
   transition: transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
 }
 
+.search-item.is-highlighted { background: var(--accent-soft); }
+
+.crumb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  padding: 5px 9px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+
 .search-item-main {
   display: flex;
   flex-direction: column;
@@ -1532,6 +1550,7 @@ html[data-sidebar="rail"] .footer-main-row {
   .rail-edge-btn:hover { color: var(--text); border-color: var(--accent-border); }
   .floor-btn:hover:not(.is-active) { color: var(--text); background: var(--surface-3); }
   .search-item:hover, .palette-item:hover { background: var(--surface-2); }
+  .crumb-back:hover { color: var(--text); border-color: var(--accent-border); transform: translateY(-1px); }
   .chip-btn:hover:not(.is-active) { border-color: var(--accent-border); transform: translateY(-1px); }
   .icon-btn:hover, .footer-action:hover, .footer-theme-btn:hover, .footer-gear-btn:hover, .btn-secondary:hover, .btn-ghost:hover {
     border-color: var(--accent-border);

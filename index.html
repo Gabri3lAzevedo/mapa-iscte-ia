@@ -54,7 +54,7 @@
           </div>
           <span class="brand-title">Mapa ISCTE</span>
         </div>
-        <span class="ver-pill">v0.3</span>
+        <span class="ver-pill">v0.4</span>
       </div>
 
       <div class="sidebar-scroll">
@@ -111,7 +111,8 @@
         <button id="btnMobileMenu" class="icon-btn is-square mobile-menu-btn" type="button" aria-label="Abrir menu lateral">☰</button>
 
         <div class="breadcrumb-wrap">
-          <span id="activeBuildingTitle" class="active-building-title">Edifício 1</span>
+          <button id="btnBackOverview" class="crumb-back" type="button" hidden title="Voltar à Vista Geral do Campus">← Campus</button>
+          <span id="activeBuildingTitle" class="active-building-title">Vista Geral</span>
           <div id="floorTabs" class="floor-strip" role="group" aria-label="Pisos"></div>
           <span id="schematicBadge" class="schematic-badge" hidden>Esquemática</span>
         </div>
@@ -137,6 +138,7 @@
         </div>
 
         <svg id="mapSvg" class="map-svg" aria-label="Mapa interativo do campus ISCTE"></svg>
+        <div id="overviewHint" class="overview-hint">Clica num edifício para explorar os pisos interiores</div>
 
         <div class="floating-stack">
           <section id="routePanel" class="panel-card" hidden aria-live="polite"></section>
