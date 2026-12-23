@@ -1,4 +1,4 @@
-// js/mapRenderer.js — Motor SVG 2D Arquitetural + Vista Geral do Campus + Pan/Zoom/Pinch
+// js/mapRenderer.js — Motor SVG 2D v0.3: Câmara 1:1 com Viewport, Zoom Ancorado, Pan & Pinch Suaves
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -16,49 +16,21 @@ function pointsAttr(pts) {
 }
 
 const POI_GLYPHS = {
-  wc: "WC",
-  food: "🍽",
-  microwave: "♨",
-  quiet_study: "📖",
-  group_study: "👥",
-  power_outlets: "⚡",
-  printer: "🖨",
-  elevator: "↕",
-  stairs: "▤",
-  bridge: "⇄",
-  outdoor_link: "↗",
-  entrance: "→",
-  atm: "€",
-  info: "i",
+  wc: "WC", food: "🍽", microwave: "♨", quiet_study: "📖", group_study: "👥",
+  power_outlets: "⚡", printer: "🖨", elevator: "↕", stairs: "▤",
+  bridge: "⇄", outdoor_link: "↗", entrance: "→", atm: "€", info: "i",
 };
 
 const CLEAN_LABELS = {
-  AUD_LAGINHA: "Aud. J.J. Laginha",
-  E1_BAR_N: "Bar AE",
-  E1_BAR_S: "Refeições Sul",
-  E1_ESP_EST: "Espaço Estudante",
-  E1_PATRIM: "Patrimonial",
-  SALA_ACTOS: "Sala de Actos",
-  GRANDE_AUD: "Grande Auditório",
-  EXP_E2: "Exposições",
-  ESPLANADA: "Esplanada",
-  B400: "Biblioteca B400",
-  LIVRARIA: "Livraria",
-  AUD_AB: "Aud. Afonso Barros",
-  AUD_SL: "Aud. Silva Leal",
-  AA_BAR: "Cafetaria AA",
-  ESTUDIO_MM: "Estúdio Multimédia",
-  LAB_SINTRA: "Laboratório",
-  SINTRA_REC: "Receção BNU",
-  SINTRA_COPA: "Copa / Refeições",
-  SINTRA_MULTI: "Sala Multiusos",
-  PAL_GAB: "Gabinetes",
-  PAL_APOIO: "Apoio / Reuniões",
-  "1N15": "Sala Estudo (1N15)",
-  "1S01": "Serv. Académicos",
-  "C2.06": "Bar AE (C2.06)",
-  "C3.05": "Cantina (C3.05)",
-  "ED4-A-103": "Almedina (A-103)",
+  AUD_LAGINHA: "Aud. J.J. Laginha", E1_BAR_N: "Bar AE", E1_BAR_S: "Refeições Sul",
+  E1_ESP_EST: "Espaço Estudante", E1_PATRIM: "Patrimonial", SALA_ACTOS: "Sala de Actos",
+  GRANDE_AUD: "Grande Auditório", EXP_E2: "Exposições", ESPLANADA: "Esplanada",
+  B400: "Biblioteca B400", LIVRARIA: "Livraria", AUD_AB: "Aud. Afonso Barros",
+  AUD_SL: "Aud. Silva Leal", AA_BAR: "Cafetaria AA", ESTUDIO_MM: "Estúdio Multimédia",
+  LAB_SINTRA: "Laboratório", SINTRA_REC: "Receção BNU", SINTRA_COPA: "Copa / Refeições",
+  SINTRA_MULTI: "Sala Multiusos", PAL_GAB: "Gabinetes", PAL_APOIO: "Apoio / Reuniões",
+  "1N15": "Sala Estudo (1N15)", "1S01": "Serv. Académicos", "C2.06": "Bar AE (C2.06)",
+  "C3.05": "Cantina (C3.05)", "ED4-A-103": "Almedina (A-103)",
 };
 
 function formatSvgRoomLabel(room) {
@@ -69,32 +41,46 @@ function formatSvgRoomLabel(room) {
 }
 
 export class MapRenderer {
-  constructor(svgEl, { onSelectRoom, onSelectPoi, onSelectBuilding } = {}) {
+  constructor(svgEl, { onSelectRoom, onSelectPoi, onSelectBuilding, onZoomChange } = {}) {
     this.svg = svgEl;
     this.onSelectRoom = onSelectRoom || (() => {});
     this.onSelectPoi = onSelectPoi || (() => {});
     this.onSelectBuilding = onSelectBuilding || (() => {});
+    this.onZoomChange = onZoomChange || (() => {});
 
-    this.mode = "floor"; // "floor" | "overview"
+    this.mode = "floor";
     this.floor = null;
-    this.baseBox = { x: 0, y: 0, w: 1000, h: 700 };
-    this.viewBox = { x: 0, y: 0, w: 1000, h: 700 };
+    // Caixa lógica do conteúdo (edifício ou campus)
+    this.contentBox = { x: 0, y: 0, w: 1000, h: 700 };
+    // Estado de câmara: centro (cx, cy) em unidades SVG + zoom relativo ao enquadramento base (1.0 = fit)
+    this.cam = { cx: 500, cy: 350, zoom: 1.0 };
+    this.fitUnitsPerPx = 1.0;
+
     this.selectedId = null;
     this.activeFilter = null;
     this.route = null;
     this.animFrame = null;
 
+    // Gestos Pointer Events (sem capturar no pointerdown para preservar cliques!)
     this.pointers = new Map();
-    this.panStart = null;
-    this.pinchStart = null;
+    this.panState = null;
+    this.pinchState = null;
     this.movedDistance = 0;
+    this.hasCaptured = false;
 
     this.initLayers();
     this.bindInteractions();
+
+    // Redimensionamento reativo (ex.: colapsar sidebar para carril ou redimensionar janela)
+    if (typeof ResizeObserver !== "undefined") {
+      this.ro = new ResizeObserver(() => this.syncViewBox());
+      this.ro.observe(this.svg);
+    }
   }
 
   initLayers() {
     this.svg.innerHTML = "";
+    this.svg.setAttribute("preserveAspectRatio", "none");
     this.defs = el("defs");
 
     const shadow = el("filter", { id: "bldgShadow", x: "-10%", y: "-10%", width: "120%", height: "120%" });
@@ -135,6 +121,159 @@ export class MapRenderer {
     );
   }
 
+  getViewportSize() {
+    const rect = this.svg.getBoundingClientRect();
+    return {
+      width: Math.max(1, rect.width || window.innerWidth || 1000),
+      height: Math.max(1, rect.height || window.innerHeight || 700),
+      left: rect.left,
+      top: rect.top,
+    };
+  }
+
+  computeFitCamera() {
+    const vp = this.getViewportSize();
+    // Margem visual confortável para a barra de filtros no topo (~58px) e respiro lateral
+    const padTop = 64;
+    const padOther = 28;
+    const availW = Math.max(120, vp.width - padOther * 2);
+    const availH = Math.max(120, vp.height - padTop - padOther);
+
+    const scaleX = this.contentBox.w / availW;
+    const scaleY = this.contentBox.h / availH;
+    this.fitUnitsPerPx = Math.max(scaleX, scaleY);
+
+    // Compensar ligeiramente o centro vertical por causa da barra flutuante no topo
+    const topBiasSvg = ((padTop - padOther) / 2) * this.fitUnitsPerPx;
+    return {
+      cx: this.contentBox.x + this.contentBox.w / 2,
+      cy: this.contentBox.y + this.contentBox.h / 2 - topBiasSvg,
+      zoom: 1.0,
+    };
+  }
+
+  clampCamera(cam) {
+    const zoom = Math.max(0.55, Math.min(6.5, cam.zoom));
+    const marginX = this.contentBox.w * 0.55;
+    const marginY = this.contentBox.h * 0.55;
+    const minX = this.contentBox.x - marginX;
+    const maxX = this.contentBox.x + this.contentBox.w + marginX;
+    const minY = this.contentBox.y - marginY;
+    const maxY = this.contentBox.y + this.contentBox.h + marginY;
+
+    return {
+      cx: Math.max(minX, Math.min(maxX, cam.cx)),
+      cy: Math.max(minY, Math.min(maxY, cam.cy)),
+      zoom,
+    };
+  }
+
+  getCurrentViewBox() {
+    const vp = this.getViewportSize();
+    const unitsPerPx = this.fitUnitsPerPx / this.cam.zoom;
+    const w = vp.width * unitsPerPx;
+    const h = vp.height * unitsPerPx;
+    return {
+      x: this.cam.cx - w / 2,
+      y: this.cam.cy - h / 2,
+      w,
+      h,
+      unitsPerPx,
+    };
+  }
+
+  syncViewBox() {
+    if (!this.contentBox.w || !this.contentBox.h) return;
+    // Recalcular apenas fitUnitsPerPx mantendo o centro e zoom relativo do utilizador
+    const vp = this.getViewportSize();
+    const availW = Math.max(120, vp.width - 56);
+    const availH = Math.max(120, vp.height - 92);
+    this.fitUnitsPerPx = Math.max(this.contentBox.w / availW, this.contentBox.h / availH);
+    this.cam = this.clampCamera(this.cam);
+
+    const vb = this.getCurrentViewBox();
+    this.svg.setAttribute("viewBox", `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);
+    this.svg.classList.toggle("is-zoomed-in", this.cam.zoom >= 1.5);
+    this.onZoomChange(Math.round(this.cam.zoom * 100));
+  }
+
+  animateCameraTo(targetCam, animate = true) {
+    if (this.animFrame) {
+      cancelAnimationFrame(this.animFrame);
+      this.animFrame = null;
+    }
+    const goal = this.clampCamera(targetCam);
+    if (!animate || this.isReducedMotion()) {
+      this.cam = goal;
+      this.syncViewBox();
+      return;
+    }
+    const start = { ...this.cam };
+    const t0 = performance.now();
+    const dur = 240;
+
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - t, 3);
+      this.cam = {
+        cx: start.cx + (goal.cx - start.cx) * e,
+        cy: start.cy + (goal.cy - start.cy) * e,
+        zoom: start.zoom + (goal.zoom - start.zoom) * e,
+      };
+      this.syncViewBox();
+      if (t < 1) this.animFrame = requestAnimationFrame(step);
+      else this.animFrame = null;
+    };
+    this.animFrame = requestAnimationFrame(step);
+  }
+
+  clientToSvg(clientX, clientY) {
+    const vp = this.getViewportSize();
+    const vb = this.getCurrentViewBox();
+    return {
+      x: vb.x + (clientX - vp.left) * vb.unitsPerPx,
+      y: vb.y + (clientY - vp.top) * vb.unitsPerPx,
+    };
+  }
+
+  zoomAtClient(factor, clientX = null, clientY = null, animate = false) {
+    if (this.animFrame) {
+      cancelAnimationFrame(this.animFrame);
+      this.animFrame = null;
+    }
+    const nextZoom = Math.max(0.55, Math.min(6.5, this.cam.zoom * factor));
+    if (clientX === null || clientY === null) {
+      this.animateCameraTo({ ...this.cam, zoom: nextZoom }, animate);
+      return;
+    }
+    // Zoom matematicamente cravado ao píxel debaixo do cursor
+    const vp = this.getViewportSize();
+    const before = this.clientToSvg(clientX, clientY);
+    const nextUnitsPerPx = this.fitUnitsPerPx / nextZoom;
+    const dxPx = clientX - (vp.left + vp.width / 2);
+    const dyPx = clientY - (vp.top + vp.height / 2);
+    this.cam = this.clampCamera({
+      cx: before.x - dxPx * nextUnitsPerPx,
+      cy: before.y - dyPx * nextUnitsPerPx,
+      zoom: nextZoom,
+    });
+    this.syncViewBox();
+  }
+
+  zoomBy(scaleFactor) {
+    // scaleFactor < 1 aproxima (compatibilidade), > 1 afasta
+    this.zoomAtClient(1 / scaleFactor, null, null, true);
+  }
+
+  resetZoom(animate = true) {
+    this.animateCameraTo(this.computeFitCamera(), animate);
+  }
+
+  focusPoint(pt, zoomLevel = 2.2) {
+    if (!pt) return;
+    this.animateCameraTo({ cx: pt[0], cy: pt[1], zoom: zoomLevel }, true);
+  }
+
   renderCampusOverview(campusData) {
     this.mode = "overview";
     this.floor = null;
@@ -149,24 +288,15 @@ export class MapRenderer {
     }
 
     if (campusId === "lisboa") {
-      this.baseBox = { x: 0, y: 0, w: 1000, h: 680 };
-      // Ruas & Praça Central (alinhado com Guia de Acolhimento + Google Maps)
+      this.contentBox = { x: 40, y: 20, w: 920, h: 635 };
       this.layerOutline.appendChild(el("polyline", { class: "overview-road", points: "220,95 880,35" }));
       this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 520, y: 52 }, "Av. Prof. Aníbal de Bettencourt"));
-
       this.layerOutline.appendChild(el("polyline", { class: "overview-road", points: "80,625 940,595" }));
       this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 540, y: 632 }, "Av. das Forças Armadas"));
-
       this.layerOutline.appendChild(el("polygon", { class: "overview-plaza", points: "295,285 605,225 655,395 340,425" }));
       this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 470, y: 332 }, "Praça Central"));
 
-      // Ligações visuais
-      const links = [
-        [[278, 225], [345, 195]],
-        [[295, 365], [365, 395]],
-        [[565, 425], [645, 475]],
-      ];
-      for (const pts of links) {
+      for (const pts of [[[278, 225], [345, 195]], [[295, 365], [365, 395]], [[565, 425], [645, 475]]]) {
         this.layerCorridors.appendChild(el("polyline", { class: "overview-link", points: pointsAttr(pts) }));
       }
 
@@ -177,7 +307,6 @@ export class MapRenderer {
         { id: "e4", title: "Edifício 4", sub: "Conhecimento e Inovação", poly: [[640, 455], [910, 455], [910, 545], [640, 545]], cx: 775, cy: 498 },
       ];
 
-      // Executive Education (informativo)
       this.layerOutline.appendChild(el("polygon", { class: "building-courtyard", points: "655,235 745,235 765,360 675,360" }));
       this.layerOutline.appendChild(el("text", { class: "overview-bldg-sub", x: 710, y: 300 }, "Executive Ed."));
 
@@ -187,12 +316,12 @@ export class MapRenderer {
         if (s.hole) g.appendChild(el("polygon", { class: "building-courtyard", points: pointsAttr(s.hole) }));
         g.appendChild(el("text", { class: "overview-bldg-title", x: s.cx, y: s.cy - 6 }, s.title));
         g.appendChild(el("text", { class: "overview-bldg-sub", x: s.cx, y: s.cy + 14 }, statsByBldg.get(s.id) || s.sub));
-        g.addEventListener("click", () => { if (this.movedDistance <= 6) this.onSelectBuilding(s.id); });
+        g.addEventListener("click", (ev) => { if (this.movedDistance <= 6) { ev.stopPropagation(); this.onSelectBuilding(s.id); } });
         g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.onSelectBuilding(s.id); } });
         this.layerRooms.appendChild(g);
       }
     } else {
-      this.baseBox = { x: 0, y: 0, w: 920, h: 580 };
+      this.contentBox = { x: 80, y: 90, w: 770, h: 420 };
       this.layerOutline.appendChild(el("polyline", { class: "overview-road", points: "90,480 840,260" }));
       this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 470, y: 405 }, "Av. Heliodoro Salgado"));
       this.layerCorridors.appendChild(el("polyline", { class: "overview-link", points: "355,310 580,260" }));
@@ -206,36 +335,31 @@ export class MapRenderer {
         g.appendChild(el("polygon", { class: "overview-bldg-poly", points: pointsAttr(s.poly) }));
         g.appendChild(el("text", { class: "overview-bldg-title", x: s.cx, y: s.cy - 6 }, s.title));
         g.appendChild(el("text", { class: "overview-bldg-sub", x: s.cx, y: s.cy + 15 }, statsByBldg.get(s.id) || s.sub));
-        g.addEventListener("click", () => { if (this.movedDistance <= 6) this.onSelectBuilding(s.id); });
+        g.addEventListener("click", (ev) => { if (this.movedDistance <= 6) { ev.stopPropagation(); this.onSelectBuilding(s.id); } });
         this.layerRooms.appendChild(g);
       }
     }
 
-    this.setViewBox(this.baseBox, false);
+    this.resetZoom(false);
   }
 
   renderFloor(floor, { resetView = true } = {}) {
     this.mode = "floor";
     this.floor = floor;
-    const pad = 34;
-    this.baseBox = {
-      x: -pad,
-      y: -pad,
-      w: floor.viewBox.width + pad * 2,
-      h: floor.viewBox.height + pad * 2,
+    this.contentBox = {
+      x: 0,
+      y: 0,
+      w: floor.viewBox.width,
+      h: floor.viewBox.height,
     };
 
     this.clearAllLayers();
 
     if (floor.outline?.length) {
-      this.layerOutline.appendChild(
-        el("polygon", { class: "building-outline", points: pointsAttr(floor.outline) })
-      );
+      this.layerOutline.appendChild(el("polygon", { class: "building-outline", points: pointsAttr(floor.outline) }));
     }
     for (const cy of floor.courtyards || []) {
-      this.layerOutline.appendChild(
-        el("polygon", { class: "building-courtyard", points: pointsAttr(cy) })
-      );
+      this.layerOutline.appendChild(el("polygon", { class: "building-courtyard", points: pointsAttr(cy) }));
     }
 
     for (const poly of floor.corridorVisuals || []) {
@@ -275,10 +399,7 @@ export class MapRenderer {
 
     for (const conn of floor.connectors || []) {
       const [x, y] = conn.pos;
-      const g = el("g", {
-        class: `connector-badge conn-${conn.kind}`,
-        transform: `translate(${x}, ${y})`,
-      });
+      const g = el("g", { class: `connector-badge conn-${conn.kind}`, transform: `translate(${x}, ${y})` });
       g.appendChild(el("title", {}, conn.label));
       g.appendChild(el("circle", { r: 12, class: "connector-circle" }));
       g.appendChild(el("text", { class: "connector-glyph", y: 3.5 }, POI_GLYPHS[conn.kind] || "•"));
@@ -306,7 +427,8 @@ export class MapRenderer {
       this.layerPois.appendChild(g);
     }
 
-    if (resetView) this.setViewBox(this.baseBox, false);
+    if (resetView) this.resetZoom(false);
+    else this.syncViewBox();
     this.applyHighlights();
     this.renderRouteOverlay();
   }
@@ -396,7 +518,7 @@ export class MapRenderer {
           line.style.strokeDasharray = `${totalLen}`;
           line.style.strokeDashoffset = `${totalLen}`;
           requestAnimationFrame(() => {
-            line.style.transition = "stroke-dashoffset 600ms cubic-bezier(0.25, 1, 0.5, 1)";
+            line.style.transition = "stroke-dashoffset 580ms cubic-bezier(0.25, 1, 0.5, 1)";
             line.style.strokeDashoffset = "0";
           });
         }
@@ -407,181 +529,128 @@ export class MapRenderer {
       const segStartNid = seg.nodeIds[0];
       const segEndNid = seg.nodeIds[seg.nodeIds.length - 1];
 
-      this.layerRoute.appendChild(
-        el("circle", {
-          cx: startPt[0], cy: startPt[1],
-          r: segStartNid === firstNodeId ? 9.5 : 7,
-          class: segStartNid === firstNodeId ? "route-pin-start" : "route-pin-transfer",
-        })
-      );
-      this.layerRoute.appendChild(
-        el("circle", {
-          cx: endPt[0], cy: endPt[1],
-          r: segEndNid === lastNodeId ? 10 : 7,
-          class: segEndNid === lastNodeId ? "route-pin-end" : "route-pin-transfer",
-        })
-      );
+      this.layerRoute.appendChild(el("circle", {
+        cx: startPt[0], cy: startPt[1],
+        r: segStartNid === firstNodeId ? 9.5 : 7,
+        class: segStartNid === firstNodeId ? "route-pin-start" : "route-pin-transfer",
+      }));
+      this.layerRoute.appendChild(el("circle", {
+        cx: endPt[0], cy: endPt[1],
+        r: segEndNid === lastNodeId ? 10 : 7,
+        class: segEndNid === lastNodeId ? "route-pin-end" : "route-pin-transfer",
+      }));
     }
-  }
-
-  setViewBox(box, animate = true) {
-    if (this.animFrame) {
-      cancelAnimationFrame(this.animFrame);
-      this.animFrame = null;
-    }
-
-    const clamped = this.clampViewBox(box);
-    if (!animate || this.isReducedMotion()) {
-      this.viewBox = clamped;
-      this.applyViewBox();
-      return;
-    }
-
-    const start = { ...this.viewBox };
-    const startTime = performance.now();
-    const duration = 260;
-
-    const tick = (now) => {
-      const t = Math.min(1, (now - startTime) / duration);
-      const ease = 1 - Math.pow(1 - t, 3);
-      this.viewBox = {
-        x: start.x + (clamped.x - start.x) * ease,
-        y: start.y + (clamped.y - start.y) * ease,
-        w: start.w + (clamped.w - start.w) * ease,
-        h: start.h + (clamped.h - start.h) * ease,
-      };
-      this.applyViewBox();
-      if (t < 1) this.animFrame = requestAnimationFrame(tick);
-      else this.animFrame = null;
-    };
-    this.animFrame = requestAnimationFrame(tick);
-  }
-
-  clampViewBox(box) {
-    const minW = this.baseBox.w * 0.16;
-    const maxW = this.baseBox.w * 1.45;
-    const w = Math.max(minW, Math.min(maxW, box.w));
-    const ratio = this.baseBox.h / this.baseBox.w;
-    const h = w * ratio;
-
-    const minX = this.baseBox.x - this.baseBox.w * 0.35;
-    const maxX = this.baseBox.x + this.baseBox.w * 1.35 - w;
-    const minY = this.baseBox.y - this.baseBox.h * 0.35;
-    const maxY = this.baseBox.y + this.baseBox.h * 1.35 - h;
-
-    return {
-      x: Math.max(minX, Math.min(maxX, box.x)),
-      y: Math.max(minY, Math.min(maxY, box.y)),
-      w,
-      h,
-    };
-  }
-
-  applyViewBox() {
-    const { x, y, w, h } = this.viewBox;
-    this.svg.setAttribute("viewBox", `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
-    const zoomFactor = this.baseBox.w / w;
-    this.svg.classList.toggle("is-zoomed-in", zoomFactor >= 1.5);
-  }
-
-  focusPoint(pt, zoomFactor = 2.2) {
-    if (!pt) return;
-    const targetW = this.baseBox.w / zoomFactor;
-    const targetH = this.baseBox.h / zoomFactor;
-    this.setViewBox({ x: pt[0] - targetW / 2, y: pt[1] - targetH / 2, w: targetW, h: targetH }, true);
-  }
-
-  zoomBy(scale, anchorSvgPt = null) {
-    const cx = anchorSvgPt ? anchorSvgPt.x : this.viewBox.x + this.viewBox.w / 2;
-    const cy = anchorSvgPt ? anchorSvgPt.y : this.viewBox.y + this.viewBox.h / 2;
-    const newW = this.viewBox.w * scale;
-    const newH = this.viewBox.h * scale;
-    const rx = (cx - this.viewBox.x) / this.viewBox.w;
-    const ry = (cy - this.viewBox.y) / this.viewBox.h;
-    this.setViewBox({ x: cx - rx * newW, y: cy - ry * newH, w: newW, h: newH }, anchorSvgPt === null);
-  }
-
-  resetZoom() {
-    this.setViewBox(this.baseBox, true);
-  }
-
-  clientToSvg(clientX, clientY) {
-    const rect = this.svg.getBoundingClientRect();
-    if (!rect.width || !rect.height) return { x: 0, y: 0 };
-    return {
-      x: this.viewBox.x + ((clientX - rect.left) / rect.width) * this.viewBox.w,
-      y: this.viewBox.y + ((clientY - rect.top) / rect.height) * this.viewBox.h,
-    };
   }
 
   bindInteractions() {
+    // Roda do rato / trackpad: zoom suave exponencial ancorado 100% no cursor
     this.svg.addEventListener("wheel", (ev) => {
       ev.preventDefault();
-      const factor = ev.deltaY > 0 ? 1.15 : 0.87;
-      this.zoomBy(factor, this.clientToSvg(ev.clientX, ev.clientY));
+      let dy = ev.deltaY;
+      if (ev.deltaMode === 1) dy *= 32;
+      else if (ev.deltaMode === 2) dy *= 240;
+      const clamped = Math.max(-220, Math.min(220, dy));
+      const factor = Math.exp(-clamped * 0.002);
+      this.zoomAtClient(factor, ev.clientX, ev.clientY, false);
     }, { passive: false });
+
+    // Duplo clique no fundo repõe enquadramento
+    this.svg.addEventListener("dblclick", (ev) => {
+      if (ev.target.closest(".room-group, .poi-marker, .overview-bldg")) return;
+      this.resetZoom(true);
+    });
 
     this.svg.addEventListener("pointerdown", (ev) => {
       if (ev.button !== 0 && ev.pointerType === "mouse") return;
-      this.svg.setPointerCapture(ev.pointerId);
+      if (this.animFrame) {
+        cancelAnimationFrame(this.animFrame);
+        this.animFrame = null;
+      }
       this.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
 
       if (this.pointers.size === 1) {
         this.movedDistance = 0;
-        this.panStart = { clientX: ev.clientX, clientY: ev.clientY, box: { ...this.viewBox } };
-        this.pinchStart = null;
+        this.hasCaptured = false;
+        this.panState = {
+          pointerId: ev.pointerId,
+          startX: ev.clientX,
+          startY: ev.clientY,
+          startCam: { ...this.cam },
+          unitsPerPx: this.fitUnitsPerPx / this.cam.zoom,
+        };
+        this.pinchState = null;
       } else if (this.pointers.size === 2) {
         const [p1, p2] = Array.from(this.pointers.values());
-        this.pinchStart = {
-          dist: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1,
-          midClientX: (p1.x + p2.x) / 2,
-          midClientY: (p1.y + p2.y) / 2,
-          box: { ...this.viewBox },
+        const midX = (p1.x + p2.x) / 2;
+        const midY = (p1.y + p2.y) / 2;
+        this.pinchState = {
+          startDist: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1,
+          startZoom: this.cam.zoom,
+          anchorSvg: this.clientToSvg(midX, midY),
         };
-        this.panStart = null;
+        this.panState = null;
       }
     });
 
     this.svg.addEventListener("pointermove", (ev) => {
       if (!this.pointers.has(ev.pointerId)) return;
       this.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-      const rect = this.svg.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
 
-      if (this.pointers.size === 1 && this.panStart) {
-        const dx = ev.clientX - this.panStart.clientX;
-        const dy = ev.clientY - this.panStart.clientY;
+      if (this.pointers.size === 1 && this.panState) {
+        const dx = ev.clientX - this.panState.startX;
+        const dy = ev.clientY - this.panState.startY;
         this.movedDistance = Math.max(this.movedDistance, Math.hypot(dx, dy));
-        const sx = this.panStart.box.w / rect.width;
-        const sy = this.panStart.box.h / rect.height;
-        this.viewBox = this.clampViewBox({
-          x: this.panStart.box.x - dx * sx,
-          y: this.panStart.box.y - dy * sy,
-          w: this.panStart.box.w,
-          h: this.panStart.box.h,
-        });
-        this.applyViewBox();
-      } else if (this.pointers.size === 2 && this.pinchStart) {
+
+        // BUG #5 FIX: Só capturar ponteiro após arrastar >4px (preserva cliques em salas/POIs!)
+        if (this.movedDistance > 4 && !this.hasCaptured) {
+          this.hasCaptured = true;
+          this.svg.classList.add("is-panning");
+          try { this.svg.setPointerCapture(ev.pointerId); } catch {}
+        }
+
+        if (this.hasCaptured) {
+          this.cam = this.clampCamera({
+            cx: this.panState.startCam.cx - dx * this.panState.unitsPerPx,
+            cy: this.panState.startCam.cy - dy * this.panState.unitsPerPx,
+            zoom: this.panState.startCam.zoom,
+          });
+          this.syncViewBox();
+        }
+      } else if (this.pointers.size === 2 && this.pinchState) {
         const [p1, p2] = Array.from(this.pointers.values());
         const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1;
-        const zoomScale = this.pinchStart.dist / dist;
-        const newW = this.pinchStart.box.w * zoomScale;
-        const newH = this.pinchStart.box.h * zoomScale;
-        const rx = (this.pinchStart.midClientX - rect.left) / rect.width;
-        const ry = (this.pinchStart.midClientY - rect.top) / rect.height;
-        const anchorX = this.pinchStart.box.x + rx * this.pinchStart.box.w;
-        const anchorY = this.pinchStart.box.y + ry * this.pinchStart.box.h;
-        this.viewBox = this.clampViewBox({ x: anchorX - rx * newW, y: anchorY - ry * newH, w: newW, h: newH });
-        this.applyViewBox();
+        const midX = (p1.x + p2.x) / 2;
+        const midY = (p1.y + p2.y) / 2;
+        const nextZoom = Math.max(0.55, Math.min(6.5, this.pinchState.startZoom * (dist / this.pinchState.startDist)));
+        const vp = this.getViewportSize();
+        const nextUnitsPerPx = this.fitUnitsPerPx / nextZoom;
+        const dxPx = midX - (vp.left + vp.width / 2);
+        const dyPx = midY - (vp.top + vp.height / 2);
+
+        this.movedDistance = 99;
+        this.cam = this.clampCamera({
+          cx: this.pinchState.anchorSvg.x - dxPx * nextUnitsPerPx,
+          cy: this.pinchState.anchorSvg.y - dyPx * nextUnitsPerPx,
+          zoom: nextZoom,
+        });
+        this.syncViewBox();
       }
     });
 
-    const release = (ev) => {
+    const endPointer = (ev) => {
+      if (this.hasCaptured) {
+        try { this.svg.releasePointerCapture(ev.pointerId); } catch {}
+      }
       this.pointers.delete(ev.pointerId);
-      if (this.pointers.size < 2) this.pinchStart = null;
-      if (this.pointers.size === 0) this.panStart = null;
+      if (this.pointers.size < 2) this.pinchState = null;
+      if (this.pointers.size === 0) {
+        this.panState = null;
+        this.hasCaptured = false;
+        this.svg.classList.remove("is-panning");
+      }
     };
-    this.svg.addEventListener("pointerup", release);
-    this.svg.addEventListener("pointercancel", release);
+
+    this.svg.addEventListener("pointerup", endPointer);
+    this.svg.addEventListener("pointercancel", endPointer);
   }
 }

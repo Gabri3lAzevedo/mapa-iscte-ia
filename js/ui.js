@@ -1,32 +1,21 @@
-// js/ui.js — Sidebar/Carril, Tooltips Flutuantes, Modais, Command Palette (Quotas), FLIP Drag & Toasts
+// js/ui.js — UI v0.3: Modal Definições AI Center (Com Live Preview), Palette, FLIP & Toasts
 
 import { formatDuration } from "./astar.js";
-import { ACCENTS, THEMES, applyThemeToDom, enrichThemePrefs } from "./theme.js";
+import { ACCENTS, THEMES, applyThemeToDom, enrichThemePrefs, getThemeMeta } from "./theme.js";
 
 const TYPE_LABELS = {
-  classroom: "Sala de Aula",
-  auditorium: "Auditório",
-  lab: "Laboratório",
-  library: "Biblioteca",
-  food: "Refeições / Bar",
-  service: "Serviços",
-  office: "Gabinete / Núcleo",
-  study: "Zona de Estudo",
-  wc: "Casa de Banho",
-  microwave: "Micro-ondas",
-  printer: "Impressão / Reprografia",
-  power_outlets: "Tomadas",
-  quiet_study: "Estudo Silencioso",
-  group_study: "Estudo em Grupo",
-  atm: "Multibanco",
-  info: "Receção / Info",
+  classroom: "Sala de Aula", auditorium: "Auditório", lab: "Laboratório",
+  library: "Biblioteca", food: "Refeições / Bar", service: "Serviços",
+  office: "Gabinete / Núcleo", study: "Zona de Estudo", wc: "Casa de Banho",
+  microwave: "Micro-ondas", printer: "Impressão / Reprografia",
+  power_outlets: "Tomadas", quiet_study: "Estudo Silencioso",
+  group_study: "Estudo em Grupo", atm: "Multibanco", info: "Receção / Info",
 };
 
-const ICON_BUILDING = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M9 21v-3h6v3"/></svg>`;
-const ICON_CAMPUS = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`;
-const ICON_PIN_EMPTY = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
+const ICON_BUILDING = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M9 21v-3h6v3"/></svg>`;
+const ICON_CAMPUS = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`;
+const ICON_PIN_EMPTY = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
 
-/* ===== TOASTS COM ÍCONES E AÇÃO DESFAZER ===== */
 export function showToast(stackEl, message, { type = "success", undoLabel = null, onUndo = null, duration = 3200 } = {}) {
   const item = document.createElement("div");
   item.className = `toast-item is-${type}`;
@@ -46,10 +35,7 @@ export function showToast(stackEl, message, { type = "success", undoLabel = null
     btn.type = "button";
     btn.className = "toast-undo";
     btn.textContent = undoLabel;
-    btn.addEventListener("click", () => {
-      onUndo();
-      item.remove();
-    });
+    btn.addEventListener("click", () => { onUndo(); item.remove(); });
     item.appendChild(btn);
     duration = Math.max(duration, 4800);
   }
@@ -62,7 +48,6 @@ export function showToast(stackEl, message, { type = "success", undoLabel = null
   }, duration);
 }
 
-/* ===== TOOLTIP FLUTUANTE DO CARRIL (IMUNE A OVERFLOW) ===== */
 export function initRailTooltips(tooltipEl) {
   let activeEl = null;
 
@@ -74,35 +59,26 @@ export function initRailTooltips(tooltipEl) {
     activeEl = target;
     tooltipEl.textContent = text;
     const r = target.getBoundingClientRect();
-    tooltipEl.style.left = `${Math.round(r.right + 10)}px`;
+    tooltipEl.style.left = `${Math.round(r.right + 12)}px`;
     tooltipEl.style.top = `${Math.round(r.top + r.height / 2 - 14)}px`;
     tooltipEl.classList.add("is-visible");
   };
 
-  const hide = () => {
-    activeEl = null;
-    tooltipEl.classList.remove("is-visible");
-  };
+  const hide = () => { activeEl = null; tooltipEl.classList.remove("is-visible"); };
 
   document.addEventListener("pointerenter", (ev) => {
     const t = ev.target?.closest?.("[data-tooltip]");
     if (t) show(t);
   }, true);
-
-  document.addEventListener("pointerleave", (ev) => {
-    if (activeEl && ev.target === activeEl) hide();
-  }, true);
-
+  document.addEventListener("pointerleave", (ev) => { if (activeEl && ev.target === activeEl) hide(); }, true);
   document.addEventListener("focusin", (ev) => {
     const t = ev.target?.closest?.("[data-tooltip]");
     if (t) show(t);
   });
-
   document.addEventListener("focusout", hide);
   window.addEventListener("scroll", hide, true);
 }
 
-/* ===== RENDERIZAÇÃO DE NAVEGAÇÃO ===== */
 export function renderCampusSwitch(container, campuses, activeId, onChange) {
   container.innerHTML = "";
   for (const c of campuses) {
@@ -120,7 +96,6 @@ export function renderCampusSwitch(container, campuses, activeId, onChange) {
 export function renderBuildingNav(container, campusData, activeBuildingId, isOverview, onSelectOverview, onSelectBuilding) {
   container.innerHTML = "";
 
-  // Item Vista Geral do Campus
   const ovBtn = document.createElement("button");
   ovBtn.type = "button";
   ovBtn.className = `nav-item${isOverview ? " is-active" : ""}`;
@@ -169,7 +144,6 @@ export function renderFloorTabs(container, floors, floorIds, activeId, routeFloo
   }
 }
 
-/* ===== LOCAIS GUARDADOS (POINTER EVENTS + FLIP DRAG + CONFIRMAÇÃO INLINE 2 CLIQUES) ===== */
 export function renderPinnedList(container, pinnedEntities, { onOpen, onRemove, onReorder, onOpenSearch }) {
   container.innerHTML = "";
 
@@ -207,7 +181,6 @@ export function renderPinnedList(container, pinnedEntities, { onOpen, onRemove, 
     go.append(st, sub);
     go.addEventListener("click", () => onOpen(ent));
 
-    // Confirmação inline em 2 cliques ("✕" -> "?", 2.5s)
     const del = document.createElement("button");
     del.type = "button";
     del.className = "inline-confirm-btn";
@@ -254,20 +227,14 @@ function attachFlipDrag(row, container, onReorder) {
       let target = null;
       for (const s of siblings) {
         const box = s.getBoundingClientRect();
-        if (me.clientY < box.top + box.height / 2) {
-          target = s;
-          break;
-        }
+        if (me.clientY < box.top + box.height / 2) { target = s; break; }
       }
       if (target) container.insertBefore(row, target);
       else container.appendChild(row);
 
-      // FLIP: calcular delta e animar via GPU transform
       if (document.documentElement.dataset.motion !== "reduced") {
         for (const s of siblings) {
-          const oldTop = beforeRects.get(s);
-          const newTop = s.getBoundingClientRect().top;
-          const dy = oldTop - newTop;
+          const dy = beforeRects.get(s) - s.getBoundingClientRect().top;
           if (Math.abs(dy) > 1) {
             s.style.transition = "none";
             s.style.transform = `translateY(${dy}px)`;
@@ -295,13 +262,9 @@ function attachFlipDrag(row, container, onReorder) {
   });
 }
 
-/* ===== PESQUISA DROPDOWN ===== */
 export function renderSearchResults(container, results, onPick) {
   container.innerHTML = "";
-  if (!results.length) {
-    container.hidden = true;
-    return;
-  }
+  if (!results.length) { container.hidden = true; return; }
   for (const item of results) {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -327,12 +290,8 @@ export function renderSearchResults(container, results, onPick) {
   container.hidden = false;
 }
 
-/* ===== CARTÃO DE DETALHE & PAINEL DE ROTA ===== */
 export function renderDetailCard(cardEl, entity, { isPinned, onTogglePin, onSetOrigin, onSetDest, onCopyLink, onClose }) {
-  if (!entity) {
-    cardEl.hidden = true;
-    return;
-  }
+  if (!entity) { cardEl.hidden = true; return; }
   cardEl.hidden = false;
   cardEl.innerHTML = "";
 
@@ -353,7 +312,7 @@ export function renderDetailCard(cardEl, entity, { isPinned, onTogglePin, onSetO
   const pinBtn = document.createElement("button");
   pinBtn.type = "button";
   pinBtn.className = `icon-btn is-square${isPinned ? " is-active" : ""}`;
-  pinBtn.title = isPinned ? "Remover dos guardados" : "Guardar sala nos favoritos";
+  pinBtn.title = isPinned ? "Remover dos guardados" : "Guardar sala";
   pinBtn.textContent = isPinned ? "★" : "☆";
   pinBtn.addEventListener("click", () => onTogglePin(entity));
 
@@ -406,10 +365,7 @@ export function renderDetailCard(cardEl, entity, { isPinned, onTogglePin, onSetO
 }
 
 export function renderRoutePanel(panelEl, { origin, dest, route, accessibleOnly, activeFloorId, onJumpFloor, onSwap, onClear }) {
-  if (!origin && !dest) {
-    panelEl.hidden = true;
-    return;
-  }
+  if (!origin && !dest) { panelEl.hidden = true; return; }
   panelEl.hidden = false;
   panelEl.innerHTML = "";
 
@@ -503,7 +459,6 @@ export function renderRoutePanel(panelEl, { origin, dest, route, accessibleOnly,
   panelEl.appendChild(ol);
 }
 
-/* ===== COMMAND PALETTE (Ctrl+K) COM QUOTAS POR TIPO ===== */
 export function renderPaletteGroups(container, groups, highlightIndex, onExecute, onEmptyCta) {
   container.innerHTML = "";
   const flat = [];
@@ -545,7 +500,7 @@ export function renderPaletteGroups(container, groups, highlightIndex, onExecute
   if (flat.length === 0) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
-    empty.innerHTML = `<strong>Sem resultados para esta pesquisa</strong><span>Experimenta códigos como "2E03", "B400", "Silva Leal", "WC" ou "M1.04".</span>`;
+    empty.innerHTML = `<strong>Sem resultados</strong><span>Experimenta códigos como "2E03", "B400", "Silva Leal", "WC" ou "M1.04".</span>`;
     const cta = document.createElement("button");
     cta.type = "button";
     cta.className = "btn-secondary";
@@ -557,129 +512,235 @@ export function renderPaletteGroups(container, groups, highlightIndex, onExecute
   return flat;
 }
 
-/* ===== MODAL UNIFICADO: ESTÚDIO DE APARÊNCIA (RASCUNHO REVERSÍVEL themeDraft) ===== */
-export function openAppearanceModal(modalEls, currentPrefs, { onCommit, onCancel }) {
+/* ===== MODAL DE DEFINIÇÕES ESTILO AI CENTER (TABS + RASCUNHO themeDraft + LIVE PREVIEW) ===== */
+export function openSettingsModal(els, currentPrefs, { initialTab = "themes", onCommit, onCancel, onImportIcs }) {
+  let activeTab = initialTab;
   let themeDraft = enrichThemePrefs({ ...currentPrefs });
 
-  const renderBody = () => {
-    modalEls.title.textContent = "Aparência & Design System";
-    modalEls.body.innerHTML = "";
-    modalEls.footer.innerHTML = "";
+  const TABS = [
+    { id: "themes",   label: "Temas & Cores",     section: "Interface" },
+    { id: "layout",   label: "Aparência & Mapa",  section: "Interface" },
+    { id: "nav",      label: "Acessibilidade",    section: "Navegação" },
+    { id: "shortcuts",label: "Atalhos",           section: "Sistema" },
+  ];
 
-    // 1) 9 Temas (6 escuros + 3 claros anti-brilho)
-    const gThemes = document.createElement("div");
-    gThemes.className = "pref-group";
-    gThemes.innerHTML = `<div class="pref-group-title">9 Temas (6 Escuros · 3 Claros Anti-Brilho)</div>`;
-    const grid = document.createElement("div");
-    grid.className = "theme-grid";
+  const updatePreview = () => {
+    const meta = getThemeMeta(themeDraft.theme);
+    els.preview.innerHTML = `
+      <div class="pref-group-title">Live Preview</div>
+      <div class="preview-card">
+        <div class="pref-group-title">Controlos & Barra</div>
+        <div class="preview-tags">
+          <span class="chip-btn is-active">Piso 1</span>
+          <span class="chip-btn">Piso 2</span>
+          <span class="mini-tag">A* Local</span>
+        </div>
+      </div>
+      <div class="preview-card">
+        <div class="pref-group-title">Pré-Visualização do Mapa</div>
+        <div class="preview-map-box">
+          <div class="preview-room">
+            <span>Sala 2E03</span>
+            <span style="font-size:0.68rem;opacity:0.8">Edifício 1 · Piso 2</span>
+          </div>
+        </div>
+        <div class="preview-tags">
+          <span class="type-badge">${meta.name}</span>
+          <span class="type-badge">${themeDraft.density}</span>
+          <span class="type-badge">${themeDraft.radius}</span>
+          <span class="type-badge">${themeDraft.glass ? "Vidro" : "Plano"}</span>
+        </div>
+      </div>
+    `;
+  };
 
-    for (const t of THEMES) {
+  const render = () => {
+    // 1) Sidebar da modal
+    els.nav.innerHTML = `<div class="settings-nav-title">⚙ Definições</div>`;
+    let lastSec = null;
+    for (const t of TABS) {
+      if (t.section !== lastSec) {
+        lastSec = t.section;
+        const secLbl = document.createElement("div");
+        secLbl.className = "section-label";
+        secLbl.style.marginTop = "6px";
+        secLbl.textContent = t.section;
+        els.nav.appendChild(secLbl);
+      }
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `theme-swatch-card${themeDraft.theme === t.id ? " is-active" : ""}`;
-      btn.style.background = t.swatches[0];
-      btn.style.color = t.swatches[2];
-      btn.innerHTML = `
-        <span class="swatch-dots">
-          <i class="swatch-dot" style="background:${t.swatches[1]}"></i>
-          <i class="swatch-dot" style="background:${themeDraft.accentHex}"></i>
-        </span>
-        <span class="swatch-name">${t.name}</span>
-      `;
-      btn.addEventListener("click", () => {
-        themeDraft = applyThemeToDom({ ...themeDraft, theme: t.id });
-        renderBody();
-      });
-      grid.appendChild(btn);
-    }
-    gThemes.appendChild(grid);
-    modalEls.body.appendChild(gThemes);
-
-    // 2) 6 Acentos + Cor Livre (custom)
-    const gAcc = document.createElement("div");
-    gAcc.className = "pref-group";
-    gAcc.innerHTML = `<div class="pref-group-title">Cor de Acento (contraste WCAG automático)</div>`;
-    const accRow = document.createElement("div");
-    accRow.className = "accent-row";
-
-    for (const a of ACCENTS) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = `accent-btn${themeDraft.accentId === a.id ? " is-active" : ""}`;
-      b.style.background = a.hex;
-      b.title = a.name;
-      b.addEventListener("click", () => {
-        themeDraft = applyThemeToDom({ ...themeDraft, accentId: a.id, accentHex: a.hex });
-        renderBody();
-      });
-      accRow.appendChild(b);
+      btn.className = `settings-tab${activeTab === t.id ? " is-active" : ""}`;
+      btn.innerHTML = `<span>${t.label}</span>${activeTab === t.id ? "<span>→</span>" : ""}`;
+      btn.addEventListener("click", () => { activeTab = t.id; render(); });
+      els.nav.appendChild(btn);
     }
 
-    const customLbl = document.createElement("label");
-    customLbl.className = "accent-custom-label";
-    customLbl.innerHTML = `<input type="color" value="${themeDraft.accentHex}" /><span>Cor livre</span>`;
-    customLbl.querySelector("input").addEventListener("input", (ev) => {
-      themeDraft = applyThemeToDom({ ...themeDraft, accentId: "custom", accentHex: ev.target.value });
-    });
-    accRow.appendChild(customLbl);
-    gAcc.appendChild(accRow);
-    modalEls.body.appendChild(gAcc);
+    // 2) Cabeçalho e corpo
+    const curTabObj = TABS.find((t) => t.id === activeTab) || TABS[0];
+    els.title.textContent = curTabObj.label;
+    els.body.innerHTML = "";
 
-    // 3) Tipografia, Raios & Densidade
-    const makePills = (title, key, options) => {
-      const grp = document.createElement("div");
-      grp.className = "pref-group";
-      grp.innerHTML = `<div class="pref-group-title">${title}</div>`;
+    if (activeTab === "themes") {
+      // 9 Temas com mini wireframe
+      const grpT = document.createElement("div");
+      grpT.className = "pref-group";
+      grpT.innerHTML = `<div class="pref-group-title">Tema Visual (9 Opções)</div>`;
+      const grid = document.createElement("div");
+      grid.className = "theme-grid";
+
+      for (const t of THEMES) {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `theme-swatch-card${themeDraft.theme === t.id ? " is-active" : ""}`;
+        card.innerHTML = `
+          <div class="theme-wireframe" style="background:${t.swatches[0]}">
+            <div class="wf-top">
+              <span class="wf-bar" style="background:${t.swatches[2]}"></span>
+              <span class="wf-dot" style="background:${themeDraft.accentHex}"></span>
+            </div>
+            <div class="wf-cols">
+              <div class="wf-box" style="background:${t.swatches[1]}"></div>
+              <div class="wf-box" style="background:${t.swatches[1]}"></div>
+            </div>
+          </div>
+          <div class="theme-meta">
+            <strong>${t.name}</strong>
+            <span>${t.desc}</span>
+          </div>
+        `;
+        card.addEventListener("click", () => {
+          themeDraft = applyThemeToDom({ ...themeDraft, theme: t.id });
+          render();
+        });
+        grid.appendChild(card);
+      }
+      grpT.appendChild(grid);
+      els.body.appendChild(grpT);
+
+      // Cor de Destaque (pílulas estilo AI Center + cor livre)
+      const grpA = document.createElement("div");
+      grpA.className = "pref-group";
+      grpA.innerHTML = `<div class="pref-group-title">Cor de Destaque (Contraste WCAG Automático)</div>`;
       const row = document.createElement("div");
-      row.className = "option-pills";
-      for (const [val, lbl] of options) {
+      row.className = "accent-row";
+
+      for (const a of ACCENTS) {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = `chip-btn${themeDraft[key] === val ? " is-active" : ""}`;
-        b.textContent = lbl;
+        b.className = `accent-pill${themeDraft.accentId === a.id ? " is-active" : ""}`;
+        b.innerHTML = `<i class="accent-pill-dot" style="background:${a.hex}"></i><span>${a.name}</span>`;
         b.addEventListener("click", () => {
-          themeDraft = applyThemeToDom({ ...themeDraft, [key]: val });
-          renderBody();
+          themeDraft = applyThemeToDom({ ...themeDraft, accentId: a.id, accentHex: a.hex });
+          render();
         });
         row.appendChild(b);
       }
-      grp.appendChild(row);
-      modalEls.body.appendChild(grp);
-    };
 
-    makePills("Tipografia", "font", [["sans", "Inter (Sans)"], ["serif", "Serif"], ["mono", "Mono"]]);
-    makePills("Raios de Canto", "radius", [["sharp", "Sharp"], ["normal", "Normal"], ["round", "Round"]]);
-    makePills("Densidade Visual", "density", [["comfortable", "Confortável"], ["compact", "Compacta"], ["ultra", "Ultra"]]);
+      const customLbl = document.createElement("label");
+      customLbl.className = `accent-custom-label${themeDraft.accentId === "custom" ? " is-active" : ""}`;
+      customLbl.innerHTML = `<input type="color" value="${themeDraft.accentHex}" /><span>Livre ${themeDraft.accentHex.toUpperCase()}</span>`;
+      customLbl.querySelector("input").addEventListener("input", (ev) => {
+        themeDraft = applyThemeToDom({ ...themeDraft, accentId: "custom", accentHex: ev.target.value });
+        customLbl.querySelector("span").textContent = `Livre ${ev.target.value.toUpperCase()}`;
+        updatePreview();
+      });
+      row.appendChild(customLbl);
+      grpA.appendChild(row);
+      els.body.appendChild(grpA);
+    } else if (activeTab === "layout") {
+      const makePills = (title, key, options) => {
+        const g = document.createElement("div");
+        g.className = "pref-group";
+        g.innerHTML = `<div class="pref-group-title">${title}</div>`;
+        const r = document.createElement("div");
+        r.className = "option-pills";
+        for (const [val, lbl] of options) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `chip-btn${themeDraft[key] === val ? " is-active" : ""}`;
+          b.textContent = lbl;
+          b.addEventListener("click", () => {
+            themeDraft = applyThemeToDom({ ...themeDraft, [key]: val });
+            render();
+          });
+          r.appendChild(b);
+        }
+        g.appendChild(r);
+        els.body.appendChild(g);
+      };
 
-    // 4) Vidro/Blur & Animações Reduzidas
-    const makeToggle = (label, checked, onChange) => {
-      const row = document.createElement("label");
-      row.className = "toggle-row";
-      row.innerHTML = `<span>${label}</span><input type="checkbox" ${checked ? "checked" : ""} />`;
-      row.querySelector("input").addEventListener("change", (ev) => onChange(ev.target.checked));
-      modalEls.body.appendChild(row);
-    };
+      makePills("Tipografia", "font", [["sans", "Inter (Sans)"], ["serif", "Serif"], ["mono", "Monospace"]]);
+      makePills("Raios de Canto", "radius", [["sharp", "Reto (Sharp)"], ["normal", "Normal"], ["round", "Suave (Round)"]]);
+      makePills("Densidade Visual", "density", [["comfortable", "Confortável"], ["compact", "Compacta"], ["ultra", "Ultra"]]);
 
-    makeToggle("Modo Vidro / Blur nos cartões flutuantes", Boolean(themeDraft.glass), (v) => {
-      themeDraft = applyThemeToDom({ ...themeDraft, glass: v });
-    });
-    makeToggle("Reduzir animações (manual)", themeDraft.motion === "reduced", (v) => {
-      themeDraft = applyThemeToDom({ ...themeDraft, motion: v ? "reduced" : "auto" });
-    });
+      const makeToggle = (label, checked, onChange) => {
+        const row = document.createElement("label");
+        row.className = "toggle-row";
+        row.innerHTML = `<span>${label}</span><input type="checkbox" ${checked ? "checked" : ""} />`;
+        row.querySelector("input").addEventListener("change", (ev) => {
+          onChange(ev.target.checked);
+          updatePreview();
+        });
+        els.body.appendChild(row);
+      };
 
-    // Footer reversível (Cancelar reverte themeDraft; Aplicar grava)
+      makeToggle("Cartões em Modo Vidro / Blur (glass-cards)", Boolean(themeDraft.glass), (v) => {
+        themeDraft = applyThemeToDom({ ...themeDraft, glass: v });
+      });
+      makeToggle("Reduzir animações (manual)", themeDraft.motion === "reduced", (v) => {
+        themeDraft = applyThemeToDom({ ...themeDraft, motion: v ? "reduced" : "auto" });
+      });
+      makeToggle("Iniciar barra lateral em modo carril (70px)", Boolean(themeDraft.sidebarCollapsed), (v) => {
+        themeDraft = applyThemeToDom({ ...themeDraft, sidebarCollapsed: v });
+      });
+    } else if (activeTab === "nav") {
+      const rowAcc = document.createElement("label");
+      rowAcc.className = "toggle-row";
+      rowAcc.innerHTML = `<span>Modo Acessível por omissão (evita escadas, só elevadores/rampas)</span><input type="checkbox" ${themeDraft.accessibleOnly ? "checked" : ""} />`;
+      rowAcc.querySelector("input").addEventListener("change", (ev) => {
+        themeDraft.accessibleOnly = ev.target.checked;
+      });
+      els.body.appendChild(rowAcc);
+
+      const icsCard = document.createElement("div");
+      icsCard.className = "preview-card";
+      icsCard.innerHTML = `
+        <div class="pref-group-title">Integração Horário (.ics — Deadliner / Fénix+)</div>
+        <p class="card-sub" style="margin:0">Importa o teu calendário ".ics" para saltar diretamente para a sala da próxima aula e calcular a rota.</p>
+      `;
+      const btnIcs = document.createElement("button");
+      btnIcs.type = "button";
+      btnIcs.className = "btn-secondary";
+      btnIcs.style.alignSelf = "flex-start";
+      btnIcs.textContent = "📅 Carregar ficheiro .ics";
+      btnIcs.addEventListener("click", () => onImportIcs());
+      icsCard.appendChild(btnIcs);
+      els.body.appendChild(icsCard);
+    } else if (activeTab === "shortcuts") {
+      els.body.innerHTML = `
+        <div class="toggle-row"><span>Abrir Command Palette (pesquisa global + comandos)</span><span class="kbd">Ctrl + K</span></div>
+        <div class="toggle-row"><span>Focar pesquisa rápida no mapa</span><span class="kbd">/</span></div>
+        <div class="toggle-row"><span>Fechar janela / limpar seleção</span><span class="kbd">Esc</span></div>
+        <div class="toggle-row"><span>Alternar tema escuro / claro</span><span class="kbd">Alt + T</span></div>
+        <div class="toggle-row"><span>Repor enquadramento do mapa</span><span class="kbd">Duplo clique</span></div>
+        <div class="toggle-row"><span>Abrir esta janela de atalhos</span><span class="kbd">?</span></div>
+      `;
+    }
+
+    // 3) Rodapé reversível
+    els.foot.innerHTML = "";
     const btnReset = document.createElement("button");
     btnReset.type = "button";
     btnReset.className = "btn-ghost";
     btnReset.style.marginRight = "auto";
-    btnReset.textContent = "Repor AMOLED";
+    btnReset.textContent = "Repor Meia-Noite";
     btnReset.addEventListener("click", () => {
       themeDraft = applyThemeToDom({
         ...themeDraft,
-        theme: "amoled", accentId: "blue", accentHex: "#2563eb",
+        theme: "amoled", accentId: "blue", accentHex: "#3b82f6",
         font: "sans", radius: "normal", density: "comfortable", glass: true, motion: "auto",
       });
-      renderBody();
+      render();
     });
 
     const btnCancel = document.createElement("button");
@@ -698,30 +759,12 @@ export function openAppearanceModal(modalEls, currentPrefs, { onCommit, onCancel
     btnApply.textContent = "Aplicar";
     btnApply.addEventListener("click", () => onCommit(themeDraft));
 
-    modalEls.footer.append(btnReset, btnCancel, btnApply);
+    els.foot.append(btnReset, btnCancel, btnApply);
+    updatePreview();
   };
 
-  renderBody();
+  render();
   return {
     revert: () => applyThemeToDom(currentPrefs),
   };
-}
-
-export function openShortcutsModal(modalEls, onClose) {
-  modalEls.title.textContent = "Atalhos de Teclado";
-  modalEls.body.innerHTML = `
-    <div class="toggle-row"><span>Abrir Command Palette</span><span class="kbd">Ctrl + K</span></div>
-    <div class="toggle-row"><span>Pesquisa rápida no mapa</span><span class="kbd">/</span></div>
-    <div class="toggle-row"><span>Fechar painel / limpar seleção</span><span class="kbd">Esc</span></div>
-    <div class="toggle-row"><span>Alternar tema escuro / claro</span><span class="kbd">Alt + T</span></div>
-    <div class="toggle-row"><span>Abrir esta janela de atalhos</span><span class="kbd">?</span></div>
-  `;
-  modalEls.footer.innerHTML = "";
-  const ok = document.createElement("button");
-  ok.type = "button";
-  ok.className = "btn-primary";
-  ok.style.flex = "0 0 auto";
-  ok.textContent = "Fechar";
-  ok.addEventListener("click", onClose);
-  modalEls.footer.appendChild(ok);
 }

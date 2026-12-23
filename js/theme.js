@@ -1,24 +1,24 @@
-// js/theme.js — Motor de 9 Temas, 6 Acentos + Custom, Contraste WCAG e Rascunho Reversível
+// js/theme.js — 9 Temas estilo AI Center, 6 Acentos + Custom, Contraste WCAG e Rascunho Reversível
 
 export const THEMES = [
-  { id: "amoled",   name: "AMOLED",   isDark: true,  themeColor: "#000000", swatches: ["#000000", "#12151e", "#f4f6fb"] },
-  { id: "dark",     name: "Dark",     isDark: true,  themeColor: "#0d1117", swatches: ["#0d1117", "#1d2530", "#edf2f7"] },
-  { id: "nord",     name: "Nord",     isDark: true,  themeColor: "#1e2430", swatches: ["#1e2430", "#2f384a", "#eceff4"] },
-  { id: "dracula",  name: "Dracula",  isDark: true,  themeColor: "#191a24", swatches: ["#191a24", "#2a2d3f", "#f8f8f2"] },
-  { id: "forest",   name: "Forest",   isDark: true,  themeColor: "#0b1410", swatches: ["#0b1410", "#1a2c24", "#ebf5ef"] },
-  { id: "espresso", name: "Espresso", isDark: true,  themeColor: "#14100e", swatches: ["#14100e", "#2a211d", "#f5efe9"] },
-  { id: "light",    name: "Light",    isDark: false, themeColor: "#eef1f6", swatches: ["#eef1f6", "#f7f9fc", "#0f172a"] },
-  { id: "sepia",    name: "Sepia",    isDark: false, themeColor: "#efe8db", swatches: ["#efe8db", "#f7f2e7", "#2c2218"] },
-  { id: "mint",     name: "Mint",     isDark: false, themeColor: "#e7f1ec", swatches: ["#e7f1ec", "#f2f8f5", "#0f241d"] },
+  { id: "amoled",   name: "Meia-Noite",   desc: "Preto puro OLED",      isDark: true,  themeColor: "#000000", swatches: ["#000000", "#111319", "#f3f5fa"] },
+  { id: "dark",     name: "Escuro Slate", desc: "Azul-noite suave",     isDark: true,  themeColor: "#0d1117", swatches: ["#0d1117", "#1c2430", "#edf2f7"] },
+  { id: "nord",     name: "Nord",         desc: "Cinza ártico frio",    isDark: true,  themeColor: "#1e2430", swatches: ["#1e2430", "#2e3749", "#eceff4"] },
+  { id: "dracula",  name: "Dracula",      desc: "Violeta contrastado",  isDark: true,  themeColor: "#191a24", swatches: ["#191a24", "#292c3e", "#f8f8f2"] },
+  { id: "forest",   name: "Floresta",     desc: "Verde profundo",       isDark: true,  themeColor: "#0b1410", swatches: ["#0b1410", "#192b23", "#ebf5ef"] },
+  { id: "espresso", name: "Espresso",     desc: "Castanho quente",      isDark: true,  themeColor: "#14100e", swatches: ["#14100e", "#29201c", "#f5efe9"] },
+  { id: "light",    name: "Claro Suave",  desc: "Anti-brilho AA",       isDark: false, themeColor: "#eef1f6", swatches: ["#eef1f6", "#f7f9fc", "#0f172a"] },
+  { id: "sepia",    name: "Sépia",        desc: "Papel quente",         isDark: false, themeColor: "#efe8db", swatches: ["#efe8db", "#f7f2e7", "#2c2218"] },
+  { id: "mint",     name: "Menta",        desc: "Verde-claro calmo",    isDark: false, themeColor: "#e7f1ec", swatches: ["#e7f1ec", "#f2f8f5", "#0f241d"] },
 ];
 
 export const ACCENTS = [
-  { id: "blue",    name: "Azul",     hex: "#2563eb" },
-  { id: "violet",  name: "Violeta",  hex: "#7c3aed" },
+  { id: "blue",    name: "Azul",      hex: "#3b82f6" },
+  { id: "cyan",    name: "Ciano",     hex: "#06b6d4" },
+  { id: "violet",  name: "Violeta",   hex: "#8b5cf6" },
   { id: "emerald", name: "Esmeralda", hex: "#10b981" },
-  { id: "amber",   name: "Âmbar",    hex: "#f59e0b" },
-  { id: "rose",    name: "Rosa",     hex: "#e11d48" },
-  { id: "cyan",    name: "Ciano",    hex: "#06b6d4" },
+  { id: "amber",   name: "Âmbar",     hex: "#f59e0b" },
+  { id: "rose",    name: "Rosa",      hex: "#f43f5e" },
 ];
 
 export function getThemeMeta(themeId) {
@@ -46,9 +46,6 @@ function contrastRatio(hexA, hexB) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/**
- * Calcula dinamicamente a cor de contraste WCAG (#ffffff vs #0b0d12) sobre o acento escolhido.
- */
 export function computeAccentContrast(hex) {
   if (!isValidHex(hex)) return "#ffffff";
   const cWhite = contrastRatio(hex, "#ffffff");

@@ -7,7 +7,6 @@
   <title>Mapa ISCTE IA — Navegação Multi-Campus</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000000'/%3E%3Cpath d='M16 44V20l12 6 12-6 8 4v24l-8-4-12 6-12-6z' fill='none' stroke='%233b82f6' stroke-width='4.5' stroke-linejoin='round'/%3E%3Ccircle cx='44' cy='24' r='5' fill='%2322c55e'/%3E%3C/svg%3E" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <!-- Anti-FOUC síncrono antes do primeiro paint -->
   <script>
     (function () {
       try {
@@ -40,37 +39,36 @@
   <script>if (window.__MAPA_GLASS__ === false) document.body.classList.remove("glass-cards");</script>
 
   <div class="app-shell">
-    <!-- SIDEBAR FIXA (264px) / MODO CARRIL (70px) / DRAWER (<900px) -->
+    <!-- SIDEBAR FIXA ESTILO AI CENTER (264px -> Carril 70px -> Drawer <900px) -->
     <aside id="sidebar" class="sidebar" aria-label="Navegação principal do campus">
+      <button id="btnRailToggle" class="rail-edge-btn" type="button" data-tooltip="Modo carril (70px)" aria-label="Alternar modo carril">‹</button>
+
       <div class="sidebar-head">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
               <line x1="9" y1="3" x2="9" y2="18" />
               <line x1="15" y1="6" x2="15" y2="21" />
             </svg>
           </div>
-          <div class="brand-text">
-            <span class="brand-title">Mapa ISCTE IA</span>
-            <span class="brand-sub">Multi-Campus · A*</span>
-          </div>
+          <span class="brand-title">Mapa ISCTE</span>
         </div>
-        <button id="btnRailToggle" class="icon-btn is-square" type="button" data-tooltip="Modo carril (70px)" aria-label="Alternar modo carril">«</button>
+        <span class="ver-pill">v0.3</span>
       </div>
 
       <div class="sidebar-scroll">
         <div class="sidebar-section">
-          <div class="section-label"><span>Campus</span></div>
-          <div id="campusSwitch" class="segmented" role="group" aria-label="Selecionar campus"></div>
+          <button id="btnOpenPalette" class="cmd-trigger" type="button" data-tooltip="Pesquisar & Comandos (Ctrl+K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Pesquisar</span>
+            <span class="kbd">Ctrl+K</span>
+          </button>
         </div>
 
         <div class="sidebar-section">
-          <button id="btnOpenPalette" class="cmd-trigger" type="button" data-tooltip="Command Palette (Ctrl+K)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span>Comandos & Pesquisa...</span>
-            <span class="kbd">Ctrl+K</span>
-          </button>
+          <div class="section-label"><span>Campus</span></div>
+          <div id="campusSwitch" class="segmented" role="group" aria-label="Selecionar campus"></div>
         </div>
 
         <div class="sidebar-section">
@@ -79,32 +77,35 @@
         </div>
 
         <div class="sidebar-section pinned-section">
-          <div class="section-label"><span>Locais Guardados</span></div>
+          <div class="section-label"><span>Guardados</span></div>
           <div id="pinnedList" class="pinned-list"></div>
         </div>
       </div>
 
       <div class="sidebar-footer">
-        <button id="btnAccessible" class="footer-action" type="button" aria-pressed="false" data-tooltip="Modo Acessível (sem escadas)">
-          <span>♿</span><span class="footer-btn-text">Acessível</span>
-        </button>
-        <button id="btnIcs" class="footer-action" type="button" data-tooltip="Importar .ics (Próxima Aula)">
-          <span>📅</span><span class="footer-btn-text">.ics</span>
-        </button>
-        <input id="icsFileInput" type="file" accept=".ics,text/calendar" hidden />
-        <button id="btnAppearance" class="footer-action" type="button" data-tooltip="Aparência & 9 Temas">
-          <span>🎨</span><span class="footer-btn-text">Temas</span>
-        </button>
-        <button id="btnQuickTheme" class="footer-action" type="button" data-tooltip="Alternar escuro / claro">
-          <span class="theme-glyph">☀</span>
-        </button>
-        <button id="btnShortcuts" class="footer-action" type="button" data-tooltip="Atalhos de teclado (?)">
-          <span>?</span>
-        </button>
+        <div class="footer-quick-row">
+          <button id="btnAccessible" class="footer-action" type="button" aria-pressed="false" data-tooltip="Modo Acessível (sem escadas)">
+            <span>♿</span><span class="footer-btn-text">Acessível</span>
+          </button>
+          <button id="btnIcs" class="footer-action" type="button" data-tooltip="Importar .ics (Próxima Aula)">
+            <span>📅</span><span class="footer-btn-text">.ics</span>
+          </button>
+          <input id="icsFileInput" type="file" accept=".ics,text/calendar" hidden />
+        </div>
+        <div class="footer-main-row">
+          <button id="btnQuickTheme" class="footer-theme-btn" type="button" data-tooltip="Mudar para claro">
+            <span class="theme-glyph">☀</span><span class="footer-btn-text">Modo Claro</span>
+          </button>
+          <button id="btnSettings" class="footer-gear-btn" type="button" data-tooltip="Definições & 9 Temas" aria-label="Abrir definições">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
       </div>
     </aside>
 
-    <!-- MAIN WORKSPACE (Container Query workspace) -->
+    <!-- MAIN WORKSPACE -->
     <div class="main-content">
       <header class="workspace-header">
         <button id="btnMobileMenu" class="icon-btn is-square mobile-menu-btn" type="button" aria-label="Abrir menu lateral">☰</button>
@@ -117,13 +118,7 @@
 
         <div class="search-box">
           <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input
-            id="searchInput"
-            type="search"
-            autocomplete="off"
-            placeholder="Pesquisar sala, WC, auditório... (/)"
-            aria-label="Pesquisar sala ou ponto de interesse"
-          />
+          <input id="searchInput" type="search" autocomplete="off" placeholder="Pesquisar sala, WC, auditório... (/)" aria-label="Pesquisar sala ou ponto de interesse" />
           <button id="searchClear" class="search-clear" type="button" hidden aria-label="Limpar pesquisa">✕</button>
           <div id="searchResults" class="search-results" hidden></div>
         </div>
@@ -149,8 +144,9 @@
         </div>
 
         <div class="zoom-controls" role="group" aria-label="Controlos de mapa">
-          <button id="btnOverviewToggle" class="icon-btn" type="button" title="Alternar Vista Geral do Campus" aria-label="Vista Geral">🗺</button>
+          <button id="btnOverviewToggle" class="icon-btn" type="button" title="Vista Geral do Campus" aria-label="Vista Geral">🗺</button>
           <button id="btnZoomIn" class="icon-btn" type="button" aria-label="Aumentar zoom">+</button>
+          <button id="zoomReadout" class="zoom-readout" type="button" title="Repor enquadramento">100%</button>
           <button id="btnZoomOut" class="icon-btn" type="button" aria-label="Diminuir zoom">−</button>
           <button id="btnZoomReset" class="icon-btn" type="button" aria-label="Repor enquadramento">◎</button>
         </div>
@@ -158,31 +154,37 @@
 
       <footer class="statusbar">
         <span id="statsFooter">A carregar campus...</span>
-        <span class="statusbar-hint">Ctrl+K Comandos · / Pesquisar · Arrastar / Roda para navegar</span>
+        <span class="statusbar-hint">Ctrl+K Comandos · / Pesquisar · Arrastar / Roda para navegar · ? Atalhos</span>
       </footer>
 
-      <!-- BARRA INFERIOR MOBILE (<900px com safe-area-inset-bottom) -->
       <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navegação rápida móvel">
         <button type="button" class="mob-nav-btn" data-mob="drawer"><span>☰</span><span>Edifícios</span></button>
         <button type="button" class="mob-nav-btn" data-mob="palette"><span>⌕</span><span>Pesquisar</span></button>
         <button type="button" class="mob-nav-btn" data-mob="overview"><span>🗺</span><span>Campus</span></button>
         <button type="button" class="mob-nav-btn" data-mob="accessible"><span>♿</span><span>Acessível</span></button>
-        <button type="button" class="mob-nav-btn" data-mob="appearance"><span>🎨</span><span>Temas</span></button>
+        <button type="button" class="mob-nav-btn" data-mob="settings"><span>⚙</span><span>Definições</span></button>
       </nav>
     </div>
   </div>
 
-  <!-- BACKDROP, MODAL UNIFICADO, COMMAND PALETTE, TOOLTIP & TOASTS -->
   <div id="backdrop" class="backdrop"></div>
 
-  <div id="modalLayer" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2 id="modalTitle">Definições</h2>
-        <button id="btnModalClose" class="icon-btn is-square" type="button" aria-label="Fechar janela">✕</button>
+  <!-- MODAL DEFINIÇÕES ESTILO AI CENTER (3 COLUNAS COM LIVE PREVIEW) -->
+  <div id="modalLayer" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div id="settingsShell" class="settings-shell">
+      <nav id="settingsNav" class="settings-nav" aria-label="Secções de definições"></nav>
+      <div class="settings-main">
+        <div class="settings-head">
+          <h2 id="settingsTitle">Temas & Cores</h2>
+          <div class="settings-head-actions">
+            <button id="btnTogglePreview" class="chip-btn is-active" type="button">Preview</button>
+            <button id="btnModalClose" class="icon-btn is-square" type="button" aria-label="Fechar definições">✕</button>
+          </div>
+        </div>
+        <div id="settingsBody" class="settings-body"></div>
+        <div id="settingsFoot" class="settings-foot"></div>
       </div>
-      <div id="modalBody" class="modal-body"></div>
-      <div id="modalFooter" class="modal-footer"></div>
+      <aside id="settingsPreview" class="settings-preview" aria-label="Live Preview"></aside>
     </div>
   </div>
 
