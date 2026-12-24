@@ -1,6 +1,7 @@
-// js/ui.js — UI v0.3: Modal Definições AI Center (Com Live Preview), Palette, FLIP & Toasts
+// js/ui.js — UI v0.5: Toasts Deduplicados, Planeador De->Para, Mais Próximo, Modal AI Center & FLIP
 
 import { formatDuration } from "./astar.js";
+import { searchEntities } from "./search.js";
 import { ACCENTS, THEMES, applyThemeToDom, enrichThemePrefs, getThemeMeta } from "./theme.js";
 
 const TYPE_LABELS = {
@@ -16,9 +17,23 @@ const ICON_BUILDING = `<svg width="17" height="17" viewBox="0 0 24 24" fill="non
 const ICON_CAMPUS = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`;
 const ICON_PIN_EMPTY = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
 
-export function showToast(stackEl, message, { type = "success", undoLabel = null, onUndo = null, duration = 3200 } = {}) {
+/* ===== TOASTS DEDUPLICADOS (MÁX 2 VISÍVEIS, ABAIXO DA TOPBAR) ===== */
+export function showToast(
+  stackEl,
+  message,
+  { type = "success", dedupeKey = null, undoLabel = null, onUndo = null, actionLabel = null, onAction = null, duration = 3000 } = {}
+) {
+  if (dedupeKey) {
+    const existing = stackEl.querySelector(`[data-toast-key="${dedupeKey}"]`);
+    if (existing) existing.remove();
+  }
+  while (stackEl.children.length >= 2) {
+    stackEl.firstElementChild.remove();
+  }
+
   const item = document.createElement("div");
   item.className = `toast-item is-${type}`;
+  if (dedupeKey) item.setAttribute("data-toast-key", dedupeKey);
 
   const icon = document.createElement("span");
   icon.className = "toast-icon";
@@ -30,21 +45,26 @@ export function showToast(stackEl, message, { type = "success", undoLabel = null
 
   item.append(icon, msg);
 
-  if (undoLabel && typeof onUndo === "function") {
+  const ctaLbl = undoLabel || actionLabel;
+  const ctaFn = onUndo || onAction;
+  if (ctaLbl && typeof ctaFn === "function") {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "toast-undo";
-    btn.textContent = undoLabel;
-    btn.addEventListener("click", () => { onUndo(); item.remove(); });
+    btn.textContent = ctaLbl;
+    btn.addEventListener("click", () => {
+      ctaFn();
+      item.remove();
+    });
     item.appendChild(btn);
-    duration = Math.max(duration, 4800);
+    duration = Math.max(duration, 4600);
   }
 
   stackEl.appendChild(item);
   setTimeout(() => {
-    item.style.opacity = "0";
-    item.style.transform = "translateY(-6px)";
-    setTimeout(() => item.remove(), 220);
+    if (!item.isConnected) return;
+    item.classList.add("is-leaving");
+    setTimeout(() => item.remove(), 180);
   }, duration);
 }
 
@@ -265,10 +285,13 @@ function attachFlipDrag(row, container, onReorder) {
 export function renderSearchResults(container, results, onPick, highlightIndex = -1) {
   container.innerHTML = "";
   if (!results.length) { container.hidden = true; return; }
-  for (const item of results) {
+  let activeBtn = null;
+  results.forEach((item, idx) => {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `search-item${results.indexOf(item) === highlightIndex ? " is-highlighted" : ""}`;
+    const isHl = idx === highlightIndex;
+    btn.className = `search-item${isHl ? " is-highlighted" : ""}`;
+    if (isHl) activeBtn = btn;
 
     const main = document.createElement("div");
     main.className = "search-item-main";
@@ -286,11 +309,12 @@ export function renderSearchResults(container, results, onPick, highlightIndex =
     btn.append(main, badge);
     btn.addEventListener("click", () => onPick(item));
     container.appendChild(btn);
-  }
+  });
   container.hidden = false;
+  if (activeBtn) activeBtn.scrollIntoView({ block: "nearest" });
 }
 
-export function renderDetailCard(cardEl, entity, { isPinned, onTogglePin, onSetOrigin, onSetDest, onCopyLink, onClose }) {
+export function renderDetailCard(cardEl, entity, { isPinned, onTogglePin, onSetOrigin, onSetDest, onNearest, onCopyLink, onClose }) {
   if (!entity) { cardEl.hidden = true; return; }
   cardEl.hidden = false;
   cardEl.innerHTML = "";
@@ -362,32 +386,42 @@ export function renderDetailCard(cardEl, entity, { isPinned, onTogglePin, onSetO
 
   actions.append(btnFrom, btnTo, btnLink);
   cardEl.appendChild(actions);
+
+  // Atalho "Mais próximo daqui" usando A* multi-alvo
+  const nearRow = document.createElement("div");
+  nearRow.className = "nearest-row";
+  for (const [cat, lbl] of [["wc", "WC +próximo"], ["microwave", "Micro-ondas"], ["food", "Bar / Cantina"]]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "nearest-btn";
+    b.textContent = lbl;
+    b.addEventListener("click", () => onNearest(entity, cat, lbl));
+    nearRow.appendChild(b);
+  }
+  cardEl.appendChild(nearRow);
 }
 
-export function renderRoutePanel(panelEl, { origin, dest, route, accessibleOnly, activeFloorId, onJumpFloor, onSwap, onClear }) {
-  if (!origin && !dest) { panelEl.hidden = true; return; }
+/* ===== PLANEADOR DE ROTAS INTERATIVO (De -> Para + Mais Próximo + Passos) ===== */
+export function renderRoutePanel(
+  panelEl,
+  { isOpen, origin, dest, route, accessibleOnly, activeFloorId, searchIndex, onPickOrigin, onPickDest, onNearest, onJumpFloor, onSwap, onClear }
+) {
+  if (!isOpen && !origin && !dest) {
+    panelEl.hidden = true;
+    return;
+  }
   panelEl.hidden = false;
   panelEl.innerHTML = "";
+  panelEl.classList.add("planner-card");
 
   const head = document.createElement("div");
   head.className = "route-head";
   const title = document.createElement("div");
-  title.className = "route-endpoints";
-
-  const l1 = document.createElement("div");
-  l1.className = "route-ep";
-  l1.innerHTML = `<i class="ep-dot is-from"></i><span></span>`;
-  l1.querySelector("span").textContent = origin ? `${origin.name} (${origin.floorCode})` : "Seleciona origem";
-
-  const l2 = document.createElement("div");
-  l2.className = "route-ep";
-  l2.innerHTML = `<i class="ep-dot is-to"></i><span></span>`;
-  l2.querySelector("span").textContent = dest ? `${dest.name} (${dest.floorCode})` : "Seleciona destino";
-
-  title.append(l1, l2);
+  title.innerHTML = `<strong style="font-size:var(--fs-sm)">Planeador de Rotas A*</strong>`;
 
   const controls = document.createElement("div");
   controls.className = "route-head-btns";
+
   const swapBtn = document.createElement("button");
   swapBtn.type = "button";
   swapBtn.className = "icon-btn is-square";
@@ -398,13 +432,71 @@ export function renderRoutePanel(panelEl, { origin, dest, route, accessibleOnly,
   const clearBtn = document.createElement("button");
   clearBtn.type = "button";
   clearBtn.className = "icon-btn is-square";
-  clearBtn.title = "Limpar rota (com Desfazer)";
+  clearBtn.title = "Fechar / limpar rota";
   clearBtn.textContent = "✕";
   clearBtn.addEventListener("click", onClear);
   controls.append(swapBtn, clearBtn);
 
   head.append(title, controls);
   panelEl.appendChild(head);
+
+  const buildAutocomplete = (dotCls, placeholder, currentEnt, onPick) => {
+    const row = document.createElement("div");
+    row.className = "planner-row";
+    const dot = document.createElement("i");
+    dot.className = `ep-dot ${dotCls}`;
+    const inp = document.createElement("input");
+    inp.type = "search";
+    inp.placeholder = placeholder;
+    inp.value = currentEnt ? `${currentEnt.name} (${currentEnt.floorCode})` : "";
+    const drop = document.createElement("div");
+    drop.className = "planner-suggest";
+    drop.hidden = true;
+
+    let hl = 0;
+    let list = [];
+    const pick = (ent) => {
+      drop.hidden = true;
+      onPick(ent);
+    };
+
+    const updateDrop = () => {
+      list = searchEntities(searchIndex, inp.value, 7);
+      hl = 0;
+      renderSearchResults(drop, list, pick, hl);
+    };
+
+    inp.addEventListener("focus", () => { if (inp.value) inp.select(); });
+    inp.addEventListener("input", updateDrop);
+    inp.addEventListener("keydown", (ev) => {
+      if (!list.length) return;
+      if (ev.key === "ArrowDown") { ev.preventDefault(); hl = (hl + 1) % list.length; renderSearchResults(drop, list, pick, hl); }
+      else if (ev.key === "ArrowUp") { ev.preventDefault(); hl = (hl - 1 + list.length) % list.length; renderSearchResults(drop, list, pick, hl); }
+      else if (ev.key === "Enter") { ev.preventDefault(); if (list[hl]) pick(list[hl]); }
+      else if (ev.key === "Escape") { drop.hidden = true; }
+    });
+    inp.addEventListener("blur", () => setTimeout(() => (drop.hidden = true), 160));
+
+    row.append(dot, inp, drop);
+    return row;
+  };
+
+  panelEl.appendChild(buildAutocomplete("is-from", "Origem (ex.: Receção, 2E03)...", origin, onPickOrigin));
+  panelEl.appendChild(buildAutocomplete("is-to", "Destino (ex.: Biblioteca, Aud. 4)...", dest, onPickDest));
+
+  if (!dest) {
+    const nearRow = document.createElement("div");
+    nearRow.className = "nearest-row";
+    for (const [cat, lbl] of [["wc", "WC mais próximo"], ["microwave", "Micro-ondas"], ["food", "Cantina / Bar"], ["quiet_study", "Estudo"]]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "nearest-btn";
+      b.textContent = lbl;
+      b.addEventListener("click", () => onNearest(origin, cat, lbl));
+      nearRow.appendChild(b);
+    }
+    panelEl.appendChild(nearRow);
+  }
 
   if (origin && dest && !route) {
     const err = document.createElement("p");
@@ -421,15 +513,15 @@ export function renderRoutePanel(panelEl, { origin, dest, route, accessibleOnly,
   metrics.className = "route-metrics";
   const m1 = document.createElement("span");
   m1.className = "metric-pill";
-  m1.textContent = `⏱ ${formatDuration(route.estimatedSec)}`;
+  m1.textContent = `${formatDuration(route.estimatedSec)}`;
   const m2 = document.createElement("span");
   m2.className = "metric-pill";
-  m2.textContent = `📏 ${route.distanceM} m`;
+  m2.textContent = `${route.distanceM} m`;
   metrics.append(m1, m2);
   if (accessibleOnly) {
     const m3 = document.createElement("span");
     m3.className = "metric-pill is-accent";
-    m3.textContent = "♿ Sem escadas";
+    m3.textContent = "Sem escadas";
     metrics.appendChild(m3);
   }
   panelEl.appendChild(metrics);
@@ -462,6 +554,7 @@ export function renderRoutePanel(panelEl, { origin, dest, route, accessibleOnly,
 export function renderPaletteGroups(container, groups, highlightIndex, onExecute, onEmptyCta) {
   container.innerHTML = "";
   const flat = [];
+  let activeBtn = null;
   for (const g of groups) {
     if (!g.items.length) continue;
     const sec = document.createElement("div");
@@ -475,7 +568,9 @@ export function renderPaletteGroups(container, groups, highlightIndex, onExecute
       flat.push(item);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `palette-item${idx === highlightIndex ? " is-highlighted" : ""}`;
+      const isHl = idx === highlightIndex;
+      btn.className = `palette-item${isHl ? " is-highlighted" : ""}`;
+      if (isHl) activeBtn = btn;
 
       const left = document.createElement("div");
       left.className = "search-item-main";
@@ -497,6 +592,8 @@ export function renderPaletteGroups(container, groups, highlightIndex, onExecute
     container.appendChild(sec);
   }
 
+  if (activeBtn) activeBtn.scrollIntoView({ block: "nearest" });
+
   if (flat.length === 0) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
@@ -512,16 +609,16 @@ export function renderPaletteGroups(container, groups, highlightIndex, onExecute
   return flat;
 }
 
-/* ===== MODAL DE DEFINIÇÕES ESTILO AI CENTER (TABS + RASCUNHO themeDraft + LIVE PREVIEW) ===== */
+/* ===== MODAL DE DEFINIÇÕES ESTILO AI CENTER (3 COLUNAS + LIVE PREVIEW) ===== */
 export function openSettingsModal(els, currentPrefs, { initialTab = "themes", onCommit, onCancel, onImportIcs }) {
   let activeTab = initialTab;
   let themeDraft = enrichThemePrefs({ ...currentPrefs });
 
   const TABS = [
-    { id: "themes",   label: "Temas & Cores",     section: "Interface" },
-    { id: "layout",   label: "Aparência & Mapa",  section: "Interface" },
-    { id: "nav",      label: "Acessibilidade",    section: "Navegação" },
-    { id: "shortcuts",label: "Atalhos",           section: "Sistema" },
+    { id: "themes",    label: "Temas & Cores",    section: "Interface" },
+    { id: "layout",    label: "Aparência & Mapa", section: "Interface" },
+    { id: "nav",       label: "Acessibilidade",   section: "Navegação" },
+    { id: "shortcuts", label: "Atalhos",          section: "Sistema" },
   ];
 
   const updatePreview = () => {
@@ -555,8 +652,7 @@ export function openSettingsModal(els, currentPrefs, { initialTab = "themes", on
   };
 
   const render = () => {
-    // 1) Sidebar da modal
-    els.nav.innerHTML = `<div class="settings-nav-title">⚙ Definições</div>`;
+    els.nav.innerHTML = `<div class="settings-nav-title">Definições</div>`;
     let lastSec = null;
     for (const t of TABS) {
       if (t.section !== lastSec) {
@@ -575,13 +671,11 @@ export function openSettingsModal(els, currentPrefs, { initialTab = "themes", on
       els.nav.appendChild(btn);
     }
 
-    // 2) Cabeçalho e corpo
     const curTabObj = TABS.find((t) => t.id === activeTab) || TABS[0];
     els.title.textContent = curTabObj.label;
     els.body.innerHTML = "";
 
     if (activeTab === "themes") {
-      // 9 Temas com mini wireframe
       const grpT = document.createElement("div");
       grpT.className = "pref-group";
       grpT.innerHTML = `<div class="pref-group-title">Tema Visual (9 Opções)</div>`;
@@ -617,7 +711,6 @@ export function openSettingsModal(els, currentPrefs, { initialTab = "themes", on
       grpT.appendChild(grid);
       els.body.appendChild(grpT);
 
-      // Cor de Destaque (pílulas estilo AI Center + cor livre)
       const grpA = document.createElement("div");
       grpA.className = "pref-group";
       grpA.innerHTML = `<div class="pref-group-title">Cor de Destaque (Contraste WCAG Automático)</div>`;
@@ -707,28 +800,30 @@ export function openSettingsModal(els, currentPrefs, { initialTab = "themes", on
       icsCard.className = "preview-card";
       icsCard.innerHTML = `
         <div class="pref-group-title">Integração Horário (.ics — Deadliner / Fénix+)</div>
-        <p class="card-sub" style="margin:0">Importa o teu calendário ".ics" para saltar diretamente para a sala da próxima aula e calcular a rota.</p>
+        <p class="card-sub" style="margin:0">Importa o teu calendário ".ics" (incluindo aulas semanais recorrentes) para saltar diretamente para a sala da próxima aula.</p>
       `;
       const btnIcs = document.createElement("button");
       btnIcs.type = "button";
       btnIcs.className = "btn-secondary";
       btnIcs.style.alignSelf = "flex-start";
-      btnIcs.textContent = "📅 Carregar ficheiro .ics";
+      btnIcs.textContent = "Carregar ficheiro .ics";
       btnIcs.addEventListener("click", () => onImportIcs());
       icsCard.appendChild(btnIcs);
       els.body.appendChild(icsCard);
     } else if (activeTab === "shortcuts") {
       els.body.innerHTML = `
-        <div class="toggle-row"><span>Abrir Command Palette (pesquisa global + comandos)</span><span class="kbd">Ctrl + K</span></div>
-        <div class="toggle-row"><span>Focar pesquisa rápida no mapa</span><span class="kbd">/</span></div>
-        <div class="toggle-row"><span>Fechar janela / limpar seleção</span><span class="kbd">Esc</span></div>
+        <div class="toggle-row"><span>Command Palette (pesquisa global + comandos)</span><span class="kbd">Ctrl + K</span></div>
+        <div class="toggle-row"><span>Pesquisa rápida no mapa</span><span class="kbd">/</span></div>
+        <div class="toggle-row"><span>Abrir Planeador de Rotas (De → Para)</span><span class="kbd">R</span></div>
+        <div class="toggle-row"><span>Alternar Vista Geral do Campus</span><span class="kbd">G</span></div>
+        <div class="toggle-row"><span>Descer / Subir piso no edifício</span><span class="kbd">[ / ]</span></div>
+        <div class="toggle-row"><span>Zoom + / Zoom − / Repor enquadramento</span><span class="kbd">+ / − / 0</span></div>
         <div class="toggle-row"><span>Alternar tema escuro / claro</span><span class="kbd">Alt + T</span></div>
-        <div class="toggle-row"><span>Repor enquadramento do mapa</span><span class="kbd">Duplo clique</span></div>
-        <div class="toggle-row"><span>Abrir esta janela de atalhos</span><span class="kbd">?</span></div>
+        <div class="toggle-row"><span>Fechar janela / limpar seleção</span><span class="kbd">Esc</span></div>
+        <div class="toggle-row"><span>Abrir ajuda de atalhos</span><span class="kbd">?</span></div>
       `;
     }
 
-    // 3) Rodapé reversível
     els.foot.innerHTML = "";
     const btnReset = document.createElement("button");
     btnReset.type = "button";
@@ -765,7 +860,5 @@ export function openSettingsModal(els, currentPrefs, { initialTab = "themes", on
   };
 
   render();
-  return {
-    revert: () => applyThemeToDom(currentPrefs),
-  };
+  return { revert: () => applyThemeToDom(currentPrefs) };
 }

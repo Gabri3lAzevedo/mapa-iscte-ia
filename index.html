@@ -54,7 +54,7 @@
           </div>
           <span class="brand-title">Mapa ISCTE</span>
         </div>
-        <span class="ver-pill">v0.4</span>
+        <span class="ver-pill">v0.5</span>
       </div>
 
       <div class="sidebar-scroll">
@@ -63,6 +63,11 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <span>Pesquisar</span>
             <span class="kbd">Ctrl+K</span>
+          </button>
+          <button id="btnOpenPlanner" class="cmd-trigger" type="button" data-tooltip="Planeador de Rotas A* (R)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+            <span>Rotas A*</span>
+            <span class="kbd">R</span>
           </button>
         </div>
 
@@ -85,16 +90,18 @@
       <div class="sidebar-footer">
         <div class="footer-quick-row">
           <button id="btnAccessible" class="footer-action" type="button" aria-pressed="false" data-tooltip="Modo Acessível (sem escadas)">
-            <span>♿</span><span class="footer-btn-text">Acessível</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2"/><path d="M6 10h12"/><path d="M12 10v4l3 6"/><path d="M12 14l-3 6"/></svg>
+            <span class="footer-btn-text">Acessível</span>
           </button>
           <button id="btnIcs" class="footer-action" type="button" data-tooltip="Importar .ics (Próxima Aula)">
-            <span>📅</span><span class="footer-btn-text">.ics</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span class="footer-btn-text">.ics</span>
           </button>
           <input id="icsFileInput" type="file" accept=".ics,text/calendar" hidden />
         </div>
         <div class="footer-main-row">
           <button id="btnQuickTheme" class="footer-theme-btn" type="button" data-tooltip="Mudar para claro">
-            <span class="theme-glyph">☀</span><span class="footer-btn-text">Modo Claro</span>
+            <span class="theme-glyph"></span><span class="footer-btn-text">Modo Claro</span>
           </button>
           <button id="btnSettings" class="footer-gear-btn" type="button" data-tooltip="Definições & 9 Temas" aria-label="Abrir definições">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -108,10 +115,12 @@
     <!-- MAIN WORKSPACE -->
     <div class="main-content">
       <header class="workspace-header">
-        <button id="btnMobileMenu" class="icon-btn is-square mobile-menu-btn" type="button" aria-label="Abrir menu lateral">☰</button>
+        <button id="btnMobileMenu" class="icon-btn is-square mobile-menu-btn" type="button" aria-label="Abrir menu lateral">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
 
         <div class="breadcrumb-wrap">
-          <button id="btnBackOverview" class="crumb-back" type="button" hidden title="Voltar à Vista Geral do Campus">← Campus</button>
+          <button id="btnBackOverview" class="crumb-back" type="button" hidden title="Voltar à Vista Geral do Campus (G)">← Campus</button>
           <span id="activeBuildingTitle" class="active-building-title">Vista Geral</span>
           <div id="floorTabs" class="floor-strip" role="group" aria-label="Pisos"></div>
           <span id="schematicBadge" class="schematic-badge" hidden>Esquemática</span>
@@ -138,40 +147,77 @@
         </div>
 
         <svg id="mapSvg" class="map-svg" aria-label="Mapa interativo do campus ISCTE"></svg>
-        <div id="overviewHint" class="overview-hint">Clica num edifício para explorar os pisos interiores</div>
+        <div id="overviewHint" class="overview-hint">Clica num edifício para explorar os pisos interiores · R para Rotas</div>
 
         <div class="floating-stack">
           <section id="routePanel" class="panel-card" hidden aria-live="polite"></section>
           <section id="detailCard" class="panel-card" hidden aria-live="polite"></section>
         </div>
 
+        <!-- LEGENDA COLAPSÁVEL -->
+        <aside id="legendPopover" class="legend-popover" hidden aria-label="Legenda do mapa">
+          <div class="legend-title">Legenda de Espaços</div>
+          <div class="legend-grid">
+            <div class="legend-item"><i class="legend-swatch" style="background:var(--room-fill)"></i><span>Sala de Aula</span></div>
+            <div class="legend-item"><i class="legend-swatch" style="background:var(--room-auditorium)"></i><span>Auditório</span></div>
+            <div class="legend-item"><i class="legend-swatch" style="background:var(--room-lab)"></i><span>Laboratório</span></div>
+            <div class="legend-item"><i class="legend-swatch" style="background:var(--room-library)"></i><span>Biblioteca</span></div>
+            <div class="legend-item"><i class="legend-swatch" style="background:var(--room-food)"></i><span>Bar / Cantina</span></div>
+            <div class="legend-item"><i class="legend-swatch" style="background:var(--room-study)"></i><span>Estudo</span></div>
+            <div class="legend-item"><i class="legend-swatch" style="background:var(--room-service)"></i><span>Serviços</span></div>
+            <div class="legend-item"><i class="legend-swatch" style="background:var(--room-office)"></i><span>Gabinetes</span></div>
+          </div>
+        </aside>
+
         <div class="zoom-controls" role="group" aria-label="Controlos de mapa">
-          <button id="btnOverviewToggle" class="icon-btn" type="button" title="Vista Geral do Campus" aria-label="Vista Geral">🗺</button>
-          <button id="btnZoomIn" class="icon-btn" type="button" aria-label="Aumentar zoom">+</button>
-          <button id="zoomReadout" class="zoom-readout" type="button" title="Repor enquadramento">100%</button>
-          <button id="btnZoomOut" class="icon-btn" type="button" aria-label="Diminuir zoom">−</button>
-          <button id="btnZoomReset" class="icon-btn" type="button" aria-label="Repor enquadramento">◎</button>
+          <button id="btnLegendToggle" class="icon-btn" type="button" title="Legenda de cores" aria-label="Legenda">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="0.6" fill="currentColor"/></svg>
+          </button>
+          <button id="btnOverviewToggle" class="icon-btn" type="button" title="Vista Geral do Campus (G)" aria-label="Vista Geral">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          </button>
+          <button id="btnZoomIn" class="icon-btn" type="button" title="Aumentar zoom (+)" aria-label="Aumentar zoom">+</button>
+          <button id="zoomReadout" class="zoom-readout" type="button" title="Repor enquadramento (0)">100%</button>
+          <button id="btnZoomOut" class="icon-btn" type="button" title="Diminuir zoom (-)" aria-label="Diminuir zoom">−</button>
+          <button id="btnZoomReset" class="icon-btn" type="button" title="Repor enquadramento (0)" aria-label="Repor enquadramento">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+          </button>
         </div>
       </main>
 
       <footer class="statusbar">
         <span id="statsFooter">A carregar campus...</span>
-        <span class="statusbar-hint">Ctrl+K Comandos · / Pesquisar · Arrastar / Roda para navegar · ? Atalhos</span>
+        <span class="statusbar-hint">Ctrl+K Comandos · R Rotas · [ ] Pisos · G Campus · ? Atalhos</span>
       </footer>
 
       <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navegação rápida móvel">
-        <button type="button" class="mob-nav-btn" data-mob="drawer"><span>☰</span><span>Edifícios</span></button>
-        <button type="button" class="mob-nav-btn" data-mob="palette"><span>⌕</span><span>Pesquisar</span></button>
-        <button type="button" class="mob-nav-btn" data-mob="overview"><span>🗺</span><span>Campus</span></button>
-        <button type="button" class="mob-nav-btn" data-mob="accessible"><span>♿</span><span>Acessível</span></button>
-        <button type="button" class="mob-nav-btn" data-mob="settings"><span>⚙</span><span>Definições</span></button>
+        <button type="button" class="mob-nav-btn" data-mob="drawer">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+          <span>Edifícios</span>
+        </button>
+        <button type="button" class="mob-nav-btn" data-mob="palette">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Pesquisar</span>
+        </button>
+        <button type="button" class="mob-nav-btn" data-mob="planner">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+          <span>Rotas</span>
+        </button>
+        <button type="button" class="mob-nav-btn" data-mob="overview">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span>Campus</span>
+        </button>
+        <button type="button" class="mob-nav-btn" data-mob="settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Definições</span>
+        </button>
       </nav>
     </div>
   </div>
 
   <div id="backdrop" class="backdrop"></div>
 
-  <!-- MODAL DEFINIÇÕES ESTILO AI CENTER (3 COLUNAS COM LIVE PREVIEW) -->
+  <!-- MODAL DEFINIÇÕES ESTILO AI CENTER -->
   <div id="modalLayer" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div id="settingsShell" class="settings-shell">
       <nav id="settingsNav" class="settings-nav" aria-label="Secções de definições"></nav>
@@ -202,6 +248,7 @@
   </div>
 
   <div id="railTooltip" class="rail-tooltip" role="tooltip"></div>
+  <div id="mapHoverTip" class="map-hover-tip" role="tooltip"></div>
   <div id="toastStack" class="toast-stack" role="status" aria-live="polite"></div>
 
   <script type="module" src="./js/main.js"></script>

@@ -1,4 +1,4 @@
-/* css/map.css — Mapa Vetorial SVG 2D v0.4 (Transições GPU Vista Geral <-> Edifício + Badges) */
+/* css/map.css — Mapa Vetorial SVG 2D v0.5 (Transições GPU Vista Geral + Pisos + Pulso + Alto Contraste) */
 
 .map-svg {
   position: absolute;
@@ -17,27 +17,13 @@
 
 .map-svg.is-panning { cursor: grabbing; }
 
-.map-svg.is-transitioning-out {
-  opacity: 0;
-  transform: scale(1.035);
-}
-
-.map-svg.is-transitioning-out-back {
-  opacity: 0;
-  transform: scale(0.965);
-}
-
-.map-svg.is-entering {
-  opacity: 0;
-  transform: scale(0.965);
-  transition: none;
-}
-
-.map-svg.is-entering-back {
-  opacity: 0;
-  transform: scale(1.035);
-  transition: none;
-}
+/* Transições 100% GPU: Vista Geral <-> Edifício e Troca de Piso */
+.map-svg.is-transitioning-out { opacity: 0; transform: scale(1.035); }
+.map-svg.is-transitioning-out-back { opacity: 0; transform: scale(0.965); }
+.map-svg.is-entering { opacity: 0; transform: scale(0.965); transition: none; }
+.map-svg.is-entering-back { opacity: 0; transform: scale(1.035); transition: none; }
+.map-svg.is-floor-enter-up { opacity: 0; transform: translateY(14px); transition: none; }
+.map-svg.is-floor-enter-down { opacity: 0; transform: translateY(-14px); transition: none; }
 
 .building-outline {
   fill: var(--map-outline-fill);
@@ -64,7 +50,7 @@
 
 .corridor-axis {
   fill: none;
-  stroke: color-mix(in srgb, var(--map-outline-stroke) 42%, transparent);
+  stroke: color-mix(in srgb, var(--map-outline-stroke) 48%, transparent);
   stroke-width: 1.2;
   stroke-dasharray: 4 6;
   pointer-events: none;
@@ -79,7 +65,7 @@
 .room-poly {
   fill: var(--room-fill);
   stroke: var(--room-stroke);
-  stroke-width: 1.6;
+  stroke-width: 1.65;
   stroke-linejoin: round;
 }
 
@@ -93,36 +79,34 @@
 
 .room-group.is-selected .room-poly {
   stroke: var(--accent);
-  stroke-width: 3.4;
+  stroke-width: 3.6;
   fill: var(--accent-soft);
 }
 
 .room-group.is-filter-match .room-poly {
   stroke: var(--success);
-  stroke-width: 2.8;
+  stroke-width: 3;
 }
 
+/* Mantém legibilidade da planta mesmo com filtro ativo */
 .room-group.is-dimmed,
 .poi-marker.is-dimmed,
 .connector-badge.is-dimmed,
 .overview-bldg.is-dimmed {
-  opacity: 0.22;
+  opacity: 0.38;
 }
 
 .room-label {
   fill: var(--room-label);
   stroke: var(--room-label-halo);
-  stroke-width: 2.8px;
+  stroke-width: 2.6px;
   paint-order: stroke;
   font-family: var(--font-active);
-  font-size: 9.5px;
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
 }
-
-.map-svg.is-zoomed-in .room-label { font-size: 10.5px; }
 
 .connector-circle {
   fill: var(--surface-3);
@@ -131,13 +115,13 @@
 }
 
 .conn-elevator .connector-circle {
-  fill: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  fill: color-mix(in srgb, var(--accent) 22%, var(--surface));
   stroke: var(--accent);
 }
 
 .conn-bridge .connector-circle,
 .conn-outdoor_link .connector-circle {
-  fill: color-mix(in srgb, var(--success) 18%, var(--surface));
+  fill: color-mix(in srgb, var(--success) 20%, var(--surface));
   stroke: var(--success);
 }
 
@@ -179,7 +163,7 @@
   stroke-dasharray: 5 11;
   stroke-linecap: round;
   pointer-events: none;
-  opacity: 0.85;
+  opacity: 0.88;
   animation: routeFlow 1.2s linear infinite;
 }
 
@@ -188,13 +172,30 @@
   to { stroke-dashoffset: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .route-flow { animation: none !important; opacity: 0; }
+.route-pin-pulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pinPulse 1.8s var(--ease) infinite;
+  pointer-events: none;
 }
 
-html[data-motion="reduced"] .route-flow {
+@keyframes pinPulse {
+  0%   { opacity: 0.75; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-flow, .route-pin-pulse { animation: none !important; opacity: 0 !important; }
+}
+
+html[data-motion="reduced"] .route-flow,
+html[data-motion="reduced"] .route-pin-pulse {
   animation: none !important;
-  opacity: 0;
+  opacity: 0 !important;
 }
 
 .route-pin-start { fill: var(--success); stroke: #ffffff; stroke-width: 2.4; }
@@ -218,6 +219,12 @@ html[data-motion="reduced"] .route-flow {
   stroke-width: 1.5;
   stroke-dasharray: 6 6;
 }
+.overview-compass {
+  fill: var(--text-muted);
+  stroke: var(--border);
+  opacity: 0.75;
+  pointer-events: none;
+}
 .overview-bldg {
   cursor: pointer;
   outline: none;
@@ -229,7 +236,6 @@ html[data-motion="reduced"] .route-flow {
   stroke-width: 2.4;
   stroke-linejoin: round;
   filter: url(#bldgShadow);
-  transition: stroke-width var(--dur-fast) var(--ease);
 }
 .overview-bldg.has-route .overview-bldg-poly {
   stroke: var(--accent);
@@ -258,12 +264,9 @@ html[data-motion="reduced"] .route-flow {
   pointer-events: none;
 }
 .overview-link { fill: none; stroke: var(--success); stroke-width: 2.4; stroke-dasharray: 5 5; opacity: 0.72; }
+.overview-bridge { fill: none; stroke: var(--accent); stroke-width: 3.2; opacity: 0.8; }
 .overview-route-link { fill: none; stroke: var(--accent); stroke-width: 4.5; stroke-linecap: round; }
-.overview-badge-bg {
-  fill: var(--success);
-  stroke: var(--bg);
-  stroke-width: 2;
-}
+.overview-badge-bg { fill: var(--success); stroke: var(--bg); stroke-width: 2; }
 .overview-badge-txt {
   fill: #05130b;
   font-size: 10.5px;
@@ -292,6 +295,6 @@ html[data-motion="reduced"] .route-flow {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .room-group:hover .room-poly { stroke: var(--accent); stroke-width: 2.6; }
+  .room-group:hover .room-poly { stroke: var(--accent); stroke-width: 2.8; }
   .overview-bldg:hover .overview-bldg-poly { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3.6; }
 }

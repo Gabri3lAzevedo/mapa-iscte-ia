@@ -22,6 +22,7 @@ const DEFAULT_PREFS = {
   accessibleOnly: false,
   lastCampusId: null,
   pinnedByCampus: {},
+  recentByCampus: {},
 };
 
 export function loadPrefs() {
@@ -34,6 +35,10 @@ export function loadPrefs() {
       pinnedByCampus:
         parsed.pinnedByCampus && typeof parsed.pinnedByCampus === "object"
           ? parsed.pinnedByCampus
+          : {},
+      recentByCampus:
+        parsed.recentByCampus && typeof parsed.recentByCampus === "object"
+          ? parsed.recentByCampus
           : {},
     };
     return enrichThemePrefs(merged);

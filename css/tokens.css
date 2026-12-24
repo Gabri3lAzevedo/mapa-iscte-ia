@@ -74,24 +74,24 @@
   --glass-bg: color-mix(in srgb, var(--surface) 78%, transparent);
   --glass-border: color-mix(in srgb, var(--text) 11%, transparent);
 
-  /* Mapa SVG vetorial (AMOLED) */
-  --map-canvas: #030406;
-  --map-grid: rgba(148, 163, 184, 0.11);
-  --map-outline-fill: #0b0d14;
-  --map-outline-stroke: #323c54;
-  --map-courtyard: #030407;
-  --map-corridor: #171d2c;
-  --room-fill: #121724;
-  --room-stroke: #34405c;
-  --room-auditorium: #1f1938;
-  --room-lab: #0f2536;
-  --room-library: #112821;
-  --room-food: #2b1d14;
-  --room-service: #221a2f;
-  --room-study: #11262e;
-  --room-office: #10141f;
-  --room-label: #e6ecf8;
-  --room-label-halo: rgba(5, 7, 12, 0.9);
+  /* Mapa SVG vetorial (AMOLED de alto contraste e leitura imediata) */
+  --map-canvas: #020305;
+  --map-grid: rgba(148, 163, 184, 0.13);
+  --map-outline-fill: #0c0f18;
+  --map-outline-stroke: #3f4c6b;
+  --map-courtyard: #040509;
+  --map-corridor: #1c2438;
+  --room-fill: #151c2d;
+  --room-stroke: #46557a;
+  --room-auditorium: #261e47;
+  --room-lab: #122e45;
+  --room-library: #14332a;
+  --room-food: #362317;
+  --room-service: #2a203b;
+  --room-study: #14303a;
+  --room-office: #131928;
+  --room-label: #f1f5fc;
+  --room-label-halo: rgba(4, 6, 11, 0.94);
 }
 
 /* ===== 6 TEMAS ESCUROS ===== */

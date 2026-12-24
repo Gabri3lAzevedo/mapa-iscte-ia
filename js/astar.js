@@ -2,10 +2,10 @@
 
 /**
  * Executa A* entre um ou vários nós de origem e um ou vários nós de destino.
- * Correções G3 aplicadas:
+ * Correções G3 preservadas:
  * 1. Valida existência dos nós no início e trata origem === destino.
  * 2. Nunca usa constante vertical mágica > menor custo vertical real.
- * 3. Entre edifícios diferentes, usa 0 ou <= minInterBuildingCost (sempre admissível).
+ * 3. Entre edifícios diferentes, usa minInterBuildingCost (sempre admissível).
  */
 export function findIndoorPath(
   campusData,
@@ -29,7 +29,6 @@ export function findIndoorPath(
     }
   }
 
-  // Lista de adjacência filtrada pelo modo acessível
   const adj = new Map();
   for (const id of Object.keys(nodes)) adj.set(id, []);
 
@@ -74,7 +73,6 @@ export function findIndoorPath(
     return Number.isFinite(best) ? best : 0;
   };
 
-  // Min-heap simples para O(E log V) estável
   const openHeap = [];
   const pushHeap = (id, f) => {
     openHeap.push({ id, f });
@@ -161,13 +159,34 @@ export function findIndoorPath(
   return buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCostEq);
 }
 
+/**
+ * Encontra a entidade mais próxima de uma lista de candidatas usando A* multi-alvo ótimo.
+ */
+export function findNearestEntity(campusData, startIds, candidateEntities, options = {}) {
+  if (!Array.isArray(candidateEntities) || candidateEntities.length === 0) return null;
+  const nodeToEntity = new Map();
+  const allGoalIds = [];
+  for (const ent of candidateEntities) {
+    for (const nid of ent.nodeIds || []) {
+      if (!nodeToEntity.has(nid)) {
+        nodeToEntity.set(nid, ent);
+        allGoalIds.push(nid);
+      }
+    }
+  }
+  if (allGoalIds.length === 0) return null;
+  const route = findIndoorPath(campusData, startIds, allGoalIds, options);
+  if (!route) return null;
+  const reachedNodeId = route.reachedGoalId;
+  return { entity: nodeToEntity.get(reachedNodeId) || null, route };
+}
+
 function buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCostEq) {
   const nodes = campusData.graph.nodes;
   const floors = campusData.floors || {};
   const buildingsById = new Map((campusData.buildings || []).map((b) => [b.id, b]));
   const speedMps = Number(campusData.campus?.walkingSpeedMps) || 1.2;
 
-  // Agrupar segmentos contínuos por piso para desenhar no SVG e criar chips de troca rápida
   const segments = [];
   let currentSeg = null;
   for (const nid of path) {
@@ -189,7 +208,6 @@ function buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCos
     }
   }
 
-  // Gerar instruções passo a passo em PT-PT
   const steps = [];
   let walkAccumM = 0;
   let lastFloorId = nodes[path[0]]?.floorId;
@@ -231,7 +249,6 @@ function buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCos
     if (e.type === "stairs" || e.type === "elevator" || e.type === "ramp") {
       const dir = toN.level > fromN.level ? "Sobe" : "Desce";
       const mode = e.type === "elevator" ? "de elevador" : e.type === "ramp" ? "pela rampa" : "pelas escadas";
-      // Agrupar vários lanços seguidos do mesmo tipo no mesmo shaft
       const prev = steps[steps.length - 1];
       if (prev && prev.type === e.type && prev.buildingId === toN.buildingId && prev.dir === dir) {
         prev.toFloorId = toN.floorId;
@@ -282,6 +299,7 @@ function buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCos
 
   return {
     path,
+    reachedGoalId: path[path.length - 1],
     edges: usedEdges,
     segments,
     steps,

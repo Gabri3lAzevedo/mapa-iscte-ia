@@ -1,5 +1,5 @@
-// sw.js — Service Worker PWA v0.4.0 (Network-First para app-shell, Cache-First para bundles de campus)
-const CACHE_NAME = "mapa-iscte-ia-v0.4.0";
+// sw.js — Service Worker PWA v0.5.0
+const CACHE_NAME = "mapa-iscte-ia-v0.5.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -34,7 +34,6 @@ self.addEventListener("fetch", (ev) => {
   const url = new URL(ev.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Bundles de campus pesados: Cache-First com atualização em fundo
   if (url.pathname.includes("/data/campuses/")) {
     ev.respondWith(
       caches.match(ev.request).then((cached) => {
@@ -51,7 +50,6 @@ self.addEventListener("fetch", (ev) => {
     return;
   }
 
-  // App-shell (HTML/CSS/JS/manifest): Network-First para refletir deploys GitHub Pages de imediato
   ev.respondWith(
     fetch(ev.request)
       .then((res) => {

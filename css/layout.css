@@ -1385,8 +1385,8 @@ html[data-sidebar="rail"] .footer-main-row {
 /* ===== TOASTS ===== */
 .toast-stack {
   position: fixed;
-  top: 16px;
-  right: 16px;
+  top: calc(var(--topbar-h) + 12px);
+  right: 14px;
   z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
@@ -1542,6 +1542,156 @@ html[data-sidebar="rail"] .footer-main-row {
   .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* ===== v0.5: PLANEADOR DE ROTAS DIRETO (De -> Para), LEGENDA & TOOLTIP DO MAPA ===== */
+.planner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.planner-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.planner-row input {
+  flex: 1;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  outline: none;
+}
+
+.planner-row input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.planner-suggest {
+  position: absolute;
+  left: 16px;
+  right: 0;
+  top: calc(100% + 4px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: var(--z-overlay);
+  padding: 4px;
+}
+
+.nearest-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.nearest-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-radius: var(--radius-pill);
+  padding: 4px 9px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+
+.legend-popover {
+  position: absolute;
+  right: 60px;
+  bottom: 14px;
+  width: 215px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  animation: cardIn var(--dur-fast) var(--ease-spring);
+}
+
+.legend-popover[hidden] { display: none; }
+
+.legend-title {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 8px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text);
+}
+
+.legend-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid var(--room-stroke);
+  flex-shrink: 0;
+}
+
+.map-hover-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--z-tooltip);
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: var(--fs-xs);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  max-width: 240px;
+}
+
+.map-hover-tip.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.map-hover-tip strong { display: block; font-size: var(--fs-xs); }
+.map-hover-tip span { display: block; color: var(--text-muted); font-size: 0.7rem; margin-top: 1px; }
+
+.toast-item {
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.toast-item.is-leaving {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+}
+
 /* ===== PROTEÇÃO ESTRITA DE HOVER ===== */
 @media (hover: hover) and (pointer: fine) {
   .seg-btn:hover:not(.is-active) { color: var(--text); }
@@ -1562,4 +1712,5 @@ html[data-sidebar="rail"] .footer-main-row {
   .accent-pill:hover, .accent-custom-label:hover { border-color: var(--accent-border); transform: translateY(-1px); }
   .route-steps li:hover { color: var(--text); }
   .inline-confirm-btn:hover:not(.is-armed) { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
+  .nearest-btn:hover { color: var(--text); border-color: var(--accent-border); transform: translateY(-1px); }
 }
