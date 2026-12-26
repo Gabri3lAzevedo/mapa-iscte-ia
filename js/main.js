@@ -1,4 +1,4 @@
-// js/main.js — Controlador v0.9: Escala/Bússola HUD, Deep-Links exatos, Info/Emergência, Sheet Móvel & SW Update
+// js/main.js — Controlador v1.0: Pílulas interativas A*, Escala/Bússola HUD, Deep-Links exatos, Info/Emergência & SW Update
 
 import { findIndoorPath, findNearestEntity } from "./astar.js";
 import { MapRenderer, floorHasFilterMatch } from "./mapRenderer.js";
@@ -118,6 +118,14 @@ const renderer = new MapRenderer(dom.mapSvg, {
     if (ent) selectEntity(ent, false);
   },
   onSelectBuilding: (bid) => enterBuilding(bid, { animateFromOverview: true }),
+  onJumpRouteSegment: (bid, fid) => {
+    if (fid === state.floorId && state.viewMode === "floor") {
+      const seg = state.route?.segments?.find((s) => s.floorId === fid);
+      if (seg?.points?.length >= 2) renderer.fitPoints(seg.points, true);
+      return;
+    }
+    switchFloorAnimated(fid, { fitRouteSeg: true });
+  },
   onBlankClick: () => {
     if (state.selectedEntity) {
       state.selectedEntity = null;
@@ -645,21 +653,19 @@ function recomputeRoute() {
     { accessibleOnly: prefs.accessibleOnly }
   );
   renderer.setRoute(state.route);
-  renderNavigation();
-  updateCards();
-
   if (state.route) {
     const startFloorId = state.originEntity.floorId;
     if (state.viewMode !== "floor" || state.floorId !== startFloorId) {
       state.viewMode = "floor";
       state.buildingId = state.originEntity.buildingId;
       state.floorId = startFloorId;
-      renderNavigation();
       renderCurrentView(true);
     }
     const seg = state.route.segments.find((s) => s.floorId === startFloorId);
     if (seg?.points?.length >= 2) renderer.fitPoints(seg.points, true);
   }
+  renderNavigation();
+  updateCards();
 }
 
 function updateCards() {

@@ -1604,7 +1604,7 @@
       "id": "elev_main",
       "kind": "elevator",
       "pos": [
-        465,
+        472,
         555
       ],
       "shaftId": "e3_elev_main",

@@ -1,5 +1,5 @@
-// sw.js — Service Worker PWA v0.9.0 (Network-First shell, Hash-Versioned Campus JSON, Update Notify)
-const CACHE_NAME = "mapa-iscte-ia-v0.9.1";
+// sw.js — Service Worker PWA v1.0.0 (Network-First shell, Hash-Versioned Campus JSON, Update Notify)
+const CACHE_NAME = "mapa-iscte-ia-v1.0.0";
 const APP_SHELL = [
   "./",
   "./index.html",

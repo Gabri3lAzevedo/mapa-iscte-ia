@@ -142,7 +142,7 @@ export function floorHasFilterMatch(floor, filterCat) {
 }
 
 export class MapRenderer {
-  constructor(svgEl, { onSelectRoom, onSelectPoi, onSelectBuilding, onBlankClick, onZoomChange, onHoverInfo, onScaleChange } = {}) {
+  constructor(svgEl, { onSelectRoom, onSelectPoi, onSelectBuilding, onBlankClick, onZoomChange, onHoverInfo, onScaleChange, onJumpRouteSegment } = {}) {
     this.svg = svgEl;
     this.onSelectRoom = onSelectRoom || (() => {});
     this.onSelectPoi = onSelectPoi || (() => {});
@@ -151,6 +151,7 @@ export class MapRenderer {
     this.onZoomChange = onZoomChange || (() => {});
     this.onHoverInfo = onHoverInfo || (() => {});
     this.onScaleChange = onScaleChange || (() => {});
+    this.onJumpRouteSegment = onJumpRouteSegment || (() => {});
 
     this.mode = "overview";
     this.floor = null;
@@ -196,6 +197,21 @@ export class MapRenderer {
       sym.innerHTML = markup;
       this.defs.appendChild(sym);
     }
+
+    // Patterns SVG leves para separar espaço construído de pátios, zonas verdes e terraços
+    const patCourt = el("pattern", { id: "patCourtyard", width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    patCourt.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: 8, class: "pat-hatch-line" }));
+    this.defs.appendChild(patCourt);
+
+    const patGreen = el("pattern", { id: "patGreen", width: 10, height: 10, patternUnits: "userSpaceOnUse" });
+    patGreen.appendChild(el("circle", { cx: 2.5, cy: 2.5, r: 0.9, class: "pat-dot-green" }));
+    patGreen.appendChild(el("circle", { cx: 7.5, cy: 7.5, r: 0.9, class: "pat-dot-green" }));
+    this.defs.appendChild(patGreen);
+
+    const patTerrace = el("pattern", { id: "patTerrace", width: 10, height: 10, patternUnits: "userSpaceOnUse" });
+    patTerrace.appendChild(el("path", { d: "M 10 0 L 0 0 0 10", fill: "none", class: "pat-grid-line" }));
+    this.defs.appendChild(patTerrace);
+
     this.svg.appendChild(this.defs);
 
     this.layerContext = el("g", { class: "layer-context" });
@@ -547,9 +563,11 @@ export class MapRenderer {
       }
     }
 
-    // Zonas verdes
+    // Zonas verdes (fundo suave + padrão de micro-pontos)
     for (const ga of ov.greenAreas || []) {
-      this.layerContext.appendChild(el("polygon", { class: "overview-green", points: pointsAttr(ga.points) }));
+      const pts = pointsAttr(ga.points);
+      this.layerContext.appendChild(el("polygon", { class: "overview-green-bg", points: pts }));
+      this.layerContext.appendChild(el("polygon", { class: "overview-green", points: pts }));
     }
 
     // Praças e pátios
@@ -721,7 +739,9 @@ export class MapRenderer {
       this.layerOutline.appendChild(el("polygon", { class: "building-outline", points: pts }));
     }
     for (const cy of floor.courtyards || []) {
-      this.layerOutline.appendChild(el("polygon", { class: "building-courtyard", points: pointsAttr(cy) }));
+      const cpts = pointsAttr(cy);
+      this.layerOutline.appendChild(el("polygon", { class: "building-courtyard-bg", points: cpts }));
+      this.layerOutline.appendChild(el("polygon", { class: "building-courtyard", points: cpts }));
     }
 
     // Zonas arquiteturais (esplanadas, terraços, coberturas)
@@ -732,11 +752,15 @@ export class MapRenderer {
       }
     }
 
-    // Corredores com eixo sutil
+    // Corredores com casing duplo (fundo casing + faixa central transitável + eixo sutil)
     for (const poly of floor.corridorVisuals || []) {
-      const pts = pointsAttr(poly);
-      this.layerCorridors.appendChild(el("polyline", { class: "corridor-line", points: pts }));
-      this.layerCorridors.appendChild(el("polyline", { class: "corridor-axis", points: pts }));
+      this.layerCorridors.appendChild(el("polyline", { class: "corridor-casing", points: pointsAttr(poly) }));
+    }
+    for (const poly of floor.corridorVisuals || []) {
+      this.layerCorridors.appendChild(el("polyline", { class: "corridor-line", points: pointsAttr(poly) }));
+    }
+    for (const poly of floor.corridorVisuals || []) {
+      this.layerCorridors.appendChild(el("polyline", { class: "corridor-axis", points: pointsAttr(poly) }));
     }
 
     // Salas vetoriais
@@ -966,13 +990,17 @@ export class MapRenderer {
     this.layerRoute.innerHTML = "";
     if (this.mode !== "floor" || !this.route || !this.floor) return;
 
-    const matchingSegs = this.route.segments.filter((s) => s.floorId === this.floor.id);
-    if (matchingSegs.length === 0) return;
+    const segs = this.route.segments || [];
+    const matchingEntries = [];
+    for (let i = 0; i < segs.length; i++) {
+      if (segs[i].floorId === this.floor.id) matchingEntries.push({ seg: segs[i], idx: i });
+    }
+    if (matchingEntries.length === 0) return;
 
     const firstNodeId = this.route.path[0];
     const lastNodeId = this.route.path[this.route.path.length - 1];
 
-    for (const seg of matchingSegs) {
+    for (const { seg, idx } of matchingEntries) {
       if (seg.points.length >= 2) {
         const pts = pointsAttr(seg.points);
         this.layerRoute.appendChild(el("polyline", { class: "route-glow", points: pts }));
@@ -1009,6 +1037,75 @@ export class MapRenderer {
         r: segEndNid === lastNodeId ? 10 : 7,
         class: segEndNid === lastNodeId ? "route-pin-end" : "route-pin-transfer",
       }));
+
+      // Pílula vetorial clicável no ponto de transferência -> salta para o próximo troço com movimento real
+      if (segEndNid !== lastNodeId && idx < segs.length - 1) {
+        let nextIdx = idx + 1;
+        while (
+          nextIdx < segs.length - 1 &&
+          segs[nextIdx].buildingId === seg.buildingId &&
+          segs[nextIdx].points.length < 2
+        ) {
+          nextIdx++;
+        }
+        const targetSeg = segs[nextIdx];
+        if (targetSeg && targetSeg.floorId !== this.floor.id) {
+          const sameBldg = targetSeg.buildingId === seg.buildingId;
+          const arrow = sameBldg
+            ? (targetSeg.level > seg.level ? "↑" : "↓")
+            : "→";
+          const shortBldg = String(targetSeg.buildingName || "")
+            .replace(/^Edifício\s+/i, "Ed. ")
+            .replace(/\s*\([^)]*\)/g, "")
+            .trim();
+          const pillText = sameBldg ? `${arrow} ${targetSeg.floorCode}` : `${arrow} ${shortBldg}`;
+          const pillW = Math.max(58, pillText.length * 6.4 + 18);
+          const pillH = 22;
+
+          // Posicionar acima/abaixo do pino dentro do viewBox sem sair do ecrã
+          const vbW = this.contentBox.w || 1000;
+          const vbH = this.contentBox.h || 700;
+          let px = endPt[0];
+          let py = endPt[1] - 24;
+          if (py - pillH / 2 < 10) py = endPt[1] + 24;
+          if (px - pillW / 2 < 10) px = pillW / 2 + 10;
+          if (px + pillW / 2 > vbW - 10) px = vbW - pillW / 2 - 10;
+          if (py + pillH / 2 > vbH - 10) py = vbH - pillH / 2 - 10;
+
+          const pg = el("g", {
+            class: "route-xfer-pill",
+            transform: `translate(${px.toFixed(1)}, ${py.toFixed(1)})`,
+            tabindex: "0",
+            role: "button",
+            "aria-label": `Saltar para ${targetSeg.buildingName}, ${targetSeg.floorCode}`,
+          });
+          pg.appendChild(el("rect", {
+            x: (-pillW / 2).toFixed(1),
+            y: (-pillH / 2).toFixed(1),
+            width: pillW.toFixed(1),
+            height: pillH,
+            rx: pillH / 2,
+            class: "xfer-pill-bg",
+          }));
+          pg.appendChild(el("text", { class: "xfer-pill-txt", x: 0, y: 0.5 }, pillText));
+          this.attachHover(pg, `Continuar em ${targetSeg.buildingName}`, `${targetSeg.floorCode} · Clica para saltar`);
+
+          const go = (ev) => {
+            if (ev) ev.stopPropagation();
+            if (this.movedDistance > 6) return;
+            this.onHoverInfo(null);
+            this.onJumpRouteSegment(targetSeg.buildingId, targetSeg.floorId);
+          };
+          pg.addEventListener("click", go);
+          pg.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              go(ev);
+            }
+          });
+          this.layerRoute.appendChild(pg);
+        }
+      }
     }
   }
 

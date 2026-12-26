@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "generatedAt": "2026-12-26T02:04:22Z",
+  "generatedAt": "2026-12-26T02:18:43Z",
   "defaultCampusId": "lisboa",
   "campuses": [
     {
@@ -10,7 +10,7 @@
       "address": "Av. das Forças Armadas, 1649-026 Lisboa",
       "dataUrl": "data/campuses/lisboa.json",
       "version": "0.7.0",
-      "dataHash": "f108fe460b",
+      "dataHash": "81c47e860b",
       "buildingsCount": 4,
       "floorsCount": 18,
       "roomsCount": 491,
@@ -19,8 +19,8 @@
       "unverifiedRoomsCount": 0,
       "outlineIssuesCount": 0,
       "overlapIssuesCount": 0,
-      "nodesCount": 1380,
-      "edgesCount": 1434
+      "nodesCount": 1390,
+      "edgesCount": 1444
     },
     {
       "id": "sintra",

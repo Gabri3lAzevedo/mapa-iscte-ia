@@ -1872,7 +1872,7 @@
       "name": "WC Bloco D Oeste (Piso 2)",
       "category": "wc",
       "pos": [
-        785,
+        728,
         415
       ],
       "notes": "",
@@ -1883,7 +1883,7 @@
       "name": "WC Bloco D Este (Piso 2)",
       "category": "wc",
       "pos": [
-        905,
+        938,
         415
       ],
       "notes": "",
@@ -1917,7 +1917,7 @@
       "id": "elev_d",
       "kind": "elevator",
       "pos": [
-        855,
+        872,
         415
       ],
       "shaftId": "e2_elev_d",
@@ -1928,7 +1928,7 @@
       "id": "stairs_d",
       "kind": "stairs",
       "pos": [
-        800,
+        794,
         415
       ],
       "shaftId": "e2_stairs_d",
@@ -2000,17 +2000,17 @@
     ],
     "stairs": [
       {
-        "x": 498,
-        "y": 412,
-        "w": 24,
-        "h": 34,
+        "x": 524,
+        "y": 488,
+        "w": 22,
+        "h": 30,
         "angle": 0
       },
       {
-        "x": 868,
-        "y": 402,
-        "w": 24,
-        "h": 34,
+        "x": 822,
+        "y": 399,
+        "w": 22,
+        "h": 32,
         "angle": 0
       }
     ],

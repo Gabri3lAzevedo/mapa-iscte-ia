@@ -249,7 +249,11 @@
           195
         ]
       ],
-      "tags": []
+      "tags": [],
+      "labelPos": [
+        118,
+        138
+      ]
     },
     {
       "code": "1N15",
@@ -1841,39 +1845,39 @@
       },
       {
         "pos": [
-          415,
-          196
+          410,
+          286
         ],
         "text": "Ala Norte",
-        "size": 9,
+        "size": 9.5,
         "kind": "wing"
       },
       {
         "pos": [
-          415,
-          704
+          410,
+          686
         ],
         "text": "Ala Sul",
-        "size": 9,
+        "size": 9.5,
         "kind": "wing"
       },
       {
         "pos": [
-          254,
+          256,
           485
         ],
         "text": "Ala Oeste",
-        "size": 9,
+        "size": 9.5,
         "angle": -90,
         "kind": "wing"
       },
       {
         "pos": [
-          566,
+          564,
           485
         ],
         "text": "Ala Este",
-        "size": 9,
+        "size": 9.5,
         "angle": 90,
         "kind": "wing"
       }
