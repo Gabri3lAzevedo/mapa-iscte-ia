@@ -6,50 +6,51 @@
     "level": 0,
     "code": "Piso 0",
     "viewBox": {
-      "width": 880,
-      "height": 620
+      "width": 860,
+      "height": 600
     },
-    "metersPerUnit": 0.06,
-    "schematic": true
+    "metersPerUnit": 0.055,
+    "schematic": true,
+    "subtitle": "Esquemática (Guia de Acolhimento p. 8)"
   },
   "outline": [
     [
-      60,
+      70,
       60
     ],
     [
-      820,
+      790,
       60
     ],
     [
-      820,
-      560
+      790,
+      540
     ],
     [
-      60,
-      560
+      70,
+      540
     ]
   ],
   "courtyards": [],
   "corridors": [
     [
       [
-        130,
-        310
+        140,
+        300
       ],
       [
-        750,
-        310
+        720,
+        300
       ]
     ],
     [
       [
-        440,
-        310
+        430,
+        80
       ],
       [
-        440,
-        540
+        430,
+        520
       ]
     ]
   ],
@@ -60,14 +61,14 @@
       "type": "service",
       "aliases": [
         "Rececao",
-        "Secretariado Sintra"
+        "BNU"
       ],
       "externalCodes": [
         "SINTRA_REC"
       ],
       "polygon": [
         [
-          100,
+          105,
           95
         ],
         [
@@ -76,22 +77,64 @@
         ],
         [
           320,
-          270
+          260
         ],
         [
-          100,
-          270
+          105,
+          260
         ]
       ],
       "doors": [
         [
-          210,
-          275
+          212,
+          266
         ]
       ],
       "tags": [
-        "printer"
-      ]
+        "printer",
+        "info"
+      ],
+      "notes": "Receção do Edifício 1 — BNU (Guia p. 8).",
+      "verified": true
+    },
+    {
+      "code": "SINTRA_SEC",
+      "name": "Secretariado — Iscte-Sintra",
+      "type": "service",
+      "aliases": [
+        "Secretariado",
+        "Secretariado Sintra"
+      ],
+      "externalCodes": [
+        "SINTRA_SEC"
+      ],
+      "polygon": [
+        [
+          105,
+          340
+        ],
+        [
+          340,
+          340
+        ],
+        [
+          340,
+          505
+        ],
+        [
+          105,
+          505
+        ]
+      ],
+      "doors": [
+        [
+          222,
+          334
+        ]
+      ],
+      "tags": [],
+      "notes": "secretariado.sintra@iscte-iul.pt · +351 210 464 360",
+      "verified": true
     },
     {
       "code": "SINTRA_COPA",
@@ -107,32 +150,34 @@
       ],
       "polygon": [
         [
-          510,
+          495,
           95
         ],
         [
-          770,
+          755,
           95
         ],
         [
-          770,
-          270
+          755,
+          260
         ],
         [
-          510,
-          270
+          495,
+          260
         ]
       ],
       "doors": [
         [
-          640,
-          275
+          625,
+          266
         ]
       ],
       "tags": [
         "food",
         "microwave"
-      ]
+      ],
+      "notes": "Copa e micro-ondas (confirmado no Guia p. 8).",
+      "verified": true
     },
     {
       "code": "SINTRA_MULTI",
@@ -148,33 +193,36 @@
       ],
       "polygon": [
         [
-          500,
-          355
+          495,
+          340
         ],
         [
-          780,
-          355
+          755,
+          340
         ],
         [
-          780,
-          520
+          755,
+          505
         ],
         [
-          500,
-          520
+          495,
+          505
         ]
       ],
       "doors": [
         [
-          640,
-          350
+          625,
+          334
         ]
       ],
       "tags": [
         "quiet_study",
         "group_study",
         "power_outlets"
-      ]
+      ],
+      "hours": "07h30–23h00",
+      "notes": "Sala multiusos e estudo (confirmado no Guia p. 8).",
+      "verified": true
     }
   ],
   "pois": [
@@ -184,9 +232,9 @@
       "category": "printer",
       "pos": [
         250,
-        300
+        290
       ],
-      "notes": "Confirmado SIIC",
+      "notes": "Confirmado SIIC.",
       "verified": true
     },
     {
@@ -194,10 +242,21 @@
       "name": "Micro-ondas (Copa BNU)",
       "category": "microwave",
       "pos": [
-        640,
-        295
+        625,
+        290
       ],
       "notes": "",
+      "verified": true
+    },
+    {
+      "id": "bnu_p0_info",
+      "name": "Receção / Informações BNU",
+      "category": "info",
+      "pos": [
+        180,
+        300
+      ],
+      "notes": "Ponto de referência principal de Sintra.",
       "verified": true
     },
     {
@@ -205,10 +264,10 @@
       "name": "WC (BNU Piso 0)",
       "category": "wc",
       "pos": [
-        320,
-        310
+        315,
+        300
       ],
-      "notes": "",
+      "notes": "A validar no local.",
       "verified": false
     }
   ],
@@ -217,8 +276,8 @@
       "id": "elev_bnu",
       "kind": "elevator",
       "pos": [
-        440,
-        310
+        430,
+        300
       ],
       "shaftId": "bnu_elev",
       "accessible": true,
@@ -228,23 +287,63 @@
       "id": "stairs_bnu",
       "kind": "stairs",
       "pos": [
-        380,
-        310
+        375,
+        300
       ],
       "shaftId": "bnu_stairs",
       "accessible": false,
       "label": "Escadas BNU"
     },
     {
-      "id": "ent_bnu",
+      "id": "ent_bnu_front",
       "kind": "outdoor_link",
       "pos": [
-        440,
-        535
+        430,
+        515
       ],
       "linkId": "sintra_bnu_out",
       "accessible": true,
-      "label": "Entrada Principal BNU (Av. Heliodoro Salgado)"
+      "label": "Entrada Av. Heliodoro Salgado"
+    },
+    {
+      "id": "ent_bnu_back",
+      "kind": "outdoor_link",
+      "pos": [
+        430,
+        86
+      ],
+      "linkId": "sintra_bnu_back",
+      "accessible": true,
+      "label": "Acesso Traseiro → Módulos M1"
     }
-  ]
+  ],
+  "features": {
+    "stairs": [
+      {
+        "x": 363,
+        "y": 283,
+        "w": 24,
+        "h": 34,
+        "angle": 0
+      }
+    ],
+    "entrances": [
+      {
+        "pos": [
+          430,
+          532
+        ],
+        "angle": -90,
+        "label": "Av. Heliodoro Salgado"
+      },
+      {
+        "pos": [
+          430,
+          68
+        ],
+        "angle": 90,
+        "label": "Módulos M1 (Contentores)"
+      }
+    ]
+  }
 }

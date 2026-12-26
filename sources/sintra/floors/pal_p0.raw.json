@@ -6,11 +6,12 @@
     "level": 0,
     "code": "Piso 0",
     "viewBox": {
-      "width": 720,
-      "height": 520
+      "width": 760,
+      "height": 540
     },
-    "metersPerUnit": 0.06,
-    "schematic": true
+    "metersPerUnit": 0.055,
+    "schematic": true,
+    "subtitle": "Esquemática (Guia de Acolhimento p. 8)"
   },
   "outline": [
     [
@@ -18,142 +19,243 @@
       60
     ],
     [
-      660,
+      700,
       60
     ],
     [
-      660,
-      460
+      700,
+      480
     ],
     [
       60,
-      460
+      480
     ]
   ],
   "courtyards": [],
   "corridors": [
     [
       [
-        140,
-        260
+        150,
+        270
       ],
       [
-        580,
-        260
+        610,
+        270
       ]
     ],
     [
       [
-        360,
-        260
+        380,
+        270
       ],
       [
-        360,
-        440
+        380,
+        460
       ]
     ]
   ],
   "rooms": [
     {
-      "code": "PAL_GAB",
-      "name": "Gabinetes de Trabalho (Palacete)",
-      "type": "office",
+      "code": "PAL_COPA",
+      "name": "Copa (Palacete)",
+      "type": "food",
       "aliases": [
-        "Gabinetes",
-        "Palacete"
+        "Copa Palacete",
+        "Refeicoes Palacete"
       ],
       "externalCodes": [
-        "PAL_GAB"
+        "PAL_COPA"
       ],
       "polygon": [
         [
-          110,
+          95,
           95
         ],
         [
-          340,
+          275,
           95
         ],
         [
-          340,
-          225
+          275,
+          232
         ],
         [
-          110,
-          225
+          95,
+          232
         ]
       ],
       "doors": [
         [
-          225,
-          230
-        ]
-      ],
-      "tags": []
-    },
-    {
-      "code": "PAL_APOIO",
-      "name": "Espaço de Apoio e Reuniões",
-      "type": "study",
-      "aliases": [
-        "Apoio Palacete"
-      ],
-      "externalCodes": [
-        "PAL_APOIO"
-      ],
-      "polygon": [
-        [
-          380,
-          95
-        ],
-        [
-          610,
-          95
-        ],
-        [
-          610,
-          225
-        ],
-        [
-          380,
-          225
-        ]
-      ],
-      "doors": [
-        [
-          495,
-          230
+          185,
+          240
         ]
       ],
       "tags": [
-        "group_study"
-      ]
+        "food",
+        "microwave"
+      ],
+      "notes": "Confirmado no Guia de Acolhimento p. 8.",
+      "verified": true
+    },
+    {
+      "code": "PAL_REC",
+      "name": "Receção (Palacete)",
+      "type": "service",
+      "aliases": [
+        "Rececao Palacete"
+      ],
+      "externalCodes": [
+        "PAL_REC"
+      ],
+      "polygon": [
+        [
+          295,
+          95
+        ],
+        [
+          465,
+          95
+        ],
+        [
+          465,
+          232
+        ],
+        [
+          295,
+          232
+        ]
+      ],
+      "doors": [
+        [
+          380,
+          240
+        ]
+      ],
+      "tags": [
+        "info"
+      ],
+      "notes": "Confirmado no Guia de Acolhimento p. 8.",
+      "verified": true
+    },
+    {
+      "code": "PAL_UATA",
+      "name": "Secretariado — UATA",
+      "type": "service",
+      "aliases": [
+        "UATA",
+        "Secretariado Palacete"
+      ],
+      "externalCodes": [
+        "PAL_UATA"
+      ],
+      "polygon": [
+        [
+          485,
+          95
+        ],
+        [
+          665,
+          95
+        ],
+        [
+          665,
+          232
+        ],
+        [
+          485,
+          232
+        ]
+      ],
+      "doors": [
+        [
+          575,
+          240
+        ]
+      ],
+      "tags": [],
+      "notes": "Confirmado no Guia de Acolhimento p. 8.",
+      "verified": true
     }
   ],
   "pois": [
     {
-      "id": "pal_wc",
-      "name": "WC (Palacete)",
+      "id": "pal_p0_wc",
+      "name": "WC (Palacete Piso 0)",
       "category": "wc",
       "pos": [
         290,
-        260
+        270
+      ],
+      "notes": "A validar no local.",
+      "verified": false
+    },
+    {
+      "id": "pal_p0_info",
+      "name": "Receção Palacete",
+      "category": "info",
+      "pos": [
+        380,
+        270
       ],
       "notes": "",
-      "verified": false
+      "verified": true
     }
   ],
   "connectors": [
     {
+      "id": "elev_pal",
+      "kind": "elevator",
+      "pos": [
+        450,
+        270
+      ],
+      "shaftId": "pal_elev",
+      "accessible": true,
+      "label": "Elevador / Acesso Palacete",
+      "notes": "Acessibilidade a validar no local."
+    },
+    {
+      "id": "stairs_pal",
+      "kind": "stairs",
+      "pos": [
+        510,
+        270
+      ],
+      "shaftId": "pal_stairs",
+      "accessible": false,
+      "label": "Escadas Palacete"
+    },
+    {
       "id": "ent_pal",
       "kind": "outdoor_link",
       "pos": [
-        360,
-        435
+        380,
+        455
       ],
       "linkId": "sintra_palacete_out",
       "accessible": true,
-      "label": "Entrada Palacete (Largo Afonso de Albuquerque)"
+      "label": "Entrada Palacete (Av. Heliodoro Salgado)"
     }
-  ]
+  ],
+  "features": {
+    "stairs": [
+      {
+        "x": 498,
+        "y": 253,
+        "w": 24,
+        "h": 34,
+        "angle": 0
+      }
+    ],
+    "entrances": [
+      {
+        "pos": [
+          380,
+          472
+        ],
+        "angle": -90,
+        "label": "Entrada Av. Heliodoro Salgado"
+      }
+    ]
+  }
 }

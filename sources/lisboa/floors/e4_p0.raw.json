@@ -197,6 +197,47 @@
         ]
       ],
       "tags": []
+    },
+    {
+      "code": "ED4-A008",
+      "name": "CVTT — ED4-A008",
+      "type": "service",
+      "aliases": [
+        "CVTT",
+        "A008",
+        "Transferencia de Tecnologia"
+      ],
+      "externalCodes": [
+        "ED4-A008",
+        "A008"
+      ],
+      "polygon": [
+        [
+          665,
+          250
+        ],
+        [
+          835,
+          250
+        ],
+        [
+          835,
+          345
+        ],
+        [
+          665,
+          345
+        ]
+      ],
+      "doors": [
+        [
+          750,
+          245
+        ]
+      ],
+      "tags": [],
+      "notes": "Centro de Valorização do Conhecimento e Transferência de Tecnologia (acesso Cartão Iscte).",
+      "verified": true
     }
   ],
   "pois": [

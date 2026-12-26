@@ -1,4 +1,4 @@
-// js/ui.js — UI v0.5: Toasts Deduplicados, Planeador De->Para, Mais Próximo, Modal AI Center & FLIP
+// js/ui.js — UI v0.9: Planeador não-destrutivo, pointerdown autocomplete, ícones SVG por passo, Info/Emergência & AI Center
 
 import { formatDuration } from "./astar.js";
 import { searchEntities } from "./search.js";
@@ -17,11 +17,21 @@ const ICON_BUILDING = `<svg width="17" height="17" viewBox="0 0 24 24" fill="non
 const ICON_CAMPUS = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`;
 const ICON_PIN_EMPTY = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
 
-/* ===== TOASTS DEDUPLICADOS (MÁX 2 VISÍVEIS, ABAIXO DA TOPBAR) ===== */
+const STEP_ICONS = {
+  walk: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="2"/><path d="M9 20l2.5-5.5L9 11l3-3 4 2.5m-4 4 4.5 5.5"/></svg>`,
+  stairs: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h4v-4h4v-4h4V6h4"/></svg>`,
+  elevator: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.5 10.5L12 7.5l2.5 3M9.5 13.5L12 16.5l2.5-3"/></svg>`,
+  ramp: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M4 18h16L4 10v8Z"/></svg>`,
+  bridge: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 15h18M6 15v-4a6 6 0 0 1 12 0v4"/></svg>`,
+  outdoor_link: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M10 6h8v8"/></svg>`,
+  arrive: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+};
+
+/* ===== TOASTS DEDUPLICADOS (MÁX 2 VISÍVEIS) ===== */
 export function showToast(
   stackEl,
   message,
-  { type = "success", dedupeKey = null, undoLabel = null, onUndo = null, actionLabel = null, onAction = null, duration = 3000 } = {}
+  { type = "success", dedupeKey = null, undoLabel = null, onUndo = null, actionLabel = null, onAction = null, duration = 3200 } = {}
 ) {
   if (dedupeKey) {
     const existing = stackEl.querySelector(`[data-toast-key="${dedupeKey}"]`);
@@ -57,7 +67,7 @@ export function showToast(
       item.remove();
     });
     item.appendChild(btn);
-    duration = Math.max(duration, 4600);
+    duration = Math.max(duration, 5200);
   }
 
   stackEl.appendChild(item);
@@ -79,8 +89,9 @@ export function initRailTooltips(tooltipEl) {
     activeEl = target;
     tooltipEl.textContent = text;
     const r = target.getBoundingClientRect();
+    const top = Math.max(8, Math.min(window.innerHeight - 36, Math.round(r.top + r.height / 2 - 14)));
     tooltipEl.style.left = `${Math.round(r.right + 12)}px`;
-    tooltipEl.style.top = `${Math.round(r.top + r.height / 2 - 14)}px`;
+    tooltipEl.style.top = `${top}px`;
     tooltipEl.classList.add("is-visible");
   };
 
@@ -129,7 +140,7 @@ export function renderBuildingNav(container, campusData, activeBuildingId, isOve
     btn.type = "button";
     const active = !isOverview && b.id === activeBuildingId;
     btn.className = `nav-item${active ? " is-active" : ""}`;
-    btn.setAttribute("data-tooltip", `${b.name} (${b.floorIds.length} pisos)`);
+    btn.setAttribute("data-tooltip", `${b.name} (${b.floorIds.length} ${b.floorIds.length === 1 ? "piso" : "pisos"})`);
 
     const icon = document.createElement("span");
     icon.className = "nav-item-icon";
@@ -282,7 +293,7 @@ function attachFlipDrag(row, container, onReorder) {
   });
 }
 
-export function renderSearchResults(container, results, onPick, highlightIndex = -1) {
+export function renderSearchResults(container, results, onPick, highlightIndex = -1, { usePointerDown = false } = {}) {
   container.innerHTML = "";
   if (!results.length) { container.hidden = true; return; }
   let activeBtn = null;
@@ -307,7 +318,14 @@ export function renderSearchResults(container, results, onPick, highlightIndex =
     badge.textContent = TYPE_LABELS[item.type] || item.type;
 
     btn.append(main, badge);
-    btn.addEventListener("click", () => onPick(item));
+    if (usePointerDown) {
+      btn.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        onPick(item);
+      });
+    } else {
+      btn.addEventListener("click", () => onPick(item));
+    }
     container.appendChild(btn);
   });
   container.hidden = false;
@@ -351,16 +369,30 @@ export function renderDetailCard(cardEl, entity, { isPinned, onTogglePin, onSetO
   header.append(titleWrap, headBtns);
   cardEl.appendChild(header);
 
-  if (entity.tags?.length) {
+  const pills = [];
+  if (entity.capacity) pills.push({ text: `~${entity.capacity} lugares`, cls: "meta-pill" });
+  if (entity.hours) pills.push({ text: entity.hours, cls: "meta-pill" });
+  if (entity.verified === false) pills.push({ text: "A validar no local", cls: "meta-pill is-unverified" });
+  else if (entity.entityType === "poi") pills.push({ text: "Verificado", cls: "meta-pill is-verified" });
+  for (const t of entity.tags || []) pills.push({ text: TYPE_LABELS[t] || t, cls: "mini-tag" });
+
+  if (pills.length) {
     const tagsEl = document.createElement("div");
     tagsEl.className = "tag-row";
-    for (const t of entity.tags) {
+    for (const p of pills) {
       const sp = document.createElement("span");
-      sp.className = "mini-tag";
-      sp.textContent = TYPE_LABELS[t] || t;
+      sp.className = p.cls;
+      sp.textContent = p.text;
       tagsEl.appendChild(sp);
     }
     cardEl.appendChild(tagsEl);
+  }
+
+  if (entity.notes) {
+    const notes = document.createElement("p");
+    notes.className = "card-notes";
+    notes.textContent = entity.notes;
+    cardEl.appendChild(notes);
   }
 
   const actions = document.createElement("div");
@@ -387,7 +419,6 @@ export function renderDetailCard(cardEl, entity, { isPinned, onTogglePin, onSetO
   actions.append(btnFrom, btnTo, btnLink);
   cardEl.appendChild(actions);
 
-  // Atalho "Mais próximo daqui" usando A* multi-alvo
   const nearRow = document.createElement("div");
   nearRow.className = "nearest-row";
   for (const [cat, lbl] of [["wc", "WC +próximo"], ["microwave", "Micro-ondas"], ["food", "Bar / Cantina"]]) {
@@ -401,88 +432,128 @@ export function renderDetailCard(cardEl, entity, { isPinned, onTogglePin, onSetO
   cardEl.appendChild(nearRow);
 }
 
-/* ===== PLANEADOR DE ROTAS INTERATIVO (De -> Para + Mais Próximo + Passos) ===== */
+/* ===== PLANEADOR DE ROTAS NÃO-DESTRUTIVO (preserva foco + pointerdown) ===== */
+const plannerStateMap = new WeakMap();
+
 export function renderRoutePanel(
   panelEl,
-  { isOpen, origin, dest, route, accessibleOnly, activeFloorId, searchIndex, onPickOrigin, onPickDest, onNearest, onJumpFloor, onSwap, onClear }
+  { isOpen, origin, dest, route, accessibleOnly, activeFloorId, searchIndex, quickEntities = [], onPickOrigin, onPickDest, onNearest, onJumpFloor, onSwap, onClear }
 ) {
   if (!isOpen && !origin && !dest) {
     panelEl.hidden = true;
     return;
   }
   panelEl.hidden = false;
-  panelEl.innerHTML = "";
   panelEl.classList.add("planner-card");
 
-  const head = document.createElement("div");
-  head.className = "route-head";
-  const title = document.createElement("div");
-  title.innerHTML = `<strong style="font-size:var(--fs-sm)">Planeador de Rotas A*</strong>`;
+  let ps = plannerStateMap.get(panelEl);
+  if (!ps) {
+    panelEl.innerHTML = "";
+    const head = document.createElement("div");
+    head.className = "route-head";
+    head.innerHTML = `<div><strong style="font-size:var(--fs-sm)">Planeador de Rotas A*</strong></div>`;
 
-  const controls = document.createElement("div");
-  controls.className = "route-head-btns";
+    const controls = document.createElement("div");
+    controls.className = "route-head-btns";
 
-  const swapBtn = document.createElement("button");
-  swapBtn.type = "button";
-  swapBtn.className = "icon-btn is-square";
-  swapBtn.title = "Inverter origem e destino";
-  swapBtn.textContent = "⇅";
-  swapBtn.addEventListener("click", onSwap);
+    const swapBtn = document.createElement("button");
+    swapBtn.type = "button";
+    swapBtn.className = "icon-btn is-square";
+    swapBtn.title = "Inverter origem e destino";
+    swapBtn.textContent = "⇅";
 
-  const clearBtn = document.createElement("button");
-  clearBtn.type = "button";
-  clearBtn.className = "icon-btn is-square";
-  clearBtn.title = "Fechar / limpar rota";
-  clearBtn.textContent = "✕";
-  clearBtn.addEventListener("click", onClear);
-  controls.append(swapBtn, clearBtn);
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "icon-btn is-square";
+    clearBtn.title = "Fechar / limpar rota";
+    clearBtn.textContent = "✕";
 
-  head.append(title, controls);
-  panelEl.appendChild(head);
+    controls.append(swapBtn, clearBtn);
+    head.append(controls);
+    panelEl.appendChild(head);
 
-  const buildAutocomplete = (dotCls, placeholder, currentEnt, onPick) => {
-    const row = document.createElement("div");
-    row.className = "planner-row";
-    const dot = document.createElement("i");
-    dot.className = `ep-dot ${dotCls}`;
-    const inp = document.createElement("input");
-    inp.type = "search";
-    inp.placeholder = placeholder;
-    inp.value = currentEnt ? `${currentEnt.name} (${currentEnt.floorCode})` : "";
-    const drop = document.createElement("div");
-    drop.className = "planner-suggest";
-    drop.hidden = true;
-
-    let hl = 0;
-    let list = [];
-    const pick = (ent) => {
+    const buildAutocomplete = (dotCls, placeholder) => {
+      const row = document.createElement("div");
+      row.className = "planner-row";
+      const dot = document.createElement("i");
+      dot.className = `ep-dot ${dotCls}`;
+      const inp = document.createElement("input");
+      inp.type = "search";
+      inp.autocomplete = "off";
+      inp.placeholder = placeholder;
+      const drop = document.createElement("div");
+      drop.className = "planner-suggest";
       drop.hidden = true;
-      onPick(ent);
+
+      let hl = 0;
+      let list = [];
+      let handler = () => {};
+      let getIndex = () => [];
+      let getQuick = () => [];
+
+      const pick = (ent) => {
+        drop.hidden = true;
+        inp.blur();
+        handler(ent);
+      };
+
+      const updateDrop = () => {
+        const q = inp.value.trim();
+        list = q ? searchEntities(getIndex(), q, 7) : getQuick().slice(0, 6);
+        hl = 0;
+        renderSearchResults(drop, list, pick, hl, { usePointerDown: true });
+      };
+
+      inp.addEventListener("focus", () => {
+        if (inp.value) inp.select();
+        updateDrop();
+      });
+      inp.addEventListener("input", updateDrop);
+      inp.addEventListener("keydown", (ev) => {
+        if (!list.length) return;
+        if (ev.key === "ArrowDown") { ev.preventDefault(); hl = (hl + 1) % list.length; renderSearchResults(drop, list, pick, hl, { usePointerDown: true }); }
+        else if (ev.key === "ArrowUp") { ev.preventDefault(); hl = (hl - 1 + list.length) % list.length; renderSearchResults(drop, list, pick, hl, { usePointerDown: true }); }
+        else if (ev.key === "Enter") { ev.preventDefault(); if (list[hl]) pick(list[hl]); }
+        else if (ev.key === "Escape") { drop.hidden = true; }
+      });
+      inp.addEventListener("blur", () => { drop.hidden = true; });
+
+      row.append(dot, inp, drop);
+      return {
+        row,
+        inp,
+        drop,
+        bind(onPickFn, idx, quick) {
+          handler = onPickFn;
+          getIndex = () => idx;
+          getQuick = () => quick;
+        },
+      };
     };
 
-    const updateDrop = () => {
-      list = searchEntities(searchIndex, inp.value, 7);
-      hl = 0;
-      renderSearchResults(drop, list, pick, hl);
-    };
+    const fromBox = buildAutocomplete("is-from", "Origem (ex.: Receção, 2E03)...");
+    const toBox = buildAutocomplete("is-to", "Destino (ex.: Biblioteca, M1.01)...");
+    const summaryHost = document.createElement("div");
+    summaryHost.className = "route-summary-host";
 
-    inp.addEventListener("focus", () => { if (inp.value) inp.select(); });
-    inp.addEventListener("input", updateDrop);
-    inp.addEventListener("keydown", (ev) => {
-      if (!list.length) return;
-      if (ev.key === "ArrowDown") { ev.preventDefault(); hl = (hl + 1) % list.length; renderSearchResults(drop, list, pick, hl); }
-      else if (ev.key === "ArrowUp") { ev.preventDefault(); hl = (hl - 1 + list.length) % list.length; renderSearchResults(drop, list, pick, hl); }
-      else if (ev.key === "Enter") { ev.preventDefault(); if (list[hl]) pick(list[hl]); }
-      else if (ev.key === "Escape") { drop.hidden = true; }
-    });
-    inp.addEventListener("blur", () => setTimeout(() => (drop.hidden = true), 160));
+    panelEl.append(fromBox.row, toBox.row, summaryHost);
+    ps = { fromBox, toBox, swapBtn, clearBtn, summaryHost, onSwapFn: () => {}, onClearFn: () => {} };
+    swapBtn.addEventListener("click", () => ps.onSwapFn());
+    clearBtn.addEventListener("click", () => ps.onClearFn());
+    plannerStateMap.set(panelEl, ps);
+  }
 
-    row.append(dot, inp, drop);
-    return row;
-  };
+  ps.onSwapFn = onSwap;
+  ps.onClearFn = onClear;
+  ps.fromBox.bind(onPickOrigin, searchIndex, quickEntities);
+  ps.toBox.bind(onPickDest, searchIndex, quickEntities);
 
-  panelEl.appendChild(buildAutocomplete("is-from", "Origem (ex.: Receção, 2E03)...", origin, onPickOrigin));
-  panelEl.appendChild(buildAutocomplete("is-to", "Destino (ex.: Biblioteca, Aud. 4)...", dest, onPickDest));
+  const fmtVal = (ent) => (ent ? `${ent.name} (${ent.floorCode})` : "");
+  if (document.activeElement !== ps.fromBox.inp) ps.fromBox.inp.value = fmtVal(origin);
+  if (document.activeElement !== ps.toBox.inp) ps.toBox.inp.value = fmtVal(dest);
+
+  const host = ps.summaryHost;
+  host.innerHTML = "";
 
   if (!dest) {
     const nearRow = document.createElement("div");
@@ -495,7 +566,7 @@ export function renderRoutePanel(
       b.addEventListener("click", () => onNearest(origin, cat, lbl));
       nearRow.appendChild(b);
     }
-    panelEl.appendChild(nearRow);
+    host.appendChild(nearRow);
   }
 
   if (origin && dest && !route) {
@@ -504,7 +575,7 @@ export function renderRoutePanel(
     err.textContent = accessibleOnly
       ? "Sem trajeto acessível disponível entre estes dois pontos."
       : "Não foi possível calcular trajeto entre estes pontos.";
-    panelEl.appendChild(err);
+    host.appendChild(err);
     return;
   }
   if (!route) return;
@@ -513,18 +584,24 @@ export function renderRoutePanel(
   metrics.className = "route-metrics";
   const m1 = document.createElement("span");
   m1.className = "metric-pill";
-  m1.textContent = `${formatDuration(route.estimatedSec)}`;
+  m1.textContent = formatDuration(route.estimatedSec);
   const m2 = document.createElement("span");
   m2.className = "metric-pill";
   m2.textContent = `${route.distanceM} m`;
   metrics.append(m1, m2);
+  if (route.totalLevelsDelta > 0) {
+    const mf = document.createElement("span");
+    mf.className = "metric-pill";
+    mf.textContent = `${route.totalLevelsDelta} ${route.totalLevelsDelta === 1 ? "andar" : "andares"}`;
+    metrics.appendChild(mf);
+  }
   if (accessibleOnly) {
     const m3 = document.createElement("span");
     m3.className = "metric-pill is-accent";
     m3.textContent = "Sem escadas";
     metrics.appendChild(m3);
   }
-  panelEl.appendChild(metrics);
+  host.appendChild(metrics);
 
   if (route.segments.length > 1) {
     const segBar = document.createElement("div");
@@ -537,18 +614,35 @@ export function renderRoutePanel(
       btn.addEventListener("click", () => onJumpFloor(seg.buildingId, seg.floorId));
       segBar.appendChild(btn);
     });
-    panelEl.appendChild(segBar);
+    host.appendChild(segBar);
   }
 
-  const ol = document.createElement("ol");
-  ol.className = "route-steps";
+  const list = document.createElement("ol");
+  list.className = "route-steps-list";
   for (const step of route.steps) {
     const li = document.createElement("li");
-    li.textContent = step.text;
+    li.className = "route-step-row";
+    const ico = document.createElement("span");
+    ico.className = `route-step-ico is-${step.type}`;
+    ico.innerHTML = STEP_ICONS[step.type] || STEP_ICONS.walk;
+
+    const body = document.createElement("div");
+    body.className = "route-step-body";
+    const txt = document.createElement("span");
+    txt.textContent = step.text;
+    body.appendChild(txt);
+    if (step.durationSec >= 3) {
+      const meta = document.createElement("span");
+      meta.className = "route-step-meta";
+      meta.textContent = `~${formatDuration(step.durationSec)}${step.distanceM > 0 ? ` · ${step.distanceM} m` : ""}`;
+      body.appendChild(meta);
+    }
+
+    li.append(ico, body);
     li.addEventListener("click", () => onJumpFloor(step.buildingId, step.toFloorId || step.floorId));
-    ol.appendChild(li);
+    list.appendChild(li);
   }
-  panelEl.appendChild(ol);
+  host.appendChild(list);
 }
 
 export function renderPaletteGroups(container, groups, highlightIndex, onExecute, onEmptyCta) {
@@ -597,7 +691,7 @@ export function renderPaletteGroups(container, groups, highlightIndex, onExecute
   if (flat.length === 0) {
     const empty = document.createElement("div");
     empty.className = "empty-state";
-    empty.innerHTML = `<strong>Sem resultados</strong><span>Experimenta códigos como "2E03", "B400", "Silva Leal", "WC" ou "M1.04".</span>`;
+    empty.innerHTML = `<strong>Sem resultados</strong><span>Experimenta códigos como "2E03", "B400", "Silva Leal", "WC", "M1.01" ou "Contentor".</span>`;
     const cta = document.createElement("button");
     cta.type = "button";
     cta.className = "btn-secondary";
@@ -609,16 +703,17 @@ export function renderPaletteGroups(container, groups, highlightIndex, onExecute
   return flat;
 }
 
-/* ===== MODAL DE DEFINIÇÕES ESTILO AI CENTER (3 COLUNAS + LIVE PREVIEW) ===== */
-export function openSettingsModal(els, currentPrefs, { initialTab = "themes", onCommit, onCancel, onImportIcs }) {
+/* ===== MODAL DE DEFINIÇÕES ESTILO AI CENTER (3 COLUNAS + LIVE PREVIEW + INFO/EMERGÊNCIA) ===== */
+export function openSettingsModal(els, currentPrefs, { initialTab = "themes", campusData = null, onCommit, onCancel, onImportIcs }) {
   let activeTab = initialTab;
   let themeDraft = enrichThemePrefs({ ...currentPrefs });
 
   const TABS = [
-    { id: "themes",    label: "Temas & Cores",    section: "Interface" },
-    { id: "layout",    label: "Aparência & Mapa", section: "Interface" },
-    { id: "nav",       label: "Acessibilidade",   section: "Navegação" },
-    { id: "shortcuts", label: "Atalhos",          section: "Sistema" },
+    { id: "themes",    label: "Temas & Cores",          section: "Interface" },
+    { id: "layout",    label: "Aparência & Mapa",       section: "Interface" },
+    { id: "nav",       label: "Acessibilidade & .ics",  section: "Navegação" },
+    { id: "info",      label: "Transportes & Emergência", section: "Campus" },
+    { id: "shortcuts", label: "Atalhos",                section: "Sistema" },
   ];
 
   const updatePreview = () => {
@@ -800,7 +895,7 @@ export function openSettingsModal(els, currentPrefs, { initialTab = "themes", on
       icsCard.className = "preview-card";
       icsCard.innerHTML = `
         <div class="pref-group-title">Integração Horário (.ics — Deadliner / Fénix+)</div>
-        <p class="card-sub" style="margin:0">Importa o teu calendário ".ics" (incluindo aulas semanais recorrentes) para saltar diretamente para a sala da próxima aula.</p>
+        <p class="card-sub" style="margin:0">Importa o teu calendário ".ics" (incluindo aulas semanais recorrentes) para traçar automaticamente a rota para a próxima aula.</p>
       `;
       const btnIcs = document.createElement("button");
       btnIcs.type = "button";
@@ -810,6 +905,69 @@ export function openSettingsModal(els, currentPrefs, { initialTab = "themes", on
       btnIcs.addEventListener("click", () => onImportIcs());
       icsCard.appendChild(btnIcs);
       els.body.appendChild(icsCard);
+    } else if (activeTab === "info") {
+      const em = campusData?.emergency;
+      const tr = campusData?.transit;
+
+      if (em) {
+        const emBox = document.createElement("div");
+        emBox.className = "emergency-banner";
+        emBox.innerHTML = `
+          <strong style="color:var(--danger);font-size:var(--fs-sm)">Emergência & Segurança — ${campusData.campus.shortName}</strong>
+          <span>${em.note || ""}</span>
+          <div class="emergency-nums">
+            <span class="meta-pill">Interno: ${em.internal}</span>
+            <span class="meta-pill">Europeu: ${em.external}</span>
+          </div>
+          ${em.itSupport ? `<span style="color:var(--text-muted)">Apoio Técnico / SIIC: ${em.itSupport}</span>` : ""}
+        `;
+        els.body.appendChild(emBox);
+
+        if (em.meetingPoints?.length) {
+          const mpGrp = document.createElement("div");
+          mpGrp.className = "pref-group";
+          mpGrp.innerHTML = `<div class="pref-group-title">Pontos de Encontro</div>`;
+          const mpList = document.createElement("div");
+          mpList.className = "info-list";
+          for (const mp of em.meetingPoints) {
+            const it = document.createElement("div");
+            it.className = "info-item";
+            const sp = document.createElement("span");
+            sp.textContent = mp;
+            it.appendChild(sp);
+            mpList.appendChild(it);
+          }
+          mpGrp.appendChild(mpList);
+          els.body.appendChild(mpGrp);
+        }
+      }
+
+      if (tr) {
+        const trGrp = document.createElement("div");
+        trGrp.className = "pref-group";
+        trGrp.innerHTML = `<div class="pref-group-title">Como Chegar & Estacionamento</div><p class="card-sub" style="margin:0">${tr.summary || ""}</p>`;
+        const list = document.createElement("div");
+        list.className = "info-list";
+        for (const item of tr.items || []) {
+          const row = document.createElement("div");
+          row.className = "info-item";
+          const st = document.createElement("strong");
+          st.textContent = item.title;
+          const sp = document.createElement("span");
+          sp.textContent = item.detail;
+          row.append(st, sp);
+          list.appendChild(row);
+        }
+        trGrp.appendChild(list);
+        els.body.appendChild(trGrp);
+      }
+
+      if (!em && !tr) {
+        const empty = document.createElement("p");
+        empty.className = "card-sub";
+        empty.textContent = "Sem informações adicionais para este campus.";
+        els.body.appendChild(empty);
+      }
     } else if (activeTab === "shortcuts") {
       els.body.innerHTML = `
         <div class="toggle-row"><span>Command Palette (pesquisa global + comandos)</span><span class="kbd">Ctrl + K</span></div>

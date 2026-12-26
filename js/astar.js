@@ -1,11 +1,10 @@
-// js/astar.js — Motor de Routing A* Multi-Piso e Multi-Edifício (admissibilidade garantida)
+// js/astar.js — Motor de Routing A* Multi-Piso e Multi-Edifício (admissibilidade garantida + ETA físico)
 
 /**
  * Executa A* entre um ou vários nós de origem e um ou vários nós de destino.
- * Correções G3 preservadas:
- * 1. Valida existência dos nós no início e trata origem === destino.
- * 2. Nunca usa constante vertical mágica > menor custo vertical real.
- * 3. Entre edifícios diferentes, usa minInterBuildingCost (sempre admissível).
+ * - Valida existência dos nós e trata origem === destino.
+ * - Heurística h(id) <= h*(id) garantida pelo compilador tools/build_campus.py (Dijkstra real).
+ * - Tempo estimado (estimatedSec) calculado com distância física + tempos de transferência reais.
  */
 export function findIndoorPath(
   campusData,
@@ -53,7 +52,6 @@ export function findIndoorPath(
   const minInter = Number(meta.minInterBuildingCost ?? 0);
   const floors = campusData.floors || {};
 
-  // Heurística estritamente admissível h(id) <= h*(id)
   const h = (id) => {
     const a = nodes[id];
     let best = Infinity;
@@ -177,8 +175,7 @@ export function findNearestEntity(campusData, startIds, candidateEntities, optio
   if (allGoalIds.length === 0) return null;
   const route = findIndoorPath(campusData, startIds, allGoalIds, options);
   if (!route) return null;
-  const reachedNodeId = route.reachedGoalId;
-  return { entity: nodeToEntity.get(reachedNodeId) || null, route };
+  return { entity: nodeToEntity.get(route.reachedGoalId) || null, route };
 }
 
 function buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCostEq) {
@@ -186,6 +183,14 @@ function buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCos
   const floors = campusData.floors || {};
   const buildingsById = new Map((campusData.buildings || []).map((b) => [b.id, b]));
   const speedMps = Number(campusData.campus?.walkingSpeedMps) || 1.2;
+  const ts = {
+    stairsUpPerFloor: 16,
+    stairsDownPerFloor: 11,
+    elevatorWait: 14,
+    elevatorPerFloor: 5,
+    rampPerFloor: 10,
+    ...(campusData.graph.meta?.transferSeconds || {}),
+  };
 
   const segments = [];
   let currentSeg = null;
@@ -210,19 +215,26 @@ function buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCos
 
   const steps = [];
   let walkAccumM = 0;
+  let totalSec = 0;
   let lastFloorId = nodes[path[0]]?.floorId;
   let lastBuildingId = nodes[path[0]]?.buildingId;
+  let prevEdgeKind = null;
+  let prevEdgeDir = null;
+  let prevEdgeBldg = null;
 
   const flushWalk = (floorId, buildingId) => {
     if (walkAccumM >= 1.5) {
       const bName = buildingsById.get(buildingId)?.shortName || buildingId;
       const fCode = floors[floorId]?.code || floorId;
+      const dRound = Math.round(walkAccumM);
+      const sec = Math.max(2, Math.round(walkAccumM / speedMps));
       steps.push({
         type: "walk",
         floorId,
         buildingId,
-        distanceM: Math.round(walkAccumM),
-        text: `Caminha ~${Math.round(walkAccumM)} m pelo corredor (${bName}, ${fCode}).`,
+        distanceM: dRound,
+        durationSec: sec,
+        text: `Caminha ~${dRound} m pelo corredor (${bName}, ${fCode}).`,
       });
     }
     walkAccumM = 0;
@@ -233,9 +245,12 @@ function buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCos
     const fromN = nodes[path[i]];
     const toN = nodes[path[i + 1]];
     if (e.type === "walk") {
-      walkAccumM += Number(e.distanceM) || 0;
+      const d = Number(e.distanceM) || 0;
+      walkAccumM += d;
+      totalSec += d / speedMps;
       lastFloorId = toN.floorId;
       lastBuildingId = toN.buildingId;
+      prevEdgeKind = "walk";
       continue;
     }
 
@@ -248,12 +263,23 @@ function buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCos
 
     if (e.type === "stairs" || e.type === "elevator" || e.type === "ramp") {
       const dir = toN.level > fromN.level ? "Sobe" : "Desce";
+      const dLvl = Math.max(1, Math.abs((toN.level ?? 0) - (fromN.level ?? 0)));
       const mode = e.type === "elevator" ? "de elevador" : e.type === "ramp" ? "pela rampa" : "pelas escadas";
+      const sameRun = prevEdgeKind === e.type && prevEdgeDir === dir && prevEdgeBldg === toN.buildingId;
+
+      let segSec = 0;
+      if (e.type === "elevator") segSec = (sameRun ? 0 : ts.elevatorWait) + ts.elevatorPerFloor * dLvl;
+      else if (e.type === "stairs") segSec = (dir === "Sobe" ? ts.stairsUpPerFloor : ts.stairsDownPerFloor) * dLvl;
+      else segSec = ts.rampPerFloor * dLvl;
+      totalSec += segSec;
+
       const prev = steps[steps.length - 1];
-      if (prev && prev.type === e.type && prev.buildingId === toN.buildingId && prev.dir === dir) {
+      if (sameRun && prev && prev.type === e.type && prev.buildingId === toN.buildingId && prev.dir === dir) {
         prev.toFloorId = toN.floorId;
         prev.toFloorCode = fTo;
         prev.distanceM += Math.round(Number(e.distanceM) || 0);
+        prev.durationSec += segSec;
+        prev.floorsDelta = (prev.floorsDelta || 1) + dLvl;
         prev.text = `${dir} ${mode} até ao ${fTo} (${bTo}).`;
       } else {
         steps.push({
@@ -264,19 +290,32 @@ function buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCos
           toFloorCode: fTo,
           buildingId: toN.buildingId,
           distanceM: Math.round(Number(e.distanceM) || 0),
+          durationSec: segSec,
+          floorsDelta: dLvl,
           text: `${dir} ${mode} do ${fFrom} para o ${fTo} (${bTo}).`,
         });
       }
+      prevEdgeKind = e.type;
+      prevEdgeDir = dir;
+      prevEdgeBldg = toN.buildingId;
     } else if (e.type === "bridge" || e.type === "outdoor_link") {
+      const distM = Number(e.distanceM) || 0;
+      const sec = Math.max(5, Math.round(distM / speedMps));
+      totalSec += sec;
       const modeLabel = e.type === "bridge" ? "Atravessa o passadiço" : "Segue pelo exterior";
       steps.push({
         type: e.type,
         floorId: fromN.floorId,
         toFloorId: toN.floorId,
         buildingId: toN.buildingId,
-        distanceM: Math.round(Number(e.distanceM) || 0),
-        text: `${modeLabel} de ${bFrom} (${fFrom}) para ${bTo} (${fTo}) (~${Math.round(e.distanceM)} m).`,
+        distanceM: Math.round(distM),
+        durationSec: sec,
+        label: e.label || "",
+        text: `${modeLabel} de ${bFrom} (${fFrom}) para ${bTo} (${fTo}) (~${Math.round(distM)} m).`,
       });
+      prevEdgeKind = e.type;
+      prevEdgeDir = null;
+      prevEdgeBldg = toN.buildingId;
     }
     lastFloorId = toN.floorId;
     lastBuildingId = toN.buildingId;
@@ -289,12 +328,13 @@ function buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCos
       floorId: lastFloorId,
       buildingId: lastBuildingId,
       distanceM: 0,
+      durationSec: 0,
       text: "Já te encontras no ponto de destino.",
     });
   }
 
-  const estimatedSec = Math.max(0, Math.round(totalCostEq / speedMps));
   const floorChanges = steps.filter((s) => s.type === "stairs" || s.type === "elevator" || s.type === "ramp").length;
+  const totalLevelsDelta = steps.reduce((acc, s) => acc + (s.floorsDelta || 0), 0);
   const buildingChanges = steps.filter((s) => s.type === "bridge" || s.type === "outdoor_link").length;
 
   return {
@@ -305,8 +345,9 @@ function buildRouteSummary(campusData, path, usedEdges, totalDistanceM, totalCos
     steps,
     distanceM: Math.round(totalDistanceM),
     costEq: Math.round(totalCostEq),
-    estimatedSec,
+    estimatedSec: Math.max(0, Math.round(totalSec)),
     floorChanges,
+    totalLevelsDelta,
     buildingChanges,
   };
 }

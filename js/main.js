@@ -1,8 +1,8 @@
-// js/main.js — Controlador v0.5: Planeador De->Para, Mais Próximo A*, Recentes, Legenda, Hover Tip & Atalhos
+// js/main.js — Controlador v0.9: Escala/Bússola HUD, Deep-Links exatos, Info/Emergência, Sheet Móvel & SW Update
 
 import { findIndoorPath, findNearestEntity } from "./astar.js";
 import { MapRenderer, floorHasFilterMatch } from "./mapRenderer.js";
-import { buildSearchIndex, findEntityByExternalCode, searchEntities } from "./search.js";
+import { buildSearchIndex, findEntityByRef, searchEntities } from "./search.js";
 import { CampusStore, loadPrefs, parseNextClassFromIcs, savePrefs } from "./store.js";
 import { applyThemeToDom, toggleQuickDarkLight } from "./theme.js";
 import {
@@ -35,6 +35,7 @@ const state = {
   route: null,
   plannerOpen: false,
   legendOpen: false,
+  sheetCollapsed: false,
   activeFilter: null,
   activeModalCleanup: null,
   paletteOpen: false,
@@ -62,9 +63,15 @@ const dom = {
   searchClear: document.getElementById("searchClear"),
   searchResults: document.getElementById("searchResults"),
   filterChips: document.getElementById("filterChips"),
+  floatingStack: document.getElementById("floatingStack"),
+  btnSheetToggle: document.getElementById("btnSheetToggle"),
   detailCard: document.getElementById("detailCard"),
   routePanel: document.getElementById("routePanel"),
   mapSvg: document.getElementById("mapSvg"),
+  mapScaleHud: document.getElementById("mapScaleHud"),
+  scaleCompass: document.getElementById("scaleCompass"),
+  scaleBar: document.getElementById("scaleBar"),
+  scaleLabel: document.getElementById("scaleLabel"),
   btnZoomIn: document.getElementById("btnZoomIn"),
   btnZoomOut: document.getElementById("btnZoomOut"),
   btnZoomReset: document.getElementById("btnZoomReset"),
@@ -74,6 +81,7 @@ const dom = {
   legendPopover: document.getElementById("legendPopover"),
   mapHoverTip: document.getElementById("mapHoverTip"),
   btnAccessible: document.getElementById("btnAccessible"),
+  btnCampusInfo: document.getElementById("btnCampusInfo"),
   btnSettings: document.getElementById("btnSettings"),
   btnQuickTheme: document.getElementById("btnQuickTheme"),
   btnIcs: document.getElementById("btnIcs"),
@@ -120,6 +128,14 @@ const renderer = new MapRenderer(dom.mapSvg, {
   },
   onZoomChange: (pct) => {
     if (dom.zoomReadout) dom.zoomReadout.textContent = `${pct}%`;
+  },
+  onScaleChange: ({ visible, barPx, label, northAngle }) => {
+    dom.mapScaleHud.hidden = !visible;
+    if (visible) {
+      dom.scaleBar.style.width = `${barPx}px`;
+      dom.scaleLabel.textContent = label;
+      dom.scaleCompass.style.transform = `rotate(${northAngle || 0}deg)`;
+    }
   },
   onHoverInfo: (info) => {
     if (!info) {
@@ -206,6 +222,7 @@ function openSettings(initialTab = "themes") {
     prefs,
     {
       initialTab,
+      campusData: state.campusData,
       onCommit: (nextDraft) => {
         const accChanged = nextDraft.accessibleOnly !== prefs.accessibleOnly;
         prefs = savePrefs(nextDraft);
@@ -260,6 +277,28 @@ function getRecentEntities() {
   return ids.map((id) => state.searchIndex.find((e) => e.id === id)).filter(Boolean);
 }
 
+function getQuickPlannerEntities() {
+  const out = [];
+  const seen = new Set();
+  for (const ent of [...getRecentEntities(), ...state.searchIndex.filter((e) => e.type === "info" || e.type === "library" || e.type === "food")]) {
+    if (!seen.has(ent.id)) {
+      seen.add(ent.id);
+      out.push(ent);
+    }
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+
+function findFallbackOrigin(excludeId, preferBuildingId = null) {
+  return (
+    (preferBuildingId && state.searchIndex.find((e) => e.type === "info" && e.buildingId === preferBuildingId && e.id !== excludeId)) ||
+    state.searchIndex.find((e) => e.type === "info" && e.id !== excludeId) ||
+    state.searchIndex.find((e) => e.id !== excludeId) ||
+    null
+  );
+}
+
 function refreshPalette() {
   const q = dom.paletteInput.value.trim();
   const campusId = state.campusData?.campus?.id;
@@ -287,20 +326,21 @@ function refreshPalette() {
     .filter((b) => !qLow || `${b.name} ${b.shortName} ${(b.aliases || []).join(" ")}`.toLowerCase().includes(qLow))
     .slice(0, 3)
     .map((b) => ({
-      label: b.name, sub: `${b.floorIds.length} pisos disponíveis`, badge: "Edifício",
+      label: b.name, sub: `${b.floorIds.length} ${b.floorIds.length === 1 ? "piso" : "pisos"} disponíveis`, badge: "Edifício",
       run: () => enterBuilding(b.id, { animateFromOverview: state.viewMode === "overview" }),
     }));
 
   const otherCampus = state.manifest?.campuses?.find((c) => c.id !== campusId);
   const allActions = [
     { label: "Abrir Planeador de Rotas (De → Para)", sub: "Calcular trajeto multi-piso ou POI mais próximo", badge: "Rota", run: openPlanner },
+    { label: "Transportes, Estacionamento & Emergência", sub: "Metro, Comboio, parques gratuitos e contactos SOS", badge: "Info", run: () => openSettings("info") },
     { label: "Abrir Definições & 9 Temas", sub: "Temas Meia-Noite, Slate, Nord, Vidro e Live Preview", badge: "Ação", run: () => openSettings("themes") },
     { label: prefs.accessibleOnly ? "Desativar Modo Acessível" : "Ativar Modo Acessível (Sem Escadas)", sub: "Rotas apenas por elevadores e rampas", badge: "Ação", run: toggleAccessible },
     { label: "Vista Geral do Campus", sub: "Mapa interativo de todos os edifícios", badge: "Ação", run: showOverview },
     { label: "Importar Horário .ics (Próxima Aula)", sub: "Compatível com Deadliner e Fénix+", badge: "Ação", run: () => dom.icsFileInput.click() },
     ...(otherCampus ? [{ label: `Mudar para ${otherCampus.name}`, sub: otherCampus.address, badge: "Campus", run: () => switchCampus(otherCampus.id) }] : []),
   ];
-  const actionItems = allActions.filter((a) => !qLow || `${a.label} ${a.sub}`.toLowerCase().includes(qLow)).slice(0, 3);
+  const actionItems = allActions.filter((a) => !qLow || `${a.label} ${a.sub}`.toLowerCase().includes(qLow)).slice(0, 4);
 
   state.paletteItems = renderPaletteGroups(
     dom.paletteResults,
@@ -323,6 +363,7 @@ function refreshPalette() {
 function openPlanner() {
   closeDrawer();
   state.plannerOpen = true;
+  state.sheetCollapsed = false;
   dom.btnOpenPlanner.classList.add("is-active");
   updateCards();
   const firstEmpty = dom.routePanel.querySelector("input");
@@ -338,6 +379,7 @@ async function switchCampus(campusId, { resetRoute = true, startInOverview = tru
   state.buildingId = campusData.campus.defaultBuildingId;
   state.floorId = campusData.campus.defaultFloorId;
   state.selectedEntity = null;
+  state.sheetCollapsed = false;
   if (resetRoute) {
     state.originEntity = null;
     state.destEntity = null;
@@ -532,6 +574,7 @@ function renderPins() {
 
 function selectEntity(entity, shouldFocus = true) {
   state.selectedEntity = entity;
+  state.sheetCollapsed = false;
   recordRecent(entity);
   const finishFocus = () => {
     renderer.setSelected(entity.id);
@@ -558,13 +601,7 @@ function selectEntity(entity, shouldFocus = true) {
 }
 
 function routeToNearestCategory(fromEntity, category, label) {
-  const origin =
-    fromEntity ||
-    state.selectedEntity ||
-    state.searchIndex.find((e) => e.type === "info" && e.buildingId === state.buildingId) ||
-    state.searchIndex.find((e) => e.type === "info") ||
-    state.searchIndex[0];
-
+  const origin = fromEntity || state.selectedEntity || findFallbackOrigin(null, state.buildingId);
   if (!origin) return;
   const candidates = state.searchIndex.filter(
     (e) =>
@@ -587,6 +624,7 @@ function routeToNearestCategory(fromEntity, category, label) {
   state.originEntity = origin;
   state.destEntity = found.entity;
   state.plannerOpen = true;
+  state.sheetCollapsed = false;
   dom.btnOpenPlanner.classList.add("is-active");
   recomputeRoute();
   toast(`${found.entity.name} (${found.route.distanceM} m)`, { dedupeKey: "route" });
@@ -642,6 +680,7 @@ function updateCards() {
     onSetOrigin: (ent) => {
       state.originEntity = ent;
       state.plannerOpen = true;
+      state.sheetCollapsed = false;
       dom.btnOpenPlanner.classList.add("is-active");
       recomputeRoute();
       toast(`Origem definida: ${ent.name}`, { dedupeKey: "route" });
@@ -649,12 +688,10 @@ function updateCards() {
     onSetDest: (ent) => {
       state.destEntity = ent;
       state.plannerOpen = true;
+      state.sheetCollapsed = false;
       dom.btnOpenPlanner.classList.add("is-active");
       if (!state.originEntity) {
-        const fallback =
-          state.searchIndex.find((e) => e.type === "info" && e.buildingId === ent.buildingId && e.id !== ent.id) ||
-          state.searchIndex.find((e) => e.type === "info" && e.id !== ent.id) ||
-          state.searchIndex.find((e) => e.id !== ent.id);
+        const fallback = findFallbackOrigin(ent.id, ent.buildingId);
         if (fallback) {
           state.originEntity = fallback;
           toast(`Origem automática: ${fallback.name}`, { type: "warn", dedupeKey: "route" });
@@ -665,9 +702,11 @@ function updateCards() {
     onNearest: routeToNearestCategory,
     onCopyLink: (ent, btn) => {
       const url = new URL(window.location.href);
+      url.search = "";
       url.searchParams.set("campus", state.campusData.campus.id);
-      url.searchParams.set("to", ent.code);
-      if (state.originEntity) url.searchParams.set("from", state.originEntity.code);
+      url.searchParams.set("to", ent.shareRef || ent.id);
+      if (state.originEntity) url.searchParams.set("from", state.originEntity.shareRef || state.originEntity.id);
+      if (prefs.accessibleOnly) url.searchParams.set("accessible", "1");
       navigator.clipboard?.writeText(url.toString()).then(
         () => { btn.textContent = "Copiado"; setTimeout(() => (btn.textContent = "Link"), 1400); toast("Link direto copiado.", { dedupeKey: "link" }); },
         () => toast("Não foi possível copiar automaticamente.", { type: "error", dedupeKey: "link" })
@@ -684,6 +723,7 @@ function updateCards() {
     accessibleOnly: prefs.accessibleOnly,
     activeFloorId: state.floorId,
     searchIndex: state.searchIndex,
+    quickEntities: getQuickPlannerEntities(),
     onPickOrigin: (ent) => { state.originEntity = ent; recomputeRoute(); },
     onPickDest: (ent) => { state.destEntity = ent; recomputeRoute(); },
     onNearest: routeToNearestCategory,
@@ -707,6 +747,7 @@ function updateCards() {
       state.destEntity = null;
       state.route = null;
       state.plannerOpen = false;
+      state.sheetCollapsed = false;
       dom.btnOpenPlanner.classList.remove("is-active");
       renderer.setRoute(null);
       renderNavigation();
@@ -725,6 +766,10 @@ function updateCards() {
       }
     },
   });
+
+  const hasVisibleCard = !dom.routePanel.hidden || !dom.detailCard.hidden;
+  dom.btnSheetToggle.hidden = !hasVisibleCard;
+  dom.floatingStack.classList.toggle("is-collapsed", hasVisibleCard && state.sheetCollapsed);
 }
 
 function updateStats() {
@@ -776,9 +821,15 @@ function bindEvents() {
       openPlanner();
     }
   });
+  dom.btnCampusInfo.addEventListener("click", () => openSettings("info"));
   dom.btnSettings.addEventListener("click", () => openSettings("themes"));
   dom.btnAccessible.addEventListener("click", toggleAccessible);
   dom.btnLegendToggle.addEventListener("click", () => toggleLegend());
+
+  dom.btnSheetToggle.addEventListener("click", () => {
+    state.sheetCollapsed = !state.sheetCollapsed;
+    dom.floatingStack.classList.toggle("is-collapsed", state.sheetCollapsed);
+  });
 
   dom.btnQuickTheme.addEventListener("click", () => {
     prefs = savePrefs(toggleQuickDarkLight(prefs));
@@ -899,7 +950,6 @@ function bindEvents() {
     }
   });
 
-  // Filtros de sobrevivência inteligentes com toast deduplicado + CTA "Ver no Campus"
   dom.filterChips.addEventListener("click", (ev) => {
     const btn = ev.target.closest("[data-filter]");
     if (!btn) return;
@@ -958,11 +1008,15 @@ function bindEvents() {
     try {
       const nextEv = parseNextClassFromIcs(await file.text());
       if (!nextEv) { toast("Nenhuma aula futura com sala encontrada no .ics.", { type: "warn", dedupeKey: "ics" }); return; }
-      const match = findEntityByExternalCode(state.searchIndex, nextEv.location);
+      const match = findEntityByRef(state.searchIndex, nextEv.location);
       if (!match) { toast(`Próxima aula: "${nextEv.summary}" em "${nextEv.location}" (outro campus).`, { type: "warn", dedupeKey: "ics" }); return; }
       selectEntity(match, true);
       state.destEntity = match;
+      if (!state.originEntity) {
+        state.originEntity = findFallbackOrigin(match.id, match.buildingId);
+      }
       state.plannerOpen = true;
+      state.sheetCollapsed = false;
       dom.btnOpenPlanner.classList.add("is-active");
       recomputeRoute();
       toast(`Próxima aula: ${nextEv.summary} → ${match.name}`, { dedupeKey: "ics" });
@@ -992,11 +1046,11 @@ async function applyUrlParams() {
   });
 
   if (reqFrom) {
-    const f = findEntityByExternalCode(state.searchIndex, reqFrom);
+    const f = findEntityByRef(state.searchIndex, reqFrom);
     if (f) state.originEntity = f;
   }
   if (reqTo) {
-    const t = findEntityByExternalCode(state.searchIndex, reqTo);
+    const t = findEntityByRef(state.searchIndex, reqTo);
     if (t) { selectEntity(t, true); state.destEntity = t; }
   }
   if (state.originEntity && state.destEntity) {
@@ -1017,6 +1071,16 @@ async function boot() {
   }
 
   if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+    navigator.serviceWorker.addEventListener("message", (ev) => {
+      if (ev.data?.type === "SW_UPDATED") {
+        toast("Nova versão do Mapa ISCTE disponível.", {
+          dedupeKey: "sw-upd",
+          actionLabel: "Atualizar",
+          onAction: () => window.location.reload(),
+          duration: 8000,
+        });
+      }
+    });
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 }

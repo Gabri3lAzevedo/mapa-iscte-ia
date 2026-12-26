@@ -1,4 +1,4 @@
-// js/search.js — Pesquisa fuzzy instantânea (sem acentos, tolerante a códigos e POIs)
+// js/search.js — Pesquisa fuzzy instantânea (sem acentos, IDs exatos para deep-links, aliases e POIs)
 
 export function normalizeQuery(str) {
   return String(str || "")
@@ -14,7 +14,7 @@ export function compactCode(str) {
 
 const POI_KEYWORDS = {
   wc: ["wc", "casa de banho", "casas de banho", "banho", "toilet", "sanitario"],
-  food: ["comida", "cantina", "bar", "cafetaria", "cafe", "almoco", "refeicao", "comer"],
+  food: ["comida", "cantina", "bar", "cafetaria", "cafe", "almoco", "refeicao", "comer", "copa"],
   microwave: ["microondas", "micro-ondas", "micro ondas", "aquecer", "marmita"],
   quiet_study: ["estudo", "silencio", "silencioso", "biblioteca", "estudar", "sala de estudo"],
   group_study: ["grupo", "trabalho de grupo", "reuniao", "lab", "laboratorio"],
@@ -36,8 +36,9 @@ export function buildSearchIndex(campusData) {
 
     for (const room of floor.rooms || []) {
       const tagWords = (room.tags || []).flatMap((t) => POI_KEYWORDS[t] || [t]).join(" ");
+      const extraMeta = `${room.notes || ""} ${room.hours || ""}`;
       const searchText = normalizeQuery(
-        `${room.code} ${room.name} ${(room.aliases || []).join(" ")} ${(room.externalCodes || []).join(" ")} ${bShort} ${bAliases} ${floor.code} ${tagWords}`
+        `${room.code} ${room.name} ${(room.aliases || []).join(" ")} ${(room.externalCodes || []).join(" ")} ${bShort} ${bAliases} ${floor.code} ${tagWords} ${extraMeta}`
       );
       const compactCodes = [room.code, ...(room.aliases || []), ...(room.externalCodes || [])]
         .map(compactCode)
@@ -46,6 +47,7 @@ export function buildSearchIndex(campusData) {
       entries.push({
         entityType: "room",
         id: room.id,
+        shareRef: room.code,
         code: room.code,
         name: room.name,
         type: room.type,
@@ -56,6 +58,10 @@ export function buildSearchIndex(campusData) {
         nodeIds: room.doorNodeIds || [],
         center: room.labelPos,
         tags: room.tags || [],
+        verified: room.verified !== false,
+        capacity: room.capacity || null,
+        hours: room.hours || "",
+        notes: room.notes || "",
         searchText,
         compactCodes,
         raw: room,
@@ -64,10 +70,11 @@ export function buildSearchIndex(campusData) {
 
     for (const poi of floor.pois || []) {
       const kw = (POI_KEYWORDS[poi.category] || []).join(" ");
-      const searchText = normalizeQuery(`${poi.name} ${poi.category} ${poi.notes || ""} ${kw} ${bShort} ${floor.code}`);
+      const searchText = normalizeQuery(`${poi.id} ${poi.name} ${poi.category} ${poi.notes || ""} ${kw} ${bShort} ${floor.code}`);
       entries.push({
         entityType: "poi",
         id: poi.id,
+        shareRef: poi.id,
         code: poi.category.toUpperCase(),
         name: poi.name,
         type: poi.category,
@@ -78,8 +85,12 @@ export function buildSearchIndex(campusData) {
         nodeIds: poi.nodeId ? [poi.nodeId] : [],
         center: poi.pos,
         tags: [poi.category],
+        verified: Boolean(poi.verified),
+        capacity: null,
+        hours: "",
+        notes: poi.notes || "",
         searchText,
-        compactCodes: [compactCode(poi.name), compactCode(poi.category)],
+        compactCodes: [compactCode(poi.id), compactCode(poi.name), compactCode(poi.category)],
         raw: poi,
       });
     }
@@ -98,8 +109,9 @@ export function searchEntities(index, rawQuery, limit = 16) {
   for (const item of index) {
     let score = 0;
 
-    // 1) Match exato de código compacto ("2e03" == "2E3", "m104" == "M1.04")
-    if (qComp && item.compactCodes.includes(qComp)) {
+    if (item.id && normalizeQuery(item.id) === qNorm) {
+      score = 140;
+    } else if (qComp && item.compactCodes.includes(qComp)) {
       score = 120;
     } else if (qComp && item.compactCodes.some((c) => c.startsWith(qComp))) {
       score = 92;
@@ -110,7 +122,6 @@ export function searchEntities(index, rawQuery, limit = 16) {
     } else if (qComp.length >= 2 && item.compactCodes.some((c) => c.includes(qComp))) {
       score = 52;
     } else {
-      // Subsequência fuzzy tolerante a gralhas ligeiras
       let matchedTokens = 0;
       for (const t of tokens) {
         if (isSubsequence(t, item.searchText)) matchedTokens++;
@@ -139,11 +150,27 @@ function isSubsequence(needle, haystack) {
   return i === needle.length;
 }
 
-export function findEntityByExternalCode(index, codeQuery) {
-  const qComp = compactCode(codeQuery);
+/**
+ * Resolve uma referência de deep-link (?to= / ?from= / .ics LOCATION) sem colisões em POIs.
+ * Prioridade: ID exato > código compacto de sala > código compacto de POI > pesquisa fuzzy.
+ */
+export function findEntityByRef(index, refQuery) {
+  const raw = String(refQuery || "").trim();
+  if (!raw) return null;
+  const byId = index.find((e) => e.id === raw);
+  if (byId) return byId;
+
+  const qComp = compactCode(raw);
   if (!qComp) return null;
-  const exact = index.find((e) => e.compactCodes.includes(qComp));
-  if (exact) return exact;
-  const results = searchEntities(index, codeQuery, 1);
+  const roomExact = index.find((e) => e.entityType === "room" && e.compactCodes.includes(qComp));
+  if (roomExact) return roomExact;
+  const poiExact = index.find((e) => e.entityType === "poi" && e.compactCodes.includes(qComp));
+  if (poiExact) return poiExact;
+
+  const results = searchEntities(index, raw, 1);
   return results[0] || null;
+}
+
+export function findEntityByExternalCode(index, codeQuery) {
+  return findEntityByRef(index, codeQuery);
 }

@@ -54,7 +54,7 @@
           </div>
           <span class="brand-title">Mapa ISCTE</span>
         </div>
-        <span class="ver-pill">v0.5</span>
+        <span class="ver-pill">v0.9</span>
       </div>
 
       <div class="sidebar-scroll">
@@ -96,6 +96,10 @@
           <button id="btnIcs" class="footer-action" type="button" data-tooltip="Importar .ics (Próxima Aula)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             <span class="footer-btn-text">.ics</span>
+          </button>
+          <button id="btnCampusInfo" class="footer-action" type="button" data-tooltip="Transportes & Emergência">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+            <span class="footer-btn-text">Info</span>
           </button>
           <input id="icsFileInput" type="file" accept=".ics,text/calendar" hidden />
         </div>
@@ -149,9 +153,22 @@
         <svg id="mapSvg" class="map-svg" aria-label="Mapa interativo do campus ISCTE"></svg>
         <div id="overviewHint" class="overview-hint">Clica num edifício para explorar os pisos interiores · R para Rotas</div>
 
-        <div class="floating-stack">
+        <div id="floatingStack" class="floating-stack">
+          <button id="btnSheetToggle" class="sheet-handle-btn" type="button" hidden aria-label="Recolher ou expandir painel">
+            <span class="sheet-grabber"></span>
+          </button>
           <section id="routePanel" class="panel-card" hidden aria-live="polite"></section>
           <section id="detailCard" class="panel-card" hidden aria-live="polite"></section>
+        </div>
+
+        <div id="mapScaleHud" class="map-scale-hud" hidden aria-hidden="true">
+          <div id="scaleCompass" class="scale-compass" title="Orientação Norte">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><polygon points="12,3 16,13 12,10.5 8,13" fill="currentColor"/><polygon points="12,21 15,13 12,15 9,13" fill="currentColor" opacity="0.3"/></svg>
+          </div>
+          <div class="scale-bar-wrap">
+            <span id="scaleLabel" class="scale-label">20 m</span>
+            <div id="scaleBar" class="scale-bar"></div>
+          </div>
         </div>
 
         <!-- LEGENDA COLAPSÁVEL -->

@@ -412,11 +412,11 @@
           240
         ],
         [
-          838,
+          782,
           240
         ],
         [
-          838,
+          782,
           355
         ],
         [
@@ -432,7 +432,52 @@
       ],
       "tags": [
         "power_outlets"
+      ],
+      "labelPos": [
+        771.0,
+        297.5
       ]
+    },
+    {
+      "code": "ED4-B330",
+      "name": "Sala de Reuniões ED4-B330",
+      "type": "office",
+      "aliases": [
+        "B330"
+      ],
+      "externalCodes": [
+        "ED4-B330",
+        "B330"
+      ],
+      "polygon": [
+        [
+          790,
+          250
+        ],
+        [
+          866,
+          250
+        ],
+        [
+          866,
+          344
+        ],
+        [
+          790,
+          344
+        ]
+      ],
+      "doors": [
+        [
+          828,
+          245
+        ]
+      ],
+      "tags": [
+        "group_study"
+      ],
+      "notes": "Confirmada no Iscte-Informática (acesso Cartão Iscte).",
+      "verified": true
     }
   ],
   "pois": [

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "campus": {
     "id": "sintra",
     "name": "ISCTE-Sintra",
@@ -7,8 +7,8 @@
     "address": "Av. Heliodoro Salgado, n.º 3, 2710-569 Sintra",
     "walkingSpeedMps": 1.2,
     "defaultBuildingId": "bnu",
-    "defaultFloorId": "bnu_pm1_m1",
-    "version": "0.1.0"
+    "defaultFloorId": "bnu_p0",
+    "version": "0.7.0"
   },
   "buildings": [
     {
@@ -23,13 +23,32 @@
       ],
       "floorIds": [
         "bnu_p_minus1",
-        "bnu_p0",
-        "bnu_pm1_m1",
-        "bnu_p2"
+        "bnu_p0"
       ],
       "campusOffsetM": {
         "x": 0.0,
         "y": 0.0
+      }
+    },
+    {
+      "id": "modulos",
+      "name": "Módulos M1 — Contentores (Antigo Parque)",
+      "shortName": "Módulos M1",
+      "aliases": [
+        "M1",
+        "Contentores",
+        "Modulos",
+        "Monobloco",
+        "Parque",
+        "Anexo",
+        "Edifício 1"
+      ],
+      "floorIds": [
+        "mod_p0"
+      ],
+      "campusOffsetM": {
+        "x": 0.0,
+        "y": -28.0
       }
     },
     {
@@ -40,14 +59,17 @@
         "Palacete",
         "Edifício 2",
         "Ed2",
+        "UATA",
         "Largo Afonso de Albuquerque"
       ],
       "floorIds": [
-        "pal_p0"
+        "pal_p0",
+        "pal_p1",
+        "pal_p2"
       ],
       "campusOffsetM": {
-        "x": 45.0,
-        "y": 15.0
+        "x": -48.0,
+        "y": 28.0
       }
     }
   ],
@@ -65,15 +87,409 @@
       "penaltyPerFloorM": 4.0
     }
   },
+  "transferSeconds": {
+    "stairsUpPerFloor": 15,
+    "stairsDownPerFloor": 10,
+    "elevatorWait": 14,
+    "elevatorPerFloor": 5,
+    "rampPerFloor": 9
+  },
   "interBuildingLinks": [
+    {
+      "fromLinkId": "sintra_bnu_back",
+      "toLinkId": "sintra_modulos_out",
+      "type": "outdoor_link",
+      "distanceM": 22.0,
+      "penaltyM": 3.0,
+      "accessible": true,
+      "label": "Acesso traseiro BNU ↔ Módulos M1 (antigo parque)"
+    },
     {
       "fromLinkId": "sintra_bnu_out",
       "toLinkId": "sintra_palacete_out",
       "type": "outdoor_link",
-      "distanceM": 45.0,
+      "distanceM": 48.0,
       "penaltyM": 6.0,
       "accessible": true,
-      "label": "Av. Heliodoro Salgado → Largo Afonso de Albuquerque (BNU ↔ Palacete)"
+      "label": "Av. Heliodoro Salgado (BNU ↔ Palacete)"
     }
-  ]
+  ],
+  "overview": {
+    "viewBox": {
+      "x": 40,
+      "y": 30,
+      "width": 840,
+      "height": 580
+    },
+    "compass": {
+      "x": 815,
+      "y": 88,
+      "northDeg": 0
+    },
+    "roads": [
+      {
+        "kind": "major",
+        "points": [
+          [
+            70,
+            560
+          ],
+          [
+            835,
+            130
+          ]
+        ],
+        "width": 32,
+        "label": "Av. Heliodoro Salgado",
+        "labelPos": [
+          485,
+          355
+        ],
+        "labelAngle": -29.3
+      },
+      {
+        "kind": "minor",
+        "points": [
+          [
+            165,
+            580
+          ],
+          [
+            450,
+            560
+          ]
+        ],
+        "width": 20,
+        "label": "Largo Afonso de Albuquerque",
+        "labelPos": [
+          300,
+          580
+        ],
+        "labelAngle": -4
+      }
+    ],
+    "greenAreas": [
+      {
+        "points": [
+          [
+            60,
+            260
+          ],
+          [
+            180,
+            195
+          ],
+          [
+            220,
+            265
+          ],
+          [
+            100,
+            330
+          ]
+        ]
+      }
+    ],
+    "contextBuildings": [
+      {
+        "points": [
+          [
+            560,
+            120
+          ],
+          [
+            670,
+            58
+          ],
+          [
+            728,
+            160
+          ],
+          [
+            618,
+            222
+          ]
+        ],
+        "label": "",
+        "labelPos": [
+          0,
+          0
+        ],
+        "dashed": true
+      },
+      {
+        "points": [
+          [
+            668,
+            300
+          ],
+          [
+            790,
+            240
+          ],
+          [
+            848,
+            360
+          ],
+          [
+            726,
+            420
+          ]
+        ],
+        "label": "",
+        "labelPos": [
+          0,
+          0
+        ],
+        "dashed": true
+      },
+      {
+        "points": [
+          [
+            530,
+            420
+          ],
+          [
+            652,
+            362
+          ],
+          [
+            708,
+            480
+          ],
+          [
+            588,
+            538
+          ]
+        ],
+        "label": "",
+        "labelPos": [
+          0,
+          0
+        ],
+        "dashed": true
+      }
+    ],
+    "links": [
+      {
+        "kind": "outdoor",
+        "points": [
+          [
+            455,
+            222
+          ],
+          [
+            412,
+            164
+          ]
+        ],
+        "label": "BNU ↔ Módulos M1"
+      },
+      {
+        "kind": "outdoor",
+        "points": [
+          [
+            374,
+            386
+          ],
+          [
+            516,
+            306
+          ]
+        ],
+        "label": "Av. Heliodoro Salgado"
+      }
+    ],
+    "entrances": [
+      {
+        "pos": [
+          540,
+          272
+        ],
+        "angle": 140,
+        "label": "Entrada BNU (Av. Heliodoro Salgado)"
+      },
+      {
+        "pos": [
+          380,
+          378
+        ],
+        "angle": 140,
+        "label": "Entrada Palacete"
+      },
+      {
+        "pos": [
+          400,
+          178
+        ],
+        "angle": -130,
+        "label": "Acesso Contentores M1"
+      }
+    ],
+    "transitPins": [
+      {
+        "pos": [
+          765,
+          196
+        ],
+        "kind": "train",
+        "label": "Portela de Sintra / Sintra"
+      },
+      {
+        "pos": [
+          715,
+          126
+        ],
+        "kind": "parking",
+        "label": "P1 Norte (Gratuito)"
+      },
+      {
+        "pos": [
+          155,
+          526
+        ],
+        "kind": "bus",
+        "label": "1241–1632"
+      }
+    ],
+    "buildings": [
+      {
+        "id": "bnu",
+        "title": "Edifício 1 — BNU",
+        "sub": "Piso -1 · Piso 0",
+        "poly": [
+          [
+            424.5,
+            215.9
+          ],
+          [
+            533.0,
+            148.1
+          ],
+          [
+            595.5,
+            248.1
+          ],
+          [
+            487.0,
+            315.9
+          ]
+        ],
+        "holes": [],
+        "center": [
+          510,
+          232
+        ],
+        "badgePos": [
+          562,
+          172
+        ],
+        "routeAnchor": [
+          510,
+          232
+        ]
+      },
+      {
+        "id": "modulos",
+        "title": "Módulos M1",
+        "sub": "4 salas (contentores)",
+        "poly": [
+          [
+            297.8,
+            133.5
+          ],
+          [
+            426.7,
+            53.0
+          ],
+          [
+            470.2,
+            122.5
+          ],
+          [
+            341.3,
+            203.0
+          ]
+        ],
+        "holes": [],
+        "center": [
+          384,
+          128
+        ],
+        "badgePos": [
+          448,
+          80
+        ],
+        "routeAnchor": [
+          384,
+          128
+        ]
+      },
+      {
+        "id": "palacete",
+        "title": "Edifício 2 — Palacete",
+        "sub": "Pisos 0 · 1 · 2",
+        "poly": [
+          [
+            204.6,
+            366.4
+          ],
+          [
+            357.3,
+            271.1
+          ],
+          [
+            411.4,
+            357.6
+          ],
+          [
+            258.7,
+            452.9
+          ]
+        ],
+        "holes": [],
+        "center": [
+          308,
+          362
+        ],
+        "badgePos": [
+          386,
+          294
+        ],
+        "routeAnchor": [
+          308,
+          362
+        ]
+      }
+    ]
+  },
+  "transit": {
+    "summary": "Av. Heliodoro Salgado, n.º 3, 2710-569 Sintra · +351 210 464 360",
+    "items": [
+      {
+        "mode": "train",
+        "title": "Comboio (Linha de Sintra)",
+        "detail": "Estações de Sintra e Portela de Sintra."
+      },
+      {
+        "mode": "bus",
+        "title": "Autocarros (Carris Metropolitana)",
+        "detail": "1241, 1246, 1247, 1248, 1250, 1252, 1253, 1254, 1623, 1624, 1629, 1630 e 1632."
+      },
+      {
+        "mode": "parking",
+        "title": "Estacionamento Gratuito",
+        "detail": "Parque da Portela P1 Norte (Estação da Portela de Sintra) e Parque Portela Urbanismo."
+      }
+    ]
+  },
+  "emergency": {
+    "internal": "+351 210 464 360",
+    "external": "112",
+    "itSupport": "secretariado.sintra@iscte-iul.pt · apoiotecnico@iscte-iul.pt",
+    "note": "As plantas interiores detalhadas de Sintra são esquemáticas até recolha das plantas de emergência locais (prevista para fevereiro).",
+    "meetingPoints": [
+      "Exterior na Av. Heliodoro Salgado / Largo Afonso de Albuquerque (validar sinalização local)."
+    ]
+  }
 }

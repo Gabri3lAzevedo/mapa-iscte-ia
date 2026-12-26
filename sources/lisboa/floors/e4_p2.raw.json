@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "campusId": "lisboa",
+    "buildingId": "e4",
+    "floorId": "e4_p2",
+    "level": 2,
+    "code": "Piso 2",
+    "viewBox": {
+      "width": 920,
+      "height": 420
+    },
+    "metersPerUnit": 0.085,
+    "schematic": true,
+    "subtitle": "Esquemática (salas confirmadas no Iscte-Informática)"
+  },
+  "outline": [
+    [
+      40,
+      50
+    ],
+    [
+      880,
+      50
+    ],
+    [
+      880,
+      380
+    ],
+    [
+      40,
+      380
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        120,
+        210
+      ],
+      [
+        820,
+        210
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "ED4-A201",
+      "name": "Sala de Reuniões ED4-A201",
+      "type": "office",
+      "aliases": [
+        "A201"
+      ],
+      "externalCodes": [
+        "ED4-A201",
+        "A201"
+      ],
+      "polygon": [
+        [
+          140,
+          82
+        ],
+        [
+          320,
+          82
+        ],
+        [
+          320,
+          174
+        ],
+        [
+          140,
+          174
+        ]
+      ],
+      "doors": [
+        [
+          230,
+          180
+        ]
+      ],
+      "tags": [
+        "group_study"
+      ],
+      "notes": "Acesso Cartão Iscte · Reserva My Booking.",
+      "verified": true
+    },
+    {
+      "code": "ED4-A202",
+      "name": "Sala Conferências ED4-A202",
+      "type": "auditorium",
+      "aliases": [
+        "A202",
+        "Conferencias A202"
+      ],
+      "externalCodes": [
+        "ED4-A202",
+        "A202"
+      ],
+      "polygon": [
+        [
+          360,
+          82
+        ],
+        [
+          580,
+          82
+        ],
+        [
+          580,
+          174
+        ],
+        [
+          360,
+          174
+        ]
+      ],
+      "doors": [
+        [
+          470,
+          180
+        ]
+      ],
+      "tags": [],
+      "notes": "Acesso Cartão Iscte · Reserva My Booking.",
+      "verified": true
+    },
+    {
+      "code": "ED4-B226",
+      "name": "Sala Conferências ED4-B226",
+      "type": "auditorium",
+      "aliases": [
+        "B226",
+        "Conferencias B226"
+      ],
+      "externalCodes": [
+        "ED4-B226",
+        "B226"
+      ],
+      "polygon": [
+        [
+          615,
+          248
+        ],
+        [
+          840,
+          248
+        ],
+        [
+          840,
+          344
+        ],
+        [
+          615,
+          344
+        ]
+      ],
+      "doors": [
+        [
+          725,
+          242
+        ]
+      ],
+      "tags": [],
+      "notes": "Acesso Cartão Iscte · Reserva My Booking.",
+      "verified": true
+    }
+  ],
+  "pois": [
+    {
+      "id": "e4_p2_wc",
+      "name": "WC (Ed. 4 Piso 2)",
+      "category": "wc",
+      "pos": [
+        340,
+        210
+      ],
+      "notes": "Localização exata pendente de planta oficial.",
+      "verified": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_main",
+      "kind": "elevator",
+      "pos": [
+        190,
+        210
+      ],
+      "shaftId": "e4_elev_main",
+      "accessible": true,
+      "label": "Elevador Edifício 4"
+    },
+    {
+      "id": "stairs_main",
+      "kind": "stairs",
+      "pos": [
+        140,
+        210
+      ],
+      "shaftId": "e4_stairs_main",
+      "accessible": false,
+      "label": "Escadas Edifício 4"
+    }
+  ],
+  "features": {
+    "stairs": [
+      {
+        "x": 128,
+        "y": 193,
+        "w": 24,
+        "h": 34,
+        "angle": 0
+      }
+    ],
+    "labels": [
+      {
+        "pos": [
+          460,
+          310
+        ],
+        "text": "Edifício 4 — Piso 2 (esquemática)",
+        "size": 11,
+        "kind": "hint"
+      }
+    ]
+  }
+}

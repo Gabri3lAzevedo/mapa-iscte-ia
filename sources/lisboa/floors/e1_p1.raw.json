@@ -10,24 +10,77 @@
       "height": 960
     },
     "metersPerUnit": 0.09,
-    "schematic": false
+    "schematic": false,
+    "northAngle": -20
   },
   "outline": [
     [
-      50,
-      40
+      62,
+      54
     ],
     [
-      790,
-      40
+      250,
+      54
     ],
     [
-      790,
-      920
+      600,
+      42
     ],
     [
-      50,
-      920
+      798,
+      42
+    ],
+    [
+      798,
+      286
+    ],
+    [
+      784,
+      300
+    ],
+    [
+      784,
+      786
+    ],
+    [
+      798,
+      804
+    ],
+    [
+      798,
+      924
+    ],
+    [
+      620,
+      924
+    ],
+    [
+      588,
+      916
+    ],
+    [
+      244,
+      916
+    ],
+    [
+      54,
+      916
+    ],
+    [
+      54,
+      746
+    ],
+    [
+      44,
+      728
+    ],
+    [
+      44,
+      240
+    ],
+    [
+      56,
+      224
     ]
   ],
   "courtyards": [
@@ -238,7 +291,9 @@
       "tags": [
         "quiet_study",
         "power_outlets"
-      ]
+      ],
+      "hours": "Acesso livre / estudo",
+      "notes": "Sala de Estudo no corredor Norte (confirmada no Guia de Acolhimento)."
     },
     {
       "code": "1S01",
@@ -278,7 +333,8 @@
           795
         ]
       ],
-      "tags": []
+      "tags": [],
+      "notes": "Serviços Académicos / SGE (Serviços de Gestão de Ensino)."
     },
     {
       "code": "1S03",
@@ -322,7 +378,8 @@
           760
         ]
       ],
-      "tags": []
+      "tags": [],
+      "notes": "Unidade de Acesso e Integração de Estudantes (levantamento do cartão após período inicial)."
     },
     {
       "code": "1S11",
@@ -960,11 +1017,12 @@
     },
     {
       "code": "1N9",
-      "name": "Sala 1N09 — Provedor",
+      "name": "1N09 — Provedor do Estudante",
       "type": "office",
       "aliases": [
-        "1N09",
-        "Provedor do Estudante"
+        "Provedor do Estudante",
+        "Provedor",
+        "1N09"
       ],
       "externalCodes": [
         "1N9",
@@ -994,7 +1052,8 @@
           215
         ]
       ],
-      "tags": []
+      "tags": [],
+      "notes": "Gabinete do Provedor do Estudante."
     },
     {
       "code": "1N10",
@@ -1708,5 +1767,116 @@
       "accessible": true,
       "label": "Entrada Oeste (Ed. 1)"
     }
-  ]
+  ],
+  "features": {
+    "seating": [
+      {
+        "cx": 96,
+        "cy": 118,
+        "r1": 24,
+        "r2": 78,
+        "startDeg": 15,
+        "endDeg": 85,
+        "rows": 4
+      }
+    ],
+    "stairs": [
+      {
+        "x": 122,
+        "y": 146,
+        "w": 26,
+        "h": 34,
+        "angle": 0
+      },
+      {
+        "x": 656,
+        "y": 136,
+        "w": 26,
+        "h": 34,
+        "angle": 0
+      },
+      {
+        "x": 706,
+        "y": 780,
+        "w": 26,
+        "h": 34,
+        "angle": 0
+      }
+    ],
+    "entrances": [
+      {
+        "pos": [
+          54,
+          680
+        ],
+        "angle": 180,
+        "label": "Entrada Pátio 1"
+      },
+      {
+        "pos": [
+          784,
+          250
+        ],
+        "angle": 0,
+        "label": "Passadiço → Edifício 2"
+      },
+      {
+        "pos": [
+          746,
+          760
+        ],
+        "angle": 0,
+        "label": "Ligação → Ala Autónoma"
+      }
+    ],
+    "labels": [
+      {
+        "pos": [
+          410,
+          485
+        ],
+        "text": "Pátio 1",
+        "size": 22,
+        "kind": "wing"
+      },
+      {
+        "pos": [
+          415,
+          196
+        ],
+        "text": "Ala Norte",
+        "size": 9,
+        "kind": "wing"
+      },
+      {
+        "pos": [
+          415,
+          704
+        ],
+        "text": "Ala Sul",
+        "size": 9,
+        "kind": "wing"
+      },
+      {
+        "pos": [
+          254,
+          485
+        ],
+        "text": "Ala Oeste",
+        "size": 9,
+        "angle": -90,
+        "kind": "wing"
+      },
+      {
+        "pos": [
+          566,
+          485
+        ],
+        "text": "Ala Este",
+        "size": 9,
+        "angle": 90,
+        "kind": "wing"
+      }
+    ]
+  }
 }

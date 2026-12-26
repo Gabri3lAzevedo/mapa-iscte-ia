@@ -1,0 +1,177 @@
+{
+  "meta": {
+    "campusId": "sintra",
+    "buildingId": "palacete",
+    "floorId": "pal_p1",
+    "level": 1,
+    "code": "Piso 1",
+    "viewBox": {
+      "width": 760,
+      "height": 540
+    },
+    "metersPerUnit": 0.055,
+    "schematic": true,
+    "subtitle": "Esquemática (Guia de Acolhimento p. 8)"
+  },
+  "outline": [
+    [
+      60,
+      60
+    ],
+    [
+      700,
+      60
+    ],
+    [
+      700,
+      480
+    ],
+    [
+      60,
+      480
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        150,
+        270
+      ],
+      [
+        610,
+        270
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "PAL_GAB",
+      "name": "Gabinetes de Trabalho (Palacete)",
+      "type": "office",
+      "aliases": [
+        "Gabinetes",
+        "Palacete P1"
+      ],
+      "externalCodes": [
+        "PAL_GAB"
+      ],
+      "polygon": [
+        [
+          95,
+          95
+        ],
+        [
+          360,
+          95
+        ],
+        [
+          360,
+          232
+        ],
+        [
+          95,
+          232
+        ]
+      ],
+      "doors": [
+        [
+          228,
+          240
+        ]
+      ],
+      "tags": [],
+      "notes": "Confirmado no Guia de Acolhimento p. 8.",
+      "verified": true
+    },
+    {
+      "code": "PAL_SALAS",
+      "name": "Salas de Aula (Palacete Piso 1)",
+      "type": "classroom",
+      "aliases": [
+        "Salas Palacete",
+        "Palacete Salas"
+      ],
+      "externalCodes": [
+        "PAL_SALAS"
+      ],
+      "polygon": [
+        [
+          400,
+          95
+        ],
+        [
+          665,
+          95
+        ],
+        [
+          665,
+          232
+        ],
+        [
+          400,
+          232
+        ]
+      ],
+      "doors": [
+        [
+          532,
+          240
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "notes": "Confirmado no Guia de Acolhimento p. 8 (códigos exatos a validar).",
+      "verified": true
+    }
+  ],
+  "pois": [
+    {
+      "id": "pal_p1_wc",
+      "name": "WC (Palacete Piso 1)",
+      "category": "wc",
+      "pos": [
+        290,
+        270
+      ],
+      "notes": "A validar no local.",
+      "verified": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_pal",
+      "kind": "elevator",
+      "pos": [
+        450,
+        270
+      ],
+      "shaftId": "pal_elev",
+      "accessible": true,
+      "label": "Elevador / Acesso Palacete"
+    },
+    {
+      "id": "stairs_pal",
+      "kind": "stairs",
+      "pos": [
+        510,
+        270
+      ],
+      "shaftId": "pal_stairs",
+      "accessible": false,
+      "label": "Escadas Palacete"
+    }
+  ],
+  "features": {
+    "stairs": [
+      {
+        "x": 498,
+        "y": 253,
+        "w": 24,
+        "h": 34,
+        "angle": 0
+      }
+    ]
+  }
+}

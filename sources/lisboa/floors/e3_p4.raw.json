@@ -10,44 +10,69 @@
       "height": 960
     },
     "metersPerUnit": 0.082,
-    "schematic": true
+    "schematic": false,
+    "northAngle": -20,
+    "subtitle": "Referência: 10th RMER Campus Maps"
   },
   "outline": [
     [
-      125,
-      40
+      118,
+      36
     ],
     [
-      490,
-      40
+      492,
+      36
     ],
     [
-      520,
-      460
+      528,
+      456
     ],
     [
-      580,
-      460
+      588,
+      456
     ],
     [
-      580,
-      925
+      588,
+      932
     ],
     [
-      460,
-      925
+      412,
+      932
     ],
     [
-      50,
-      740
+      38,
+      728
+    ],
+    [
+      62,
+      566
     ]
   ],
-  "courtyards": [],
+  "courtyards": [
+    [
+      [
+        206,
+        366
+      ],
+      [
+        372,
+        366
+      ],
+      [
+        404,
+        560
+      ],
+      [
+        218,
+        524
+      ]
+    ]
+  ],
   "corridors": [
     [
       [
         465,
-        420
+        385
       ],
       [
         465,
@@ -56,12 +81,22 @@
     ],
     [
       [
-        320,
+        350,
         620
       ],
       [
         465,
         620
+      ]
+    ],
+    [
+      [
+        465,
+        420
+      ],
+      [
+        385,
+        420
       ]
     ]
   ],
@@ -81,32 +116,38 @@
       ],
       "polygon": [
         [
-          220,
-          540
+          352,
+          588
         ],
         [
-          440,
-          540
+          452,
+          588
         ],
         [
-          440,
-          690
+          452,
+          742
         ],
         [
-          220,
-          690
+          352,
+          742
         ]
+      ],
+      "labelPos": [
+        402,
+        665
       ],
       "doors": [
         [
-          445,
+          452,
           620
         ]
       ],
       "tags": [
         "food",
         "microwave"
-      ]
+      ],
+      "notes": "Espaço de refeições da Ala Autónoma (confirmado no Guia de Acolhimento e PDF 10th RMER).",
+      "verified": true
     }
   ],
   "pois": [
@@ -115,10 +156,21 @@
       "name": "Micro-ondas (AA406)",
       "category": "microwave",
       "pos": [
-        360,
+        402,
         620
       ],
-      "notes": "Espaço refeição Ala Autónoma",
+      "notes": "Espaço refeição Ala Autónoma.",
+      "verified": true
+    },
+    {
+      "id": "e3_p4_wc",
+      "name": "WC (AA Piso 4)",
+      "category": "wc",
+      "pos": [
+        405,
+        420
+      ],
+      "notes": "Confirmado na planta 3D do PDF 10th RMER.",
       "verified": true
     }
   ],
@@ -145,5 +197,85 @@
       "accessible": false,
       "label": "Escadas Ala Autónoma (Ed. 3)"
     }
-  ]
+  ],
+  "features": {
+    "zones": [
+      {
+        "kind": "terrace",
+        "points": [
+          [
+            72,
+            578
+          ],
+          [
+            336,
+            578
+          ],
+          [
+            336,
+            756
+          ],
+          [
+            398,
+            888
+          ],
+          [
+            86,
+            718
+          ]
+        ],
+        "label": "Esplanada",
+        "labelPos": [
+          204,
+          676
+        ]
+      },
+      {
+        "kind": "void",
+        "points": [
+          [
+            134,
+            62
+          ],
+          [
+            472,
+            62
+          ],
+          [
+            488,
+            344
+          ],
+          [
+            148,
+            344
+          ]
+        ],
+        "label": "Cobertura",
+        "labelPos": [
+          306,
+          210
+        ]
+      }
+    ],
+    "stairs": [
+      {
+        "x": 476,
+        "y": 462,
+        "w": 22,
+        "h": 34,
+        "angle": 0
+      }
+    ],
+    "labels": [
+      {
+        "pos": [
+          300,
+          466
+        ],
+        "text": "Pátio",
+        "size": 16,
+        "kind": "wing"
+      }
+    ]
+  }
 }

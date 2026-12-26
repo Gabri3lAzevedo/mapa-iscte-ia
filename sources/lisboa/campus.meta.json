@@ -8,7 +8,7 @@
     "walkingSpeedMps": 1.2,
     "defaultBuildingId": "e1",
     "defaultFloorId": "e1_p1",
-    "version": "0.1.0"
+    "version": "0.7.0"
   },
   "buildings": [
     {
@@ -94,6 +94,7 @@
         "e4_pm1",
         "e4_p0",
         "e4_p1",
+        "e4_p2",
         "e4_p3"
       ],
       "campusOffsetM": {
@@ -180,5 +181,733 @@
       "accessible": true,
       "label": "Praça Central (Edifício 2 Piso 2 ↔ Ala Autónoma)"
     }
-  ]
+  ],
+  "transferSeconds": {
+    "stairsUpPerFloor": 16,
+    "stairsDownPerFloor": 11,
+    "elevatorWait": 14,
+    "elevatorPerFloor": 5,
+    "rampPerFloor": 10
+  },
+  "overview": {
+    "viewBox": {
+      "x": 20,
+      "y": 10,
+      "width": 960,
+      "height": 650
+    },
+    "compass": {
+      "x": 925,
+      "y": 78,
+      "northDeg": -20
+    },
+    "roads": [
+      {
+        "kind": "major",
+        "points": [
+          [
+            210,
+            128
+          ],
+          [
+            895,
+            22
+          ]
+        ],
+        "width": 26,
+        "label": "Av. Prof. Aníbal de Bettencourt",
+        "labelPos": [
+          560,
+          56
+        ],
+        "labelAngle": -8.8
+      },
+      {
+        "kind": "major",
+        "points": [
+          [
+            45,
+            622
+          ],
+          [
+            955,
+            598
+          ]
+        ],
+        "width": 28,
+        "label": "Av. das Forças Armadas",
+        "labelPos": [
+          550,
+          622
+        ],
+        "labelAngle": -1.5
+      },
+      {
+        "kind": "minor",
+        "points": [
+          [
+            56,
+            225
+          ],
+          [
+            148,
+            616
+          ]
+        ],
+        "width": 16,
+        "label": "",
+        "labelPos": [
+          0,
+          0
+        ],
+        "labelAngle": 0
+      }
+    ],
+    "greenAreas": [
+      {
+        "points": [
+          [
+            260,
+            118
+          ],
+          [
+            320,
+            108
+          ],
+          [
+            338,
+            165
+          ],
+          [
+            278,
+            178
+          ]
+        ]
+      },
+      {
+        "points": [
+          [
+            775,
+            198
+          ],
+          [
+            855,
+            178
+          ],
+          [
+            875,
+            250
+          ],
+          [
+            795,
+            265
+          ]
+        ]
+      },
+      {
+        "points": [
+          [
+            625,
+            385
+          ],
+          [
+            662,
+            378
+          ],
+          [
+            670,
+            442
+          ],
+          [
+            632,
+            448
+          ]
+        ]
+      },
+      {
+        "points": [
+          [
+            215,
+            488
+          ],
+          [
+            335,
+            442
+          ],
+          [
+            356,
+            495
+          ],
+          [
+            235,
+            540
+          ]
+        ]
+      }
+    ],
+    "plazas": [
+      {
+        "kind": "plaza",
+        "points": [
+          [
+            288,
+            255
+          ],
+          [
+            608,
+            200
+          ],
+          [
+            648,
+            368
+          ],
+          [
+            338,
+            412
+          ]
+        ],
+        "label": "Praça Central",
+        "labelPos": [
+          468,
+          316
+        ]
+      },
+      {
+        "kind": "patio",
+        "points": [
+          [
+            156,
+            224
+          ],
+          [
+            242,
+            198
+          ],
+          [
+            278,
+            336
+          ],
+          [
+            192,
+            362
+          ]
+        ],
+        "label": "Pátio 1",
+        "labelPos": [
+          218,
+          282
+        ]
+      }
+    ],
+    "contextBuildings": [
+      {
+        "points": [
+          [
+            654,
+            222
+          ],
+          [
+            730,
+            212
+          ],
+          [
+            754,
+            280
+          ],
+          [
+            736,
+            300
+          ],
+          [
+            766,
+            366
+          ],
+          [
+            686,
+            392
+          ],
+          [
+            662,
+            320
+          ],
+          [
+            680,
+            300
+          ]
+        ],
+        "label": "Executive Education",
+        "labelPos": [
+          712,
+          302
+        ],
+        "dashed": true
+      },
+      {
+        "points": [
+          [
+            775,
+            100
+          ],
+          [
+            900,
+            80
+          ],
+          [
+            912,
+            130
+          ],
+          [
+            786,
+            152
+          ]
+        ],
+        "label": "",
+        "labelPos": [
+          0,
+          0
+        ],
+        "dashed": true
+      },
+      {
+        "points": [
+          [
+            815,
+            290
+          ],
+          [
+            875,
+            280
+          ],
+          [
+            895,
+            405
+          ],
+          [
+            835,
+            415
+          ]
+        ],
+        "label": "",
+        "labelPos": [
+          0,
+          0
+        ],
+        "dashed": true
+      }
+    ],
+    "links": [
+      {
+        "kind": "bridge",
+        "points": [
+          [
+            292,
+            214
+          ],
+          [
+            344,
+            196
+          ]
+        ],
+        "label": "Passadiço E1 ↔ E2"
+      },
+      {
+        "kind": "bridge",
+        "points": [
+          [
+            298,
+            355
+          ],
+          [
+            358,
+            378
+          ]
+        ],
+        "label": "Ligação E1 ↔ AA"
+      },
+      {
+        "kind": "outdoor",
+        "points": [
+          [
+            492,
+            250
+          ],
+          [
+            492,
+            358
+          ]
+        ],
+        "label": "Praça Central"
+      },
+      {
+        "kind": "outdoor",
+        "points": [
+          [
+            578,
+            418
+          ],
+          [
+            634,
+            488
+          ]
+        ],
+        "label": "Acesso E4"
+      }
+    ],
+    "entrances": [
+      {
+        "pos": [
+          108,
+          296
+        ],
+        "angle": -15,
+        "label": "Entrada Pátio 1"
+      },
+      {
+        "pos": [
+          224,
+          434
+        ],
+        "angle": -105,
+        "label": "Entrada E1 Sul"
+      },
+      {
+        "pos": [
+          508,
+          100
+        ],
+        "angle": 80,
+        "label": "Entrada Principal E2 (Piso 1)"
+      },
+      {
+        "pos": [
+          448,
+          248
+        ],
+        "angle": -100,
+        "label": "Entrada E2 Piso 2"
+      },
+      {
+        "pos": [
+          586,
+          396
+        ],
+        "angle": 165,
+        "label": "Entrada Principal AA"
+      },
+      {
+        "pos": [
+          636,
+          514
+        ],
+        "angle": 0,
+        "label": "Entrada E4"
+      }
+    ],
+    "assemblyPoints": [
+      {
+        "pos": [
+          110,
+          128
+        ],
+        "label": "Ponto de Encontro NW"
+      },
+      {
+        "pos": [
+          922,
+          566
+        ],
+        "label": "Ponto de Encontro SE"
+      }
+    ],
+    "transitPins": [
+      {
+        "pos": [
+          128,
+          606
+        ],
+        "kind": "metro",
+        "label": "Cidade Univ."
+      },
+      {
+        "pos": [
+          855,
+          594
+        ],
+        "kind": "train",
+        "label": "Entrecampos"
+      },
+      {
+        "pos": [
+          425,
+          578
+        ],
+        "kind": "bus",
+        "label": "Carris 701–798"
+      },
+      {
+        "pos": [
+          665,
+          596
+        ],
+        "kind": "gira",
+        "label": "Gira"
+      }
+    ],
+    "buildings": [
+      {
+        "id": "e1",
+        "title": "Edifício 1",
+        "sub": "Sedas Nunes",
+        "poly": [
+          [
+            92,
+            200
+          ],
+          [
+            268,
+            146
+          ],
+          [
+            326,
+            382
+          ],
+          [
+            150,
+            444
+          ]
+        ],
+        "holes": [
+          [
+            [
+              156,
+              224
+            ],
+            [
+              242,
+              198
+            ],
+            [
+              278,
+              336
+            ],
+            [
+              192,
+              362
+            ]
+          ]
+        ],
+        "center": [
+          202,
+          186
+        ],
+        "subPos": [
+          232,
+          392
+        ],
+        "badgePos": [
+          268,
+          152
+        ],
+        "routeAnchor": [
+          214,
+          290
+        ]
+      },
+      {
+        "id": "e2",
+        "title": "Edifício 2",
+        "sub": "Biblioteca · Cantina · GA",
+        "poly": [
+          [
+            318,
+            118
+          ],
+          [
+            732,
+            62
+          ],
+          [
+            758,
+            166
+          ],
+          [
+            568,
+            194
+          ],
+          [
+            584,
+            232
+          ],
+          [
+            504,
+            244
+          ],
+          [
+            488,
+            206
+          ],
+          [
+            428,
+            215
+          ],
+          [
+            442,
+            260
+          ],
+          [
+            344,
+            278
+          ]
+        ],
+        "holes": [],
+        "center": [
+          534,
+          144
+        ],
+        "badgePos": [
+          720,
+          82
+        ],
+        "routeAnchor": [
+          534,
+          156
+        ]
+      },
+      {
+        "id": "e3",
+        "title": "Edifício 3",
+        "sub": "Ala Autónoma (AA)",
+        "poly": [
+          [
+            338,
+            396
+          ],
+          [
+            588,
+            296
+          ],
+          [
+            622,
+            422
+          ],
+          [
+            380,
+            502
+          ]
+        ],
+        "holes": [],
+        "center": [
+          484,
+          404
+        ],
+        "badgePos": [
+          584,
+          314
+        ],
+        "routeAnchor": [
+          484,
+          404
+        ]
+      },
+      {
+        "id": "e4",
+        "title": "Edifício 4",
+        "sub": "Conhecimento & Inovação",
+        "poly": [
+          [
+            636,
+            476
+          ],
+          [
+            928,
+            476
+          ],
+          [
+            928,
+            540
+          ],
+          [
+            636,
+            540
+          ]
+        ],
+        "holes": [],
+        "center": [
+          782,
+          508
+        ],
+        "badgePos": [
+          906,
+          488
+        ],
+        "routeAnchor": [
+          782,
+          508
+        ]
+      },
+      {
+        "id": "e4_ui",
+        "isLandmark": true,
+        "title": "Unidades de Inv.",
+        "sub": "I&D / CVTT",
+        "poly": [
+          [
+            796,
+            434
+          ],
+          [
+            928,
+            434
+          ],
+          [
+            928,
+            476
+          ],
+          [
+            796,
+            476
+          ]
+        ],
+        "center": [
+          862,
+          456
+        ]
+      }
+    ]
+  },
+  "transit": {
+    "summary": "Av. das Forças Armadas, 1649-026 Lisboa · +351 217 903 000",
+    "items": [
+      {
+        "mode": "metro",
+        "title": "Metro (Linha Amarela)",
+        "detail": "Estações de Entrecampos e Cidade Universitária."
+      },
+      {
+        "mode": "train",
+        "title": "Comboio (CP / Fertagus)",
+        "detail": "Estação de Entrecampos — linhas de Sintra, Azambuja e Margem Sul."
+      },
+      {
+        "mode": "bus",
+        "title": "Autocarros Carris",
+        "detail": "701, 727, 731, 732, 735, 736, 738, 744, 749, 754, 755, 764, 768, 783 e 798."
+      },
+      {
+        "mode": "gira",
+        "title": "Bicicletas & Estacionamento",
+        "detail": "Pontos Gira nas imediações do campus e parques pagos na envolvente."
+      }
+    ]
+  },
+  "emergency": {
+    "internal": "217 930 101 (ext. 29 50 50)",
+    "external": "112",
+    "itSupport": "(+351) 911 749 573 · apoiotecnico@iscte-iul.pt",
+    "note": "Em caso de evacuação: nunca utilizes os elevadores; usa apenas as escadas e dirige-te ao Ponto de Encontro mais próximo.",
+    "meetingPoints": [
+      "Ponto de Encontro NW — exterior junto à entrada norte/oeste do Edifício 1.",
+      "Ponto de Encontro SE — exterior junto ao Edifício 4 / Av. das Forças Armadas."
+    ]
+  }
 }

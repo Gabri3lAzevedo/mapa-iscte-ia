@@ -95,6 +95,9 @@
 }
 
 /* ===== 6 TEMAS ESCUROS ===== */
+html[data-is-dark="1"] { color-scheme: dark; }
+html[data-is-dark="0"] { color-scheme: light; }
+
 html[data-theme="dark"] {
   --bg: #0d1117;
   --surface: #141a22;

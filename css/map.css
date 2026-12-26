@@ -1,4 +1,4 @@
-/* css/map.css — Mapa Vetorial SVG 2D v0.5 (Transições GPU Vista Geral + Pisos + Pulso + Alto Contraste) */
+/* css/map.css — Cartografia SVG 2D v0.8 (Zero filter CPU, LOD 3 níveis, Ícones Monocromáticos, Focus Ring) */
 
 .map-svg {
   position: absolute;
@@ -25,37 +25,121 @@
 .map-svg.is-floor-enter-up { opacity: 0; transform: translateY(14px); transition: none; }
 .map-svg.is-floor-enter-down { opacity: 0; transform: translateY(-14px); transition: none; }
 
+/* Sombras flat GPU (sem feDropShadow) */
+.building-outline-shadow,
+.overview-bldg-shadow {
+  fill: rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+html[data-is-dark="0"] .building-outline-shadow,
+html[data-is-dark="0"] .overview-bldg-shadow {
+  fill: rgba(15, 23, 42, 0.11);
+}
+
+/* Parede exterior dupla arquitetural */
 .building-outline {
   fill: var(--map-outline-fill);
   stroke: var(--map-outline-stroke);
-  stroke-width: 2.6;
+  stroke-width: 4;
   stroke-linejoin: round;
-  filter: url(#bldgShadow);
 }
 
 .building-courtyard {
   fill: var(--map-courtyard);
   stroke: var(--map-outline-stroke);
-  stroke-width: 1.8;
+  stroke-width: 2;
   stroke-dasharray: 6 5;
+  stroke-linejoin: round;
 }
 
+/* Zonas arquiteturais (esplanadas, terraços, coberturas) */
+.arch-zone {
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.arch-zone.is-terrace {
+  fill: color-mix(in srgb, var(--success) 10%, var(--map-courtyard));
+  stroke: color-mix(in srgb, var(--success) 42%, var(--map-outline-stroke));
+  stroke-dasharray: 5 4;
+}
+
+.arch-zone.is-void {
+  fill: color-mix(in srgb, var(--map-canvas) 65%, var(--map-courtyard));
+  stroke: var(--border-subtle);
+  stroke-dasharray: 4 6;
+}
+
+.arch-zone-label {
+  fill: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  dominant-baseline: central;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Corredores */
 .corridor-line {
   fill: none;
   stroke: var(--map-corridor);
-  stroke-width: 13;
+  stroke-width: 14;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .corridor-axis {
   fill: none;
-  stroke: color-mix(in srgb, var(--map-outline-stroke) 48%, transparent);
-  stroke-width: 1.2;
-  stroke-dasharray: 4 6;
+  stroke: color-mix(in srgb, var(--map-outline-stroke) 42%, transparent);
+  stroke-width: 1.1;
+  stroke-dasharray: 4 7;
   pointer-events: none;
 }
 
+/* Detalhes arquiteturais (degraus, bancadas, portas, entradas) */
+.stairs-box {
+  fill: color-mix(in srgb, var(--surface-3) 82%, transparent);
+  stroke: var(--map-outline-stroke);
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+.stairs-step {
+  stroke: var(--map-outline-stroke);
+  stroke-width: 1;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.seating-arc {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text-muted) 26%, transparent);
+  stroke-width: 1.05;
+  pointer-events: none;
+}
+
+.door-tick {
+  fill: var(--accent);
+  opacity: 0.52;
+  pointer-events: none;
+}
+
+.entrance-arrow {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.arch-entrance { cursor: help; }
+
+/* Salas */
 .room-group {
   cursor: pointer;
   outline: none;
@@ -65,7 +149,7 @@
 .room-poly {
   fill: var(--room-fill);
   stroke: var(--room-stroke);
-  stroke-width: 1.65;
+  stroke-width: 1.55;
   stroke-linejoin: round;
 }
 
@@ -79,7 +163,7 @@
 
 .room-group.is-selected .room-poly {
   stroke: var(--accent);
-  stroke-width: 3.6;
+  stroke-width: 3.4;
   fill: var(--accent-soft);
 }
 
@@ -88,23 +172,89 @@
   stroke-width: 3;
 }
 
-/* Mantém legibilidade da planta mesmo com filtro ativo */
+/* Foco visível de teclado (a11y) */
+.room-group:focus-visible .room-poly,
+.overview-bldg:focus-visible .overview-bldg-poly {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.poi-marker:focus-visible .poi-circle {
+  stroke: var(--accent);
+  stroke-width: 3.6;
+}
+
 .room-group.is-dimmed,
 .poi-marker.is-dimmed,
 .connector-badge.is-dimmed,
 .overview-bldg.is-dimmed {
-  opacity: 0.38;
+  opacity: 0.34;
 }
 
 .room-label {
   fill: var(--room-label);
   stroke: var(--room-label-halo);
-  stroke-width: 2.6px;
   paint-order: stroke;
+  stroke-linejoin: round;
   font-family: var(--font-active);
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.floor-macro-label {
+  fill: var(--text-muted);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  dominant-baseline: central;
+  opacity: 0.56;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.floor-macro-label.is-hint {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+
+/* ===== 3 NÍVEIS REAIS DE LEVEL OF DETAIL (LOD) ===== */
+.map-svg.lod-low .room-label.is-detail-lbl,
+.map-svg.lod-low .door-tick,
+.map-svg.lod-low .corridor-axis,
+.map-svg.lod-low .seating-arc {
+  opacity: 0;
+}
+
+.map-svg.lod-mid .door-tick {
+  opacity: 0.25;
+}
+
+.map-svg.lod-high .floor-macro-label.is-wing {
+  opacity: 0.26;
+}
+
+.map-svg.lod-high .door-tick {
+  opacity: 0.82;
+}
+
+.map-svg.lod-high .room-label {
+  opacity: 1;
+}
+
+/* Sempre mostrar rótulo quando a sala está selecionada ou corresponde ao filtro */
+.room-group.is-selected .room-label,
+.room-group.is-filter-match .room-label {
+  opacity: 1 !important;
+}
+
+/* Conectores e POIs com ícones SVG monocromáticos */
+.svg-ico {
+  color: var(--text);
   pointer-events: none;
 }
 
@@ -118,26 +268,40 @@
   fill: color-mix(in srgb, var(--accent) 22%, var(--surface));
   stroke: var(--accent);
 }
+.conn-elevator .svg-ico { color: var(--accent); }
 
 .conn-bridge .connector-circle,
 .conn-outdoor_link .connector-circle {
   fill: color-mix(in srgb, var(--success) 20%, var(--surface));
   stroke: var(--success);
 }
+.conn-bridge .svg-ico,
+.conn-outdoor_link .svg-ico { color: var(--success); }
 
-.connector-glyph, .poi-glyph {
-  fill: var(--text);
-  font-size: 9.5px;
-  font-weight: 800;
-  text-anchor: middle;
-  pointer-events: none;
+.poi-marker { cursor: pointer; outline: none; }
+.poi-circle {
+  fill: var(--surface-2);
+  stroke: var(--warn);
+  stroke-width: 1.8;
+}
+.poi-marker .svg-ico { color: var(--warn); }
+
+.poi-marker.poi-cat-wc .poi-circle { stroke: var(--text-muted); }
+.poi-marker.poi-cat-wc .svg-ico { color: var(--text); }
+.poi-marker.poi-cat-info .poi-circle { stroke: var(--accent); }
+.poi-marker.poi-cat-info .svg-ico { color: var(--accent); }
+.poi-marker.poi-cat-quiet_study .poi-circle,
+.poi-marker.poi-cat-power_outlets .poi-circle { stroke: var(--success); }
+.poi-marker.poi-cat-quiet_study .svg-ico,
+.poi-marker.poi-cat-power_outlets .svg-ico { color: var(--success); }
+
+.poi-marker.is-selected .poi-circle,
+.poi-marker.is-filter-match .poi-circle {
+  stroke: var(--success);
+  stroke-width: 3;
 }
 
-.poi-marker { cursor: pointer; }
-.poi-circle { fill: var(--surface-2); stroke: var(--warn); stroke-width: 1.8; }
-.poi-marker.is-selected .poi-circle,
-.poi-marker.is-filter-match .poi-circle { stroke: var(--success); stroke-width: 3; }
-
+/* Rota A* */
 .route-glow {
   fill: none;
   stroke: var(--accent-glow);
@@ -202,70 +366,157 @@ html[data-motion="reduced"] .route-pin-pulse {
 .route-pin-end { fill: var(--danger); stroke: #ffffff; stroke-width: 2.4; }
 .route-pin-transfer { fill: var(--warn); stroke: #ffffff; stroke-width: 2.2; }
 
-/* ===== VISTA GERAL DO CAMPUS ===== */
-.overview-road { fill: none; stroke: var(--map-corridor); stroke-width: 22; stroke-linecap: round; }
-.overview-road-label {
-  fill: var(--text-muted);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  text-anchor: middle;
+/* ===== VISTA GERAL DO CAMPUS (DATA-DRIVEN) ===== */
+.overview-green {
+  fill: color-mix(in srgb, var(--success) 13%, var(--map-canvas));
+  stroke: color-mix(in srgb, var(--success) 32%, transparent);
+  stroke-width: 1.2;
   pointer-events: none;
 }
+
+.overview-road-casing {
+  fill: none;
+  stroke: var(--border);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.overview-road {
+  fill: none;
+  stroke: var(--map-corridor);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.overview-road.is-minor { opacity: 0.72; }
+
+.overview-road-centerline {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text-muted) 38%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 8 10;
+  pointer-events: none;
+}
+
+.overview-road-label {
+  fill: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
 .overview-plaza {
   fill: color-mix(in srgb, var(--accent) 6%, var(--map-outline-fill));
   stroke: var(--border-subtle);
-  stroke-width: 1.5;
+  stroke-width: 1.4;
   stroke-dasharray: 6 6;
+  pointer-events: none;
 }
+
+.overview-plaza.is-patio {
+  fill: var(--map-courtyard);
+}
+
+.overview-plaza-label {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.overview-context-bldg,
+.overview-landmark-poly {
+  fill: color-mix(in srgb, var(--map-outline-fill) 78%, transparent);
+  stroke: var(--border);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.overview-context-bldg.is-dashed {
+  stroke-dasharray: 5 5;
+  opacity: 0.72;
+}
+
+.overview-context-label {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
 .overview-compass {
   fill: var(--text-muted);
   stroke: var(--border);
-  opacity: 0.75;
+  opacity: 0.8;
   pointer-events: none;
 }
+
 .overview-bldg {
   cursor: pointer;
   outline: none;
   transition: opacity var(--dur-fast) var(--ease);
 }
+
 .overview-bldg-poly {
   fill: var(--room-fill);
   stroke: var(--accent-border);
-  stroke-width: 2.4;
+  stroke-width: 2.5;
   stroke-linejoin: round;
-  filter: url(#bldgShadow);
 }
+
 .overview-bldg.has-route .overview-bldg-poly {
   stroke: var(--accent);
-  stroke-width: 3.4;
+  stroke-width: 3.5;
   fill: var(--accent-soft);
 }
+
 .overview-bldg.is-filter-match .overview-bldg-poly {
   stroke: var(--success);
-  stroke-width: 3.2;
+  stroke-width: 3.3;
 }
+
 .overview-bldg-title {
   fill: var(--text);
   stroke: var(--room-label-halo);
   stroke-width: 3.2px;
   paint-order: stroke;
-  font-size: 15px;
+  stroke-linejoin: round;
+  font-size: 14.5px;
   font-weight: 800;
   text-anchor: middle;
+  dominant-baseline: central;
   pointer-events: none;
 }
+
 .overview-bldg-sub {
   fill: var(--text-muted);
-  font-size: 11px;
+  stroke: var(--room-label-halo);
+  stroke-width: 2.4px;
+  paint-order: stroke;
+  font-size: 10.5px;
   font-weight: 600;
   text-anchor: middle;
+  dominant-baseline: central;
   pointer-events: none;
 }
-.overview-link { fill: none; stroke: var(--success); stroke-width: 2.4; stroke-dasharray: 5 5; opacity: 0.72; }
-.overview-bridge { fill: none; stroke: var(--accent); stroke-width: 3.2; opacity: 0.8; }
-.overview-route-link { fill: none; stroke: var(--accent); stroke-width: 4.5; stroke-linecap: round; }
+
+.overview-link { fill: none; stroke: var(--success); stroke-width: 2.5; stroke-dasharray: 5 5; opacity: 0.78; pointer-events: none; }
+.overview-bridge { fill: none; stroke: var(--accent); stroke-width: 3.6; opacity: 0.88; pointer-events: none; }
+.overview-route-link { fill: none; stroke: var(--accent); stroke-width: 4.5; stroke-linecap: round; pointer-events: none; }
+
 .overview-badge-bg { fill: var(--success); stroke: var(--bg); stroke-width: 2; }
 .overview-badge-txt {
   fill: #05130b;
@@ -273,6 +524,25 @@ html[data-motion="reduced"] .route-pin-pulse {
   font-weight: 800;
   text-anchor: middle;
   dominant-baseline: central;
+  pointer-events: none;
+}
+
+.overview-assembly { cursor: help; color: #052e16; }
+.assembly-bg { fill: var(--success); stroke: var(--bg); stroke-width: 1.8; }
+
+.overview-transit { cursor: help; }
+.transit-pin-bg { fill: var(--surface-2); stroke: var(--accent-border); stroke-width: 1.6; }
+.overview-transit.is-metro .transit-pin-bg { stroke: #eab308; }
+.overview-transit.is-train .transit-pin-bg { stroke: var(--accent); }
+.overview-transit.is-parking .transit-pin-bg { stroke: var(--success); }
+.transit-pin-label {
+  fill: var(--text-muted);
+  stroke: var(--room-label-halo);
+  stroke-width: 2.2px;
+  paint-order: stroke;
+  font-size: 9.2px;
+  font-weight: 700;
+  text-anchor: middle;
   pointer-events: none;
 }
 

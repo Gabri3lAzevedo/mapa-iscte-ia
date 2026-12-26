@@ -30,8 +30,8 @@ jobs:
             node --check "$f"
           done
 
-      - name: Compilar e auditar grafos (build_campus.py)
-        run: python3 tools/build_campus.py
+      - name: Compilar e auditar grafos (build_campus.py --strict)
+        run: python3 tools/build_campus.py --strict
 
       - name: Preparar artefacto público limpo (exclui tools, sources, scripts)
         run: |

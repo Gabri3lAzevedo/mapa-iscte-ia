@@ -6,85 +6,45 @@
     "level": -1,
     "code": "Piso -1",
     "viewBox": {
-      "width": 880,
-      "height": 620
+      "width": 860,
+      "height": 600
     },
-    "metersPerUnit": 0.06,
-    "schematic": true
+    "metersPerUnit": 0.055,
+    "schematic": true,
+    "subtitle": "Esquemática (Guia de Acolhimento p. 8)"
   },
   "outline": [
     [
-      60,
+      70,
       60
     ],
     [
-      820,
+      790,
       60
     ],
     [
-      820,
-      560
+      790,
+      540
     ],
     [
-      60,
-      560
+      70,
+      540
     ]
   ],
   "courtyards": [],
   "corridors": [
     [
       [
-        130,
-        310
+        150,
+        300
       ],
       [
-        750,
-        310
+        710,
+        300
       ]
     ]
   ],
   "rooms": [
-    {
-      "code": "-1.01",
-      "name": "Sala -1.01",
-      "type": "classroom",
-      "aliases": [
-        "S-1.01",
-        "Sala -1.01",
-        "-101"
-      ],
-      "externalCodes": [
-        "-1.01",
-        "S-1.01"
-      ],
-      "polygon": [
-        [
-          100,
-          95
-        ],
-        [
-          320,
-          95
-        ],
-        [
-          320,
-          270
-        ],
-        [
-          100,
-          270
-        ]
-      ],
-      "doors": [
-        [
-          210,
-          275
-        ]
-      ],
-      "tags": [
-        "power_outlets"
-      ]
-    },
     {
       "code": "ESTUDIO_MM",
       "name": "Estúdio Multimédia",
@@ -98,31 +58,33 @@
       ],
       "polygon": [
         [
-          510,
+          485,
           95
         ],
         [
-          770,
+          750,
           95
         ],
         [
-          770,
-          270
+          750,
+          260
         ],
         [
-          510,
-          270
+          485,
+          260
         ]
       ],
       "doors": [
         [
-          640,
-          275
+          618,
+          266
         ]
       ],
       "tags": [
         "power_outlets"
-      ]
+      ],
+      "notes": "Confirmado no Guia de Acolhimento 2024–2025.",
+      "verified": true
     },
     {
       "code": "LAB_SINTRA",
@@ -130,39 +92,83 @@
       "type": "lab",
       "aliases": [
         "Laboratorio",
-        "Lab"
+        "Lab Sintra"
       ],
       "externalCodes": [
         "LAB_SINTRA"
       ],
       "polygon": [
         [
-          100,
-          355
+          110,
+          340
         ],
         [
-          350,
-          355
+          375,
+          340
         ],
         [
-          350,
-          520
+          375,
+          505
         ],
         [
-          100,
-          520
+          110,
+          505
         ]
       ],
       "doors": [
         [
-          225,
-          350
+          242,
+          334
         ]
       ],
       "tags": [
         "power_outlets",
         "group_study"
-      ]
+      ],
+      "notes": "Confirmado no Guia de Acolhimento 2024–2025.",
+      "verified": true
+    },
+    {
+      "code": "-1.01",
+      "name": "Sala -1.01 (a validar)",
+      "type": "classroom",
+      "aliases": [
+        "S-1.01",
+        "-101"
+      ],
+      "externalCodes": [
+        "-1.01",
+        "S-1.01"
+      ],
+      "polygon": [
+        [
+          110,
+          95
+        ],
+        [
+          335,
+          95
+        ],
+        [
+          335,
+          260
+        ],
+        [
+          110,
+          260
+        ]
+      ],
+      "doors": [
+        [
+          222,
+          266
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "notes": "Posição esquemática — validar com planta de emergência local.",
+      "verified": false
     }
   ],
   "pois": [
@@ -172,9 +178,9 @@
       "category": "wc",
       "pos": [
         500,
-        310
+        300
       ],
-      "notes": "",
+      "notes": "A validar no local.",
       "verified": false
     }
   ],
@@ -183,8 +189,8 @@
       "id": "elev_bnu",
       "kind": "elevator",
       "pos": [
-        440,
-        310
+        430,
+        300
       ],
       "shaftId": "bnu_elev",
       "accessible": true,
@@ -194,12 +200,23 @@
       "id": "stairs_bnu",
       "kind": "stairs",
       "pos": [
-        380,
-        310
+        375,
+        300
       ],
       "shaftId": "bnu_stairs",
       "accessible": false,
       "label": "Escadas BNU"
     }
-  ]
+  ],
+  "features": {
+    "stairs": [
+      {
+        "x": 363,
+        "y": 283,
+        "w": 24,
+        "h": 34,
+        "angle": 0
+      }
+    ]
+  }
 }

@@ -1,0 +1,273 @@
+{
+  "meta": {
+    "campusId": "sintra",
+    "buildingId": "modulos",
+    "floorId": "mod_p0",
+    "level": 0,
+    "code": "Piso 0",
+    "viewBox": {
+      "width": 900,
+      "height": 520
+    },
+    "metersPerUnit": 0.045,
+    "schematic": true,
+    "subtitle": "Instalações modulares (contentores) — antigo parque atrás do BNU"
+  },
+  "outline": [
+    [
+      60,
+      60
+    ],
+    [
+      840,
+      60
+    ],
+    [
+      840,
+      460
+    ],
+    [
+      60,
+      460
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        160,
+        260
+      ],
+      [
+        740,
+        260
+      ]
+    ],
+    [
+      [
+        450,
+        260
+      ],
+      [
+        450,
+        445
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "M1.01",
+      "name": "Sala M1.01",
+      "type": "classroom",
+      "aliases": [
+        "M101",
+        "Contentor M1.01",
+        "Modulo M1.01"
+      ],
+      "externalCodes": [
+        "M1.01",
+        "M101"
+      ],
+      "polygon": [
+        [
+          95,
+          92
+        ],
+        [
+          415,
+          92
+        ],
+        [
+          415,
+          224
+        ],
+        [
+          95,
+          224
+        ]
+      ],
+      "doors": [
+        [
+          255,
+          232
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "capacity": 60,
+      "notes": "Sala modular (contentor) — ~60 lugares (ordem exata a validar no local).",
+      "verified": false
+    },
+    {
+      "code": "M1.02",
+      "name": "Sala M1.02",
+      "type": "classroom",
+      "aliases": [
+        "M102",
+        "Contentor M1.02",
+        "Modulo M1.02"
+      ],
+      "externalCodes": [
+        "M1.02",
+        "M102"
+      ],
+      "polygon": [
+        [
+          485,
+          92
+        ],
+        [
+          805,
+          92
+        ],
+        [
+          805,
+          224
+        ],
+        [
+          485,
+          224
+        ]
+      ],
+      "doors": [
+        [
+          645,
+          232
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "capacity": 40,
+      "notes": "Sala modular (contentor) — ~40 lugares (ordem exata a validar no local).",
+      "verified": false
+    },
+    {
+      "code": "M1.03",
+      "name": "Sala M1.03",
+      "type": "classroom",
+      "aliases": [
+        "M103",
+        "Contentor M1.03",
+        "Modulo M1.03"
+      ],
+      "externalCodes": [
+        "M1.03",
+        "M103"
+      ],
+      "polygon": [
+        [
+          95,
+          296
+        ],
+        [
+          405,
+          296
+        ],
+        [
+          405,
+          428
+        ],
+        [
+          95,
+          428
+        ]
+      ],
+      "doors": [
+        [
+          250,
+          288
+        ]
+      ],
+      "tags": [
+        "power_outlets",
+        "group_study"
+      ],
+      "capacity": 40,
+      "notes": "Sala modular (contentor) — ~40 lugares (ordem exata a validar no local).",
+      "verified": false
+    },
+    {
+      "code": "M1.04",
+      "name": "Sala M1.04",
+      "type": "classroom",
+      "aliases": [
+        "M104",
+        "Contentor M1.04",
+        "Modulo M1.04"
+      ],
+      "externalCodes": [
+        "M1.04",
+        "M104"
+      ],
+      "polygon": [
+        [
+          495,
+          296
+        ],
+        [
+          805,
+          296
+        ],
+        [
+          805,
+          428
+        ],
+        [
+          495,
+          428
+        ]
+      ],
+      "doors": [
+        [
+          650,
+          288
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "capacity": 40,
+      "notes": "Sala modular (contentor) — ~40 lugares (ordem exata a validar no local).",
+      "verified": false
+    }
+  ],
+  "pois": [],
+  "connectors": [
+    {
+      "id": "ent_modulos",
+      "kind": "outdoor_link",
+      "pos": [
+        450,
+        440
+      ],
+      "linkId": "sintra_modulos_out",
+      "accessible": true,
+      "label": "Passagem → Edifício 1 (BNU)"
+    }
+  ],
+  "features": {
+    "entrances": [
+      {
+        "pos": [
+          450,
+          452
+        ],
+        "angle": -90,
+        "label": "Acesso ao BNU"
+      }
+    ],
+    "labels": [
+      {
+        "pos": [
+          450,
+          76
+        ],
+        "text": "Módulos M1 — 4 salas em contentores (antigo parque)",
+        "size": 10,
+        "kind": "hint"
+      }
+    ]
+  }
+}

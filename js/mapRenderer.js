@@ -1,4 +1,4 @@
-// js/mapRenderer.js — Motor SVG 2D v0.5: Rótulos Adaptativos, Hover Tip, Transições GPU & Fit de Rota
+// js/mapRenderer.js — Motor SVG 2D v0.8: Arquitetura Real, LOD 3 Níveis, Ícones Monocromáticos & Overview Data-Driven
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -27,29 +27,97 @@ function polyBounds(pts) {
   return { w: Math.max(1, maxX - minX), h: Math.max(1, maxY - minY) };
 }
 
-const POI_GLYPHS = {
-  wc: "WC", food: "🍽", microwave: "♨", quiet_study: "📖", group_study: "👥",
-  power_outlets: "⚡", printer: "🖨", elevator: "↕", stairs: "▤",
-  bridge: "⇄", outdoor_link: "↗", entrance: "→", atm: "€", info: "i",
+function arcPath(cx, cy, r, startDeg, endDeg) {
+  const s = (startDeg * Math.PI) / 180;
+  const e = (endDeg * Math.PI) / 180;
+  const x1 = cx + r * Math.cos(s);
+  const y1 = cy + r * Math.sin(s);
+  const x2 = cx + r * Math.cos(e);
+  const y2 = cy + r * Math.sin(e);
+  const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+
+// Biblioteca vetorial monocromática (zero emojis — consistente em todos os SO e temas)
+const ICON_DEFS = {
+  wc: `<text x="12" y="15.5" font-size="10.5" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none">WC</text>`,
+  food: `<path d="M7 4v7a2 2 0 0 0 4 0V4M9 4v16M16 4c-1.8 0-3 1.9-3 4.5s1.2 4.5 3 4.5v7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`,
+  microwave: `<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="6" y="9" width="9" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="10" r="1" fill="currentColor"/><circle cx="18" cy="14" r="1" fill="currentColor"/>`,
+  quiet_study: `<path d="M4 6.5C4 5.7 4.7 5 5.5 5H11v13H5.5A1.5 1.5 0 0 0 4 19.5V6.5ZM20 6.5c0-.8-.7-1.5-1.5-1.5H13v13h5.5a1.5 1.5 0 0 1 1.5 1.5V6.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>`,
+  group_study: `<circle cx="9" cy="8.5" r="2.7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 18c0-2.5 2-4.2 4.5-4.2s4.5 1.7 4.5 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.5" cy="9.5" r="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15.8 14.3c2 .3 3.7 1.7 3.7 3.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>`,
+  power_outlets: `<path d="M13 3L5.5 13h5.5l-1 8 7.5-10h-5.5l1-8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>`,
+  printer: `<path d="M7 9V4h10v5M6 17H4v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="7" y="14" width="10" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/>`,
+  elevator: `<rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 10.5L12 7.5l2.5 3M9.5 13.5L12 16.5l2.5-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  stairs: `<path d="M4 18h4v-4h4v-4h4V6h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ramp: `<path d="M4 18h16L4 10v8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>`,
+  bridge: `<path d="M3 15h18M6 15v-4a6 6 0 0 1 12 0v4M12 15v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  outdoor_link: `<path d="M6 18L18 6M10 6h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
+  entrance: `<path d="M4 12h13m-4-4 4 4-4 4M19 5v14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`,
+  atm: `<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M7 14h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  info: `<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 7.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  metro: `<rect x="6" y="4" width="12" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 11h12M9 20l2-3M15 20l-2-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  train: `<rect x="5" y="4" width="14" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 10h14M8.5 19.5l1.5-3.5M15.5 19.5 14 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  bus: `<rect x="4" y="5" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 12h16M8 17v2M16 17v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
+  gira: `<circle cx="7" cy="15.5" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="15.5" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 15.5l4-6.5h4l2 6.5M11 9l2 6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`,
+  parking: `<rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><text x="12" y="16" font-size="11.5" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none">P</text>`,
+  emergency: `<path d="M12 4l9 15H3L12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 16.5v.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>`,
 };
 
 const CLEAN_LABELS = {
-  AUD_LAGINHA: "Aud. J.J. Laginha", E1_BAR_N: "Bar AE", E1_BAR_S: "Refeições Sul",
-  E1_ESP_EST: "Espaço Estudante", E1_PATRIM: "Patrimonial", SALA_ACTOS: "Sala de Actos",
-  GRANDE_AUD: "Grande Auditório", EXP_E2: "Exposições", ESPLANADA: "Esplanada",
-  B400: "Biblioteca B400", LIVRARIA: "Livraria", AUD_AB: "Aud. Afonso Barros",
-  AUD_SL: "Aud. Silva Leal", AA_BAR: "Cafetaria AA", ESTUDIO_MM: "Estúdio Multimédia",
-  LAB_SINTRA: "Laboratório", SINTRA_REC: "Receção BNU", SINTRA_COPA: "Copa / Refeições",
-  SINTRA_MULTI: "Sala Multiusos", PAL_GAB: "Gabinetes", PAL_APOIO: "Apoio / Reuniões",
-  "1N15": "Sala Estudo (1N15)", "1S01": "Serv. Académicos", "C2.06": "Bar AE (C2.06)",
-  "C3.05": "Cantina (C3.05)", "ED4-A-103": "Almedina (A-103)",
+  AUD_LAGINHA: "Aud. J.J. Laginha",
+  E1_BAR_N: "Bar AE",
+  E1_BAR_S: "Refeições Sul",
+  E1_ESP_EST: "Espaço Estudante",
+  E1_PATRIM: "Patrimonial",
+  SALA_ACTOS: "Sala de Actos",
+  GRANDE_AUD: "Grande Auditório",
+  EXP_E2: "Exposições",
+  ESPLANADA: "Esplanada",
+  B400: "Biblioteca B400",
+  LIVRARIA: "Livraria",
+  AUD_AB: "Aud. Afonso Barros",
+  AUD_SL: "Aud. Silva Leal",
+  AA_BAR: "Cafetaria AA",
+  AA406: "Refeições AA406",
+  ESTUDIO_MM: "Estúdio Multimédia",
+  LAB_SINTRA: "Laboratório",
+  SINTRA_REC: "Receção BNU",
+  SINTRA_SEC: "Secretariado",
+  SINTRA_COPA: "Copa / Refeições",
+  SINTRA_MULTI: "Sala Multiusos",
+  PAL_COPA: "Copa Palacete",
+  PAL_REC: "Receção",
+  PAL_UATA: "UATA",
+  PAL_GAB: "Gabinetes",
+  PAL_SALAS: "Salas de Aula",
+  PAL_AE: "AE e Núcleos",
+  PAL_TERRACO: "Terraço",
+  "1N15": "Sala Estudo (1N15)",
+  "1N9": "1N09",
+  "1S01": "Serv. Académicos",
+  "C2.06": "Bar AE (C2.06)",
+  "C3.05": "Cantina (C3.05)",
+  "ED4-A-103": "Almedina",
+  "ED4-A008": "CVTT (A008)",
 };
 
+const MAJOR_ROOM_TYPES = new Set(["auditorium", "library", "food", "service", "study"]);
+
 function formatSvgRoomLabel(room) {
+  if (room.labelShort) return room.labelShort;
   if (CLEAN_LABELS[room.code]) return CLEAN_LABELS[room.code];
   if (room.code.length <= 9 && !room.code.includes("_")) return room.code;
   const clean = room.name.replace(/^Sala\s+/i, "").replace(/\s*—.*$/, "");
   return clean.length > 16 ? `${clean.slice(0, 15)}…` : clean;
+}
+
+function niceScaleLength(rawMeters) {
+  const steps = [1, 2, 5, 10, 15, 20, 25, 30, 50, 75, 100, 150, 200];
+  let best = steps[0];
+  for (const s of steps) {
+    if (s <= rawMeters) best = s;
+  }
+  return best;
 }
 
 export function floorHasFilterMatch(floor, filterCat) {
@@ -74,7 +142,7 @@ export function floorHasFilterMatch(floor, filterCat) {
 }
 
 export class MapRenderer {
-  constructor(svgEl, { onSelectRoom, onSelectPoi, onSelectBuilding, onBlankClick, onZoomChange, onHoverInfo } = {}) {
+  constructor(svgEl, { onSelectRoom, onSelectPoi, onSelectBuilding, onBlankClick, onZoomChange, onHoverInfo, onScaleChange } = {}) {
     this.svg = svgEl;
     this.onSelectRoom = onSelectRoom || (() => {});
     this.onSelectPoi = onSelectPoi || (() => {});
@@ -82,6 +150,7 @@ export class MapRenderer {
     this.onBlankClick = onBlankClick || (() => {});
     this.onZoomChange = onZoomChange || (() => {});
     this.onHoverInfo = onHoverInfo || (() => {});
+    this.onScaleChange = onScaleChange || (() => {});
 
     this.mode = "overview";
     this.floor = null;
@@ -122,35 +191,46 @@ export class MapRenderer {
     this.svg.setAttribute("preserveAspectRatio", "none");
     this.defs = el("defs");
 
-    const shadow = el("filter", { id: "bldgShadow", x: "-10%", y: "-10%", width: "120%", height: "120%" });
-    shadow.appendChild(el("feDropShadow", { dx: "0", dy: "8", stdDeviation: "10", "flood-color": "#000000", "flood-opacity": "0.34" }));
-    this.defs.appendChild(shadow);
+    for (const [id, markup] of Object.entries(ICON_DEFS)) {
+      const sym = el("symbol", { id: `ico-${id}`, viewBox: "0 0 24 24" });
+      sym.innerHTML = markup;
+      this.defs.appendChild(sym);
+    }
     this.svg.appendChild(this.defs);
 
+    this.layerContext = el("g", { class: "layer-context" });
     this.layerOutline = el("g", { class: "layer-outline" });
+    this.layerZones = el("g", { class: "layer-zones" });
     this.layerCorridors = el("g", { class: "layer-corridors" });
     this.layerRooms = el("g", { class: "layer-rooms" });
+    this.layerArch = el("g", { class: "layer-arch" });
     this.layerConnectors = el("g", { class: "layer-connectors" });
     this.layerPois = el("g", { class: "layer-pois" });
+    this.layerLabels = el("g", { class: "layer-labels" });
     this.layerRoute = el("g", { class: "layer-route" });
 
     this.svg.append(
+      this.layerContext,
       this.layerOutline,
+      this.layerZones,
       this.layerCorridors,
       this.layerRooms,
+      this.layerArch,
       this.layerConnectors,
       this.layerPois,
+      this.layerLabels,
       this.layerRoute
     );
   }
 
   clearAllLayers() {
-    this.layerOutline.innerHTML = "";
-    this.layerCorridors.innerHTML = "";
-    this.layerRooms.innerHTML = "";
-    this.layerConnectors.innerHTML = "";
-    this.layerPois.innerHTML = "";
-    this.layerRoute.innerHTML = "";
+    for (const g of [
+      this.layerContext, this.layerOutline, this.layerZones, this.layerCorridors,
+      this.layerRooms, this.layerArch, this.layerConnectors, this.layerPois,
+      this.layerLabels, this.layerRoute,
+    ]) {
+      g.innerHTML = "";
+    }
   }
 
   cancelTransition() {
@@ -227,8 +307,38 @@ export class MapRenderer {
 
     const vb = this.getCurrentViewBox();
     this.svg.setAttribute("viewBox", `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`);
-    this.svg.classList.toggle("is-zoomed-in", this.cam.zoom >= 1.5);
-    this.onZoomChange(Math.round(this.cam.zoom * 100));
+
+    // 3 níveis reais de Level of Detail (LOD) via classes CSS
+    const z = this.cam.zoom;
+    this.svg.classList.toggle("lod-low", z < 0.95);
+    this.svg.classList.toggle("lod-mid", z >= 0.95 && z < 1.55);
+    this.svg.classList.toggle("lod-high", z >= 1.55);
+    this.svg.classList.toggle("is-zoomed-in", z >= 1.5);
+
+    this.onZoomChange(Math.round(z * 100));
+
+    // Escala métrica dinâmica e ângulo Norte
+    if (this.mode === "floor" && this.floor?.metersPerUnit) {
+      const metersPerPx = vb.unitsPerPx * this.floor.metersPerUnit;
+      const targetPx = 88;
+      const labelM = niceScaleLength(targetPx * metersPerPx);
+      const barPx = Math.max(36, Math.min(126, labelM / metersPerPx));
+      this.onScaleChange({
+        visible: true,
+        barPx: Math.round(barPx),
+        label: `${labelM} m`,
+        northAngle: this.floor.northAngle || 0,
+      });
+    } else if (this.mode === "overview" && this.campusData?.overview?.compass) {
+      this.onScaleChange({
+        visible: false,
+        barPx: 0,
+        label: "",
+        northAngle: this.campusData.overview.compass.northDeg || 0,
+      });
+    } else {
+      this.onScaleChange({ visible: false, barPx: 0, label: "", northAngle: 0 });
+    }
   }
 
   animateCameraTo(targetCam, animate = true, duration = 240) {
@@ -260,9 +370,6 @@ export class MapRenderer {
     this.animFrame = requestAnimationFrame(step);
   }
 
-  /**
-   * Enquadra suavemente um conjunto de pontos (ex.: segmento da rota no piso atual).
-   */
   fitPoints(points, animate = true) {
     if (!points || points.length < 2) return;
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -275,11 +382,15 @@ export class MapRenderer {
     const bw = Math.max(140, maxX - minX + 180);
     const bh = Math.max(140, maxY - minY + 180);
     const vp = this.getViewportSize();
-    const availW = Math.max(160, vp.width - 140);
+    // Reserva margem extra à esquerda no desktop para não tapar a rota com o cartão do planeador
+    const leftPad = vp.width >= 900 && this.route ? 300 : 70;
+    const availW = Math.max(160, vp.width - leftPad - 90);
     const availH = Math.max(160, vp.height - 160);
     const neededUpp = Math.max(bw / availW, bh / availH);
     const zoom = Math.max(1.0, Math.min(2.6, this.fitUnitsPerPx / neededUpp));
-    this.animateCameraTo({ cx: (minX + maxX) / 2, cy: (minY + maxY) / 2, zoom }, animate, 280);
+    const unitsPerPx = this.fitUnitsPerPx / zoom;
+    const leftBiasSvg = ((leftPad - 90) / 2) * unitsPerPx;
+    this.animateCameraTo({ cx: (minX + maxX) / 2 - leftBiasSvg, cy: (minY + maxY) / 2, zoom }, animate, 280);
   }
 
   transitionToBuilding(buildingId, onRenderFloor) {
@@ -289,23 +400,19 @@ export class MapRenderer {
       onRenderFloor();
       return;
     }
-
     const center = this.overviewCenters.get(buildingId);
     if (center) {
-      this.animateCameraTo({ cx: center[0], cy: center[1], zoom: 2.55 }, true, 220);
+      this.animateCameraTo({ cx: center[0], cy: center[1], zoom: 2.4 }, true, 210);
     }
     this.svg.classList.add("is-transitioning-out");
-
     this.transitionTimer = setTimeout(() => {
       this.transitionTimer = null;
       this.svg.classList.remove("is-transitioning-out");
       this.svg.classList.add("is-entering");
       onRenderFloor();
       void this.svg.getBoundingClientRect();
-      requestAnimationFrame(() => {
-        this.svg.classList.remove("is-entering");
-      });
-    }, 210);
+      requestAnimationFrame(() => this.svg.classList.remove("is-entering"));
+    }, 190);
   }
 
   transitionToOverview(onRenderOverview) {
@@ -315,7 +422,6 @@ export class MapRenderer {
       onRenderOverview();
       return;
     }
-
     this.svg.classList.add("is-transitioning-out-back");
     this.transitionTimer = setTimeout(() => {
       this.transitionTimer = null;
@@ -323,10 +429,8 @@ export class MapRenderer {
       this.svg.classList.add("is-entering-back");
       onRenderOverview();
       void this.svg.getBoundingClientRect();
-      requestAnimationFrame(() => {
-        this.svg.classList.remove("is-entering-back");
-      });
-    }, 170);
+      requestAnimationFrame(() => this.svg.classList.remove("is-entering-back"));
+    }, 160);
   }
 
   animateFloorSwitch(direction, onRenderFloor) {
@@ -340,9 +444,7 @@ export class MapRenderer {
     this.svg.classList.add(cls);
     onRenderFloor();
     void this.svg.getBoundingClientRect();
-    requestAnimationFrame(() => {
-      this.svg.classList.remove(cls);
-    });
+    requestAnimationFrame(() => this.svg.classList.remove(cls));
   }
 
   clientToSvg(clientX, clientY) {
@@ -391,6 +493,29 @@ export class MapRenderer {
     this.animateCameraTo({ cx: pt[0], cy: pt[1], zoom: zoomLevel }, true);
   }
 
+  attachHover(node, title, sub) {
+    const emit = (ev) => {
+      if (ev.pointerType === "mouse" && !this.hasCaptured) {
+        this.onHoverInfo({ title, sub, x: ev.clientX, y: ev.clientY });
+      }
+    };
+    node.addEventListener("pointerenter", emit);
+    node.addEventListener("pointermove", emit);
+    node.addEventListener("pointerleave", () => this.onHoverInfo(null));
+  }
+
+  renderOverviewCompass(compass) {
+    if (!compass) return;
+    const g = el("g", { class: "overview-compass", transform: `translate(${compass.x}, ${compass.y})` });
+    g.appendChild(el("circle", { r: 20, fill: "none", "stroke-width": 1.3 }));
+    const arrow = el("g", { transform: `rotate(${compass.northDeg || 0})` });
+    arrow.appendChild(el("polygon", { points: "0,-15 4,-2 0,-5 -4,-2", fill: "currentColor", stroke: "none" }));
+    arrow.appendChild(el("polygon", { points: "0,12 3.2,2 0,4.5 -3.2,2", fill: "currentColor", opacity: "0.35", stroke: "none" }));
+    g.appendChild(arrow);
+    g.appendChild(el("text", { y: -24, "font-size": 9.5, "font-weight": 800, "text-anchor": "middle", stroke: "none" }, "N"));
+    this.layerLabels.appendChild(g);
+  }
+
   renderCampusOverview(campusData) {
     this.mode = "overview";
     this.floor = null;
@@ -398,7 +523,16 @@ export class MapRenderer {
     this.overviewCenters.clear();
     this.clearAllLayers();
 
-    const campusId = campusData.campus.id;
+    const ov = campusData.overview;
+    if (!ov) return;
+
+    this.contentBox = {
+      x: ov.viewBox.x || 0,
+      y: ov.viewBox.y || 0,
+      w: ov.viewBox.width,
+      h: ov.viewBox.height,
+    };
+
     const statsByBldg = new Map();
     const filterCountByBldg = new Map();
     const routeBuildings = new Set((this.route?.segments || []).map((s) => s.buildingId));
@@ -406,63 +540,82 @@ export class MapRenderer {
     for (const b of campusData.buildings || []) {
       const fCount = b.floorIds.length;
       const rCount = b.floorIds.reduce((acc, fid) => acc + (campusData.floors[fid]?.rooms?.length || 0), 0);
-      statsByBldg.set(b.id, `${fCount} pisos · ${rCount} salas`);
+      statsByBldg.set(b.id, `${fCount} ${fCount === 1 ? "piso" : "pisos"} · ${rCount} salas`);
       if (this.activeFilter) {
         const fc = b.floorIds.reduce((acc, fid) => acc + floorHasFilterMatch(campusData.floors[fid], this.activeFilter), 0);
         filterCountByBldg.set(b.id, fc);
       }
     }
 
-    let shapes = [];
-    if (campusId === "lisboa") {
-      this.contentBox = { x: 40, y: 20, w: 920, h: 635 };
-      this.layerOutline.appendChild(el("polyline", { class: "overview-road", points: "220,95 880,35" }));
-      this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 520, y: 52 }, "Av. Prof. Aníbal de Bettencourt"));
-      this.layerOutline.appendChild(el("polyline", { class: "overview-road", points: "80,625 940,595" }));
-      this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 540, y: 632 }, "Av. das Forças Armadas · Metro Entrecampos / Cidade Univ."));
-      this.layerOutline.appendChild(el("polygon", { class: "overview-plaza", points: "295,285 605,225 655,395 340,425" }));
-      this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 470, y: 332 }, "Praça Central"));
+    // Zonas verdes
+    for (const ga of ov.greenAreas || []) {
+      this.layerContext.appendChild(el("polygon", { class: "overview-green", points: pointsAttr(ga.points) }));
+    }
 
-      // Rosa dos ventos discreta
-      const comp = el("g", { class: "overview-compass", transform: "translate(918, 128)" });
-      comp.appendChild(el("circle", { r: 18, fill: "none", "stroke-width": 1.3 }));
-      comp.appendChild(el("polygon", { points: "0,-13 4,-2 0,-5 -4,-2", fill: "currentColor", stroke: "none" }));
-      comp.appendChild(el("text", { y: 11, "font-size": 9, "font-weight": 800, "text-anchor": "middle", stroke: "none" }, "N"));
-      this.layerOutline.appendChild(comp);
-
-      // Passadiço coberto (azul) vs percursos exteriores (verde tracejado)
-      this.layerCorridors.appendChild(el("polyline", { class: "overview-bridge", points: "278,225 345,195" }));
-      for (const pts of [[[295, 365], [365, 395]], [[565, 425], [645, 475]]]) {
-        this.layerCorridors.appendChild(el("polyline", { class: "overview-link", points: pointsAttr(pts) }));
+    // Praças e pátios
+    for (const pl of ov.plazas || []) {
+      this.layerContext.appendChild(el("polygon", { class: `overview-plaza is-${pl.kind || "plaza"}`, points: pointsAttr(pl.points) }));
+      if (pl.label && pl.labelPos) {
+        this.layerLabels.appendChild(el("text", { class: "overview-plaza-label", x: pl.labelPos[0], y: pl.labelPos[1] }, pl.label));
       }
+    }
 
-      this.layerOutline.appendChild(el("polygon", { class: "building-courtyard", points: "655,235 745,235 765,360 675,360" }));
-      this.layerOutline.appendChild(el("text", { class: "overview-bldg-sub", x: 710, y: 300 }, "Executive Ed."));
+    // Estradas envolventes
+    for (const rd of ov.roads || []) {
+      const pts = pointsAttr(rd.points);
+      this.layerContext.appendChild(el("polyline", {
+        class: `overview-road-casing is-${rd.kind || "major"}`,
+        points: pts,
+        "stroke-width": (rd.width || 24) + 3,
+      }));
+      this.layerContext.appendChild(el("polyline", {
+        class: `overview-road is-${rd.kind || "major"}`,
+        points: pts,
+        "stroke-width": rd.width || 24,
+      }));
+      if (rd.kind === "major") {
+        this.layerContext.appendChild(el("polyline", { class: "overview-road-centerline", points: pts }));
+      }
+      if (rd.label && rd.labelPos) {
+        const attrs = { class: "overview-road-label", x: rd.labelPos[0], y: rd.labelPos[1] };
+        if (rd.labelAngle) attrs.transform = `rotate(${rd.labelAngle} ${rd.labelPos[0]} ${rd.labelPos[1]})`;
+        this.layerLabels.appendChild(el("text", attrs, rd.label));
+      }
+    }
 
-      shapes = [
-        { id: "e1", title: "Edifício 1", sub: "Sedas Nunes", poly: [[95, 185], [270, 145], [315, 395], [140, 440]], cx: 205, cy: 292, badgePos: [262, 165], hole: [[155, 225], [235, 206], [260, 345], [180, 365]] },
-        { id: "e2", title: "Edifício 2", sub: "Biblioteca · Cantina · GA", poly: [[335, 130], [740, 88], [765, 195], [535, 225], [510, 265], [400, 278], [395, 210]], cx: 525, cy: 175, badgePos: [728, 108] },
-        { id: "e3", title: "Edifício 3", sub: "Ala Autónoma (AA)", poly: [[360, 385], [600, 315], [630, 445], [395, 495]], cx: 495, cy: 408, badgePos: [592, 336] },
-        { id: "e4", title: "Edifício 4", sub: "Conhecimento e Inovação", poly: [[640, 455], [910, 455], [910, 545], [640, 545]], cx: 775, cy: 498, badgePos: [890, 472] },
-      ];
-    } else {
-      this.contentBox = { x: 80, y: 90, w: 770, h: 420 };
-      this.layerOutline.appendChild(el("polyline", { class: "overview-road", points: "90,480 840,260" }));
-      this.layerOutline.appendChild(el("text", { class: "overview-road-label", x: 470, y: 405 }, "Av. Heliodoro Salgado · Estação Portela / Sintra"));
-      this.layerCorridors.appendChild(el("polyline", { class: "overview-link", points: "355,310 580,260" }));
+    // Edifícios envolventes de contexto (Executive Ed., quarteirões vizinhos)
+    for (const cb of ov.contextBuildings || []) {
+      this.layerOutline.appendChild(el("polygon", {
+        class: `overview-context-bldg${cb.dashed ? " is-dashed" : ""}`,
+        points: pointsAttr(cb.points),
+      }));
+      if (cb.label && cb.labelPos) {
+        this.layerLabels.appendChild(el("text", { class: "overview-context-label", x: cb.labelPos[0], y: cb.labelPos[1] }, cb.label));
+      }
+    }
 
-      shapes = [
-        { id: "bnu", title: "Edifício 1 — BNU", sub: "Salas · Labs · Multiusos", poly: [[170, 175], [405, 175], [405, 365], [170, 365]], cx: 288, cy: 270, badgePos: [385, 194] },
-        { id: "palacete", title: "Edifício 2 — Palacete", sub: "Gabinetes · Apoio", poly: [[535, 120], [760, 120], [760, 295], [535, 295]], cx: 648, cy: 205, badgePos: [740, 140] },
-      ];
+    // Ligações exteriores e passadiços
+    for (const lk of ov.links || []) {
+      this.layerCorridors.appendChild(el("polyline", {
+        class: lk.kind === "bridge" ? "overview-bridge" : "overview-link",
+        points: pointsAttr(lk.points),
+      }));
     }
 
     const totalFilterHits = this.activeFilter
       ? Array.from(filterCountByBldg.values()).reduce((a, b) => a + b, 0)
       : 0;
 
-    for (const s of shapes) {
-      this.overviewCenters.set(s.id, [s.cx, s.cy]);
+    // Edifícios interativos e landmarks
+    for (const s of ov.buildings || []) {
+      if (s.isLandmark) {
+        this.layerOutline.appendChild(el("polygon", { class: "overview-landmark-poly", points: pointsAttr(s.poly) }));
+        this.layerLabels.appendChild(el("text", { class: "overview-context-label", x: s.center[0], y: s.center[1] }, s.title));
+        continue;
+      }
+
+      const anchor = s.routeAnchor || s.center;
+      this.overviewCenters.set(s.id, anchor);
       const matchCount = filterCountByBldg.get(s.id) || 0;
       const inRoute = routeBuildings.has(s.id);
       const cls = [
@@ -472,29 +625,24 @@ export class MapRenderer {
       ].filter(Boolean).join(" ");
 
       const g = el("g", { class: cls, tabindex: "0", role: "button", "aria-label": `Explorar ${s.title}` });
+      // Sombra arquitetural flat (100% GPU, sem filter: url())
+      g.appendChild(el("polygon", { class: "overview-bldg-shadow", points: pointsAttr(s.poly), transform: "translate(4, 6)" }));
       g.appendChild(el("polygon", { class: "overview-bldg-poly", points: pointsAttr(s.poly) }));
-      if (s.hole) g.appendChild(el("polygon", { class: "building-courtyard", points: pointsAttr(s.hole) }));
-      g.appendChild(el("text", { class: "overview-bldg-title", x: s.cx, y: s.cy - 6 }, s.title));
-      g.appendChild(el("text", { class: "overview-bldg-sub", x: s.cx, y: s.cy + 14 }, statsByBldg.get(s.id) || s.sub));
+      for (const h of s.holes || []) {
+        g.appendChild(el("polygon", { class: "building-courtyard", points: pointsAttr(h) }));
+      }
+      g.appendChild(el("text", { class: "overview-bldg-title", x: s.center[0], y: s.center[1] - 4 }, s.title));
+      const subX = s.subPos ? s.subPos[0] : s.center[0];
+      const subY = s.subPos ? s.subPos[1] : s.center[1] + 15;
+      g.appendChild(el("text", { class: "overview-bldg-sub", x: subX, y: subY }, statsByBldg.get(s.id) || s.sub));
 
       if (this.activeFilter && matchCount > 0) {
-        const [bx, by] = s.badgePos;
+        const [bx, by] = s.badgePos || [s.center[0] + 40, s.center[1] - 28];
         g.appendChild(el("circle", { cx: bx, cy: by, r: 13, class: "overview-badge-bg" }));
         g.appendChild(el("text", { x: bx, y: by, class: "overview-badge-txt" }, String(matchCount)));
       }
 
-      g.addEventListener("pointerenter", (ev) => {
-        if (ev.pointerType === "mouse") {
-          this.onHoverInfo({ title: s.title, sub: `${s.sub} · Clica para abrir pisos`, x: ev.clientX, y: ev.clientY });
-        }
-      });
-      g.addEventListener("pointermove", (ev) => {
-        if (ev.pointerType === "mouse") {
-          this.onHoverInfo({ title: s.title, sub: `${s.sub} · Clica para abrir pisos`, x: ev.clientX, y: ev.clientY });
-        }
-      });
-      g.addEventListener("pointerleave", () => this.onHoverInfo(null));
-
+      this.attachHover(g, s.title, `${s.sub} · Clica para abrir pisos`);
       g.addEventListener("click", (ev) => {
         if (this.movedDistance <= 6) {
           ev.stopPropagation();
@@ -503,11 +651,44 @@ export class MapRenderer {
         }
       });
       g.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.onSelectBuilding(s.id); }
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          this.onSelectBuilding(s.id);
+        }
       });
       this.layerRooms.appendChild(g);
     }
 
+    // Marcadores de entrada
+    for (const ent of ov.entrances || []) {
+      const g = el("g", { class: "arch-entrance", transform: `translate(${ent.pos[0]}, ${ent.pos[1]}) rotate(${ent.angle || 0})` });
+      g.appendChild(el("path", { d: "M -7 0 L 5 0 M 1 -4.5 L 6 0 L 1 4.5", class: "entrance-arrow" }));
+      this.attachHover(g, ent.label || "Entrada", "Acesso ao edifício");
+      this.layerArch.appendChild(g);
+    }
+
+    // Pontos de Encontro (Emergência)
+    for (const ap of ov.assemblyPoints || []) {
+      const g = el("g", { class: "overview-assembly", transform: `translate(${ap.pos[0]}, ${ap.pos[1]})` });
+      g.appendChild(el("rect", { x: -10, y: -10, width: 20, height: 20, rx: 4, class: "assembly-bg" }));
+      g.appendChild(el("path", { d: "M-5 -5l2.5 2.5m0 0-2.5 2.5M5 -5L2.5 -2.5m0 0L5 0M-5 5l2.5-2.5M5 5L2.5 2.5", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round" }));
+      this.attachHover(g, ap.label, "Ponto de Encontro (Evacuação)");
+      this.layerPois.appendChild(g);
+    }
+
+    // Pinos de Transportes / Estacionamento
+    for (const tp of ov.transitPins || []) {
+      const g = el("g", { class: `overview-transit is-${tp.kind}`, transform: `translate(${tp.pos[0]}, ${tp.pos[1]})` });
+      g.appendChild(el("circle", { r: 10.5, class: "transit-pin-bg" }));
+      g.appendChild(el("use", { href: `#ico-${ICON_DEFS[tp.kind] ? tp.kind : "info"}`, x: -6.5, y: -6.5, width: 13, height: 13, class: "svg-ico" }));
+      g.appendChild(el("text", { class: "transit-pin-label", x: 0, y: 21 }, tp.label));
+      this.attachHover(g, tp.label, "Transporte / Acesso ao campus");
+      this.layerPois.appendChild(g);
+    }
+
+    this.renderOverviewCompass(ov.compass);
+
+    // Rota inter-edifício na Vista Geral
     if (this.route?.segments?.length > 1) {
       const bldgSeq = [];
       for (const seg of this.route.segments) {
@@ -533,22 +714,36 @@ export class MapRenderer {
     this.contentBox = { x: 0, y: 0, w: floor.viewBox.width, h: floor.viewBox.height };
     this.clearAllLayers();
 
+    // Contorno duplo arquitetural (sombra flat GPU + parede exterior espessa)
     if (floor.outline?.length) {
-      this.layerOutline.appendChild(el("polygon", { class: "building-outline", points: pointsAttr(floor.outline) }));
+      const pts = pointsAttr(floor.outline);
+      this.layerOutline.appendChild(el("polygon", { class: "building-outline-shadow", points: pts, transform: "translate(5, 7)" }));
+      this.layerOutline.appendChild(el("polygon", { class: "building-outline", points: pts }));
     }
     for (const cy of floor.courtyards || []) {
       this.layerOutline.appendChild(el("polygon", { class: "building-courtyard", points: pointsAttr(cy) }));
     }
 
+    // Zonas arquiteturais (esplanadas, terraços, coberturas)
+    for (const z of floor.features?.zones || []) {
+      this.layerZones.appendChild(el("polygon", { class: `arch-zone is-${z.kind || "void"}`, points: pointsAttr(z.points) }));
+      if (z.label && z.labelPos) {
+        this.layerLabels.appendChild(el("text", { class: "arch-zone-label", x: z.labelPos[0], y: z.labelPos[1] }, z.label));
+      }
+    }
+
+    // Corredores com eixo sutil
     for (const poly of floor.corridorVisuals || []) {
       const pts = pointsAttr(poly);
       this.layerCorridors.appendChild(el("polyline", { class: "corridor-line", points: pts }));
       this.layerCorridors.appendChild(el("polyline", { class: "corridor-axis", points: pts }));
     }
 
+    // Salas vetoriais
     for (const room of floor.rooms || []) {
+      const isMajor = MAJOR_ROOM_TYPES.has(room.type);
       const g = el("g", {
-        class: `room-group room-type-${room.type}`,
+        class: `room-group room-type-${room.type}${isMajor ? " is-major" : ""}`,
         "data-room-id": room.id,
         tabindex: "0",
         role: "button",
@@ -559,28 +754,29 @@ export class MapRenderer {
       const [lx, ly] = room.labelPos || [0, 0];
       const textStr = formatSvgRoomLabel(room);
       const { w, h } = polyBounds(room.polygon);
-      // Tipografia adaptativa + rotação automática em salas estreitas/altas (ex.: 1N1..1N14, ala D)
-      const rotate = h > w * 1.45 && w < 38 && textStr.length >= 3;
-      const majorDim = rotate ? h : w;
-      const minorDim = rotate ? w : h;
-      const estSize = Math.min(majorDim / Math.max(textStr.length * 0.66, 2.2), minorDim * 0.42);
-      const fontSize = Math.max(6.2, Math.min(11.2, estSize)).toFixed(1);
+      const explicitRot = typeof room.labelRotate === "number" ? room.labelRotate : null;
+      const autoRot = explicitRot === null && h > w * 1.45 && w < 38 && textStr.length >= 3;
+      const angle = explicitRot !== null ? explicitRot : (autoRot ? -90 : 0);
 
-      const labelAttrs = { class: "room-label", x: lx, y: ly, "font-size": fontSize };
-      if (rotate) labelAttrs.transform = `rotate(-90 ${lx} ${ly})`;
+      const majorDim = Math.abs(Math.abs(angle) - 90) < 25 ? h : w;
+      const minorDim = Math.abs(Math.abs(angle) - 90) < 25 ? w : h;
+      const estSize = Math.min(majorDim / Math.max(textStr.length * 0.64, 2.1), minorDim * 0.42);
+      const fontSize = Math.max(6.1, Math.min(11.4, estSize));
+
+      const labelAttrs = {
+        class: `room-label${isMajor ? " is-major-lbl" : " is-detail-lbl"}`,
+        x: lx,
+        y: ly,
+        "font-size": fontSize.toFixed(1),
+        "stroke-width": `${Math.max(1.2, fontSize * 0.28).toFixed(2)}px`,
+      };
+      if (angle) labelAttrs.transform = `rotate(${angle} ${lx} ${ly})`;
       g.appendChild(el("text", labelAttrs, textStr));
 
-      g.addEventListener("pointerenter", (ev) => {
-        if (ev.pointerType === "mouse" && !this.hasCaptured) {
-          this.onHoverInfo({ title: room.name, sub: `${room.code} · Clica para detalhes/rota`, x: ev.clientX, y: ev.clientY });
-        }
-      });
-      g.addEventListener("pointermove", (ev) => {
-        if (ev.pointerType === "mouse" && !this.hasCaptured) {
-          this.onHoverInfo({ title: room.name, sub: `${room.code} · Clica para detalhes/rota`, x: ev.clientX, y: ev.clientY });
-        }
-      });
-      g.addEventListener("pointerleave", () => this.onHoverInfo(null));
+      const subParts = [room.code];
+      if (room.capacity) subParts.push(`~${room.capacity} lug.`);
+      if (room.verified === false) subParts.push("a validar");
+      this.attachHover(g, room.name, `${subParts.join(" · ")} · Clica para detalhes`);
 
       g.addEventListener("click", (ev) => {
         if (this.movedDistance > 6) return;
@@ -589,28 +785,79 @@ export class MapRenderer {
         this.onSelectRoom(room);
       });
       g.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); this.onSelectRoom(room); }
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          this.onSelectRoom(room);
+        }
       });
 
       this.layerRooms.appendChild(g);
+
+      // Ticks de porta (LOD médio/alto)
+      for (const dp of room.doorCoords || []) {
+        this.layerArch.appendChild(el("circle", { cx: dp[0], cy: dp[1], r: 2.3, class: "door-tick" }));
+      }
     }
 
+    // Bancadas em arco de auditório
+    for (const sa of floor.features?.seating || []) {
+      const rows = sa.rows || 4;
+      for (let i = 0; i < rows; i++) {
+        const r = sa.r1 + ((sa.r2 - sa.r1) * i) / Math.max(1, rows - 1);
+        this.layerArch.appendChild(el("path", {
+          d: arcPath(sa.cx, sa.cy, r, sa.startDeg, sa.endDeg),
+          class: "seating-arc",
+        }));
+      }
+    }
+
+    // Degraus vetoriais de escadas
+    for (const st of floor.features?.stairs || []) {
+      const sg = el("g", { class: "arch-stairs", transform: `translate(${st.x}, ${st.y}) rotate(${st.angle || 0})` });
+      sg.appendChild(el("rect", { x: 0, y: 0, width: st.w, height: st.h, rx: 2, class: "stairs-box" }));
+      const steps = 6;
+      for (let i = 1; i < steps; i++) {
+        const yy = (st.h * i) / steps;
+        sg.appendChild(el("line", { x1: 2, y1: yy, x2: st.w - 2, y2: yy, class: "stairs-step" }));
+      }
+      this.layerArch.appendChild(sg);
+    }
+
+    // Setas de entrada / ligação
+    for (const ent of floor.features?.entrances || []) {
+      const eg = el("g", { class: "arch-entrance", transform: `translate(${ent.pos[0]}, ${ent.pos[1]}) rotate(${ent.angle || 0})` });
+      eg.appendChild(el("path", { d: "M -7 0 L 5 0 M 1 -4.5 L 6 0 L 1 4.5", class: "entrance-arrow" }));
+      this.attachHover(eg, ent.label || "Entrada", "Acesso / Ligação");
+      this.layerArch.appendChild(eg);
+    }
+
+    // Rótulos de ala / macro-orientação (visíveis logo a zoom baixo)
+    for (const lbl of floor.features?.labels || []) {
+      const attrs = {
+        class: `floor-macro-label is-${lbl.kind || "wing"}`,
+        x: lbl.pos[0],
+        y: lbl.pos[1],
+        "font-size": lbl.size || 12,
+      };
+      if (lbl.angle) attrs.transform = `rotate(${lbl.angle} ${lbl.pos[0]} ${lbl.pos[1]})`;
+      this.layerLabels.appendChild(el("text", attrs, lbl.text));
+    }
+
+    // Conectores (elevadores, escadas, passadiços, acessos exteriores) com ícones SVG monocromáticos
     for (const conn of floor.connectors || []) {
       const [x, y] = conn.pos;
+      const iconId = ICON_DEFS[conn.kind] ? conn.kind : "info";
       const g = el("g", { class: `connector-badge conn-${conn.kind}`, transform: `translate(${x}, ${y})` });
-      g.appendChild(el("circle", { r: 12, class: "connector-circle" }));
-      g.appendChild(el("text", { class: "connector-glyph", y: 3.5 }, POI_GLYPHS[conn.kind] || "•"));
-      g.addEventListener("pointerenter", (ev) => {
-        if (ev.pointerType === "mouse" && !this.hasCaptured) {
-          this.onHoverInfo({ title: conn.label, sub: conn.accessible ? "Acessível" : "Apenas escadas", x: ev.clientX, y: ev.clientY });
-        }
-      });
-      g.addEventListener("pointerleave", () => this.onHoverInfo(null));
+      g.appendChild(el("circle", { r: 11.5, class: "connector-circle" }));
+      g.appendChild(el("use", { href: `#ico-${iconId}`, x: -7, y: -7, width: 14, height: 14, class: "svg-ico" }));
+      this.attachHover(g, conn.label, conn.notes || (conn.accessible ? "Acessível (sem escadas)" : "Apenas escadas"));
       this.layerConnectors.appendChild(g);
     }
 
+    // POIs com ícones SVG monocromáticos + suporte total a teclado
     for (const poi of floor.pois || []) {
       const [x, y] = poi.pos;
+      const iconId = ICON_DEFS[poi.category] ? poi.category : "info";
       const g = el("g", {
         class: `poi-marker poi-cat-${poi.category}`,
         "data-poi-id": poi.id,
@@ -619,19 +866,21 @@ export class MapRenderer {
         role: "button",
         "aria-label": poi.name,
       });
-      g.appendChild(el("circle", { r: 11, class: "poi-circle" }));
-      g.appendChild(el("text", { class: "poi-glyph", y: 3.5 }, POI_GLYPHS[poi.category] || "•"));
-      g.addEventListener("pointerenter", (ev) => {
-        if (ev.pointerType === "mouse" && !this.hasCaptured) {
-          this.onHoverInfo({ title: poi.name, sub: poi.notes || "Ponto de interesse", x: ev.clientX, y: ev.clientY });
-        }
-      });
-      g.addEventListener("pointerleave", () => this.onHoverInfo(null));
+      g.appendChild(el("circle", { r: 10.5, class: "poi-circle" }));
+      g.appendChild(el("use", { href: `#ico-${iconId}`, x: -6.5, y: -6.5, width: 13, height: 13, class: "svg-ico" }));
+      const meta = poi.verified ? (poi.notes || "Ponto de interesse verificado") : `${poi.notes ? `${poi.notes} · ` : ""}Localização a validar`;
+      this.attachHover(g, poi.name, meta);
       g.addEventListener("click", (ev) => {
         if (this.movedDistance > 6) return;
         ev.stopPropagation();
         this.onHoverInfo(null);
         this.onSelectPoi(poi);
+      });
+      g.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          this.onSelectPoi(poi);
+        }
       });
       this.layerPois.appendChild(g);
     }
@@ -659,7 +908,6 @@ export class MapRenderer {
   applyHighlights() {
     if (this.mode !== "floor" || !this.floor) return;
     const f = this.activeFilter;
-    // BUG FIX v0.5: Não atenuar a planta toda se este piso não tiver qualquer resultado para o filtro!
     const hasAnyMatchHere = f ? floorHasFilterMatch(this.floor, f) > 0 : false;
 
     for (const g of this.layerRooms.querySelectorAll(".room-group")) {
@@ -737,7 +985,7 @@ export class MapRenderer {
           line.style.strokeDasharray = `${totalLen}`;
           line.style.strokeDashoffset = `${totalLen}`;
           requestAnimationFrame(() => {
-            line.style.transition = "stroke-dashoffset 580ms cubic-bezier(0.25, 1, 0.5, 1)";
+            line.style.transition = "stroke-dashoffset 520ms cubic-bezier(0.25, 1, 0.5, 1)";
             line.style.strokeDashoffset = "0";
           });
         }

@@ -1,6 +1,6 @@
 {
-  "schemaVersion": "1.0",
-  "generatedAt": "2026-12-23T23:24:00Z",
+  "schemaVersion": "1.1",
+  "generatedAt": "2026-12-26T02:04:22Z",
   "defaultCampusId": "lisboa",
   "campuses": [
     {
@@ -9,13 +9,18 @@
       "shortName": "Lisboa",
       "address": "Av. das Forças Armadas, 1649-026 Lisboa",
       "dataUrl": "data/campuses/lisboa.json",
-      "version": "0.1.0",
+      "version": "0.7.0",
+      "dataHash": "f108fe460b",
       "buildingsCount": 4,
-      "floorsCount": 17,
-      "roomsCount": 486,
-      "poisCount": 52,
-      "nodesCount": 1346,
-      "edgesCount": 1400
+      "floorsCount": 18,
+      "roomsCount": 491,
+      "poisCount": 55,
+      "unverifiedPoisCount": 5,
+      "unverifiedRoomsCount": 0,
+      "outlineIssuesCount": 0,
+      "overlapIssuesCount": 0,
+      "nodesCount": 1380,
+      "edgesCount": 1434
     },
     {
       "id": "sintra",
@@ -23,13 +28,18 @@
       "shortName": "Sintra",
       "address": "Av. Heliodoro Salgado, n.º 3, 2710-569 Sintra",
       "dataUrl": "data/campuses/sintra.json",
-      "version": "0.1.0",
-      "buildingsCount": 2,
-      "floorsCount": 5,
-      "roomsCount": 14,
-      "poisCount": 7,
-      "nodesCount": 73,
-      "edgesCount": 75
+      "version": "0.7.0",
+      "dataHash": "5bd28cf222",
+      "buildingsCount": 3,
+      "floorsCount": 6,
+      "roomsCount": 18,
+      "poisCount": 8,
+      "unverifiedPoisCount": 4,
+      "unverifiedRoomsCount": 5,
+      "outlineIssuesCount": 0,
+      "overlapIssuesCount": 0,
+      "nodesCount": 94,
+      "edgesCount": 96
     }
   ]
 }

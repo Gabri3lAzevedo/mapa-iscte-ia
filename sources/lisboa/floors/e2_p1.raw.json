@@ -10,44 +10,49 @@
       "height": 700
     },
     "metersPerUnit": 0.085,
-    "schematic": false
+    "schematic": false,
+    "northAngle": -20
   },
   "outline": [
     [
-      35,
-      45
+      34,
+      42
     ],
     [
-      580,
-      265
+      626,
+      250
     ],
     [
-      1085,
-      265
+      1086,
+      250
     ],
     [
-      1085,
-      535
+      1086,
+      538
     ],
     [
-      610,
-      535
+      632,
+      538
     ],
     [
-      610,
-      675
+      632,
+      682
     ],
     [
-      390,
-      675
+      388,
+      682
     ],
     [
-      390,
-      480
+      388,
+      678
     ],
     [
-      35,
-      480
+      52,
+      678
+    ],
+    [
+      34,
+      482
     ]
   ],
   "courtyards": [],
@@ -225,7 +230,8 @@
           540
         ]
       ],
-      "tags": []
+      "tags": [],
+      "notes": "Grande Auditório — principal auditório do Campus de Lisboa."
     },
     {
       "code": "B1.03",
@@ -369,8 +375,8 @@
       ],
       "doors": [
         [
-          370,
-          310
+          375,
+          336
         ]
       ],
       "tags": []
@@ -1055,7 +1061,7 @@
       "category": "info",
       "pos": [
         515,
-        315
+        345
       ],
       "notes": "Entrada Norte",
       "verified": true
@@ -1138,5 +1144,90 @@
       "accessible": true,
       "label": "Saída Sul (Praça Central)"
     }
-  ]
+  ],
+  "features": {
+    "seating": [
+      {
+        "cx": 96,
+        "cy": 626,
+        "r1": 45,
+        "r2": 165,
+        "startDeg": -86,
+        "endDeg": -16,
+        "rows": 7
+      },
+      {
+        "cx": 86,
+        "cy": 86,
+        "r1": 24,
+        "r2": 96,
+        "startDeg": 16,
+        "endDeg": 78,
+        "rows": 5
+      }
+    ],
+    "stairs": [
+      {
+        "x": 498,
+        "y": 412,
+        "w": 24,
+        "h": 34,
+        "angle": 0
+      },
+      {
+        "x": 868,
+        "y": 402,
+        "w": 24,
+        "h": 34,
+        "angle": 0
+      }
+    ],
+    "entrances": [
+      {
+        "pos": [
+          602,
+          266
+        ],
+        "angle": -110,
+        "label": "Entrada Principal (Av. Aníbal de Bettencourt)"
+      },
+      {
+        "pos": [
+          515,
+          666
+        ],
+        "angle": -90,
+        "label": "Acesso Praça Central"
+      }
+    ],
+    "labels": [
+      {
+        "pos": [
+          195,
+          292
+        ],
+        "text": "Ala B",
+        "size": 12,
+        "kind": "wing"
+      },
+      {
+        "pos": [
+          475,
+          456
+        ],
+        "text": "Átrio C",
+        "size": 11,
+        "kind": "wing"
+      },
+      {
+        "pos": [
+          865,
+          272
+        ],
+        "text": "Ala D · Labs",
+        "size": 11,
+        "kind": "wing"
+      }
+    ]
+  }
 }

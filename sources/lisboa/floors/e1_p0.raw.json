@@ -10,24 +10,77 @@
       "height": 960
     },
     "metersPerUnit": 0.09,
-    "schematic": false
+    "schematic": false,
+    "northAngle": -20
   },
   "outline": [
     [
-      50,
-      40
+      62,
+      54
     ],
     [
-      790,
-      40
+      250,
+      54
     ],
     [
-      790,
-      920
+      600,
+      42
     ],
     [
-      50,
-      920
+      798,
+      42
+    ],
+    [
+      798,
+      286
+    ],
+    [
+      784,
+      300
+    ],
+    [
+      784,
+      786
+    ],
+    [
+      798,
+      804
+    ],
+    [
+      798,
+      924
+    ],
+    [
+      620,
+      924
+    ],
+    [
+      588,
+      916
+    ],
+    [
+      244,
+      916
+    ],
+    [
+      54,
+      916
+    ],
+    [
+      54,
+      746
+    ],
+    [
+      44,
+      728
+    ],
+    [
+      44,
+      240
+    ],
+    [
+      56,
+      224
     ]
   ],
   "courtyards": [
@@ -152,6 +205,26 @@
         592,
         210
       ]
+    ],
+    [
+      [
+        635,
+        495
+      ],
+      [
+        742,
+        495
+      ]
+    ],
+    [
+      [
+        635,
+        615
+      ],
+      [
+        742,
+        615
+      ]
     ]
   ],
   "rooms": [
@@ -236,7 +309,8 @@
           145
         ]
       ],
-      "tags": []
+      "tags": [],
+      "notes": "Associação de Estudantes (AE)."
     },
     {
       "code": "E1_BAR_N",
@@ -278,7 +352,9 @@
       "tags": [
         "food",
         "microwave"
-      ]
+      ],
+      "hours": "Horário letivo",
+      "notes": "Bar da Associação de Estudantes."
     },
     {
       "code": "E1_ESP_EST",
@@ -353,7 +429,8 @@
           350
         ]
       ],
-      "tags": []
+      "tags": [],
+      "notes": "Núcleos de Estudantes."
     },
     {
       "code": "0E3",
@@ -425,11 +502,12 @@
       ],
       "doors": [
         [
-          715,
-          445
+          740,
+          485
         ]
       ],
-      "tags": []
+      "tags": [],
+      "notes": "Tuna Académica Iscte (TAISCTE)."
     },
     {
       "code": "0E1",
@@ -500,11 +578,12 @@
       ],
       "doors": [
         [
-          715,
-          645
+          740,
+          620
         ]
       ],
-      "tags": []
+      "tags": [],
+      "notes": "Núcleo de Estudantes Africanos."
     },
     {
       "code": "SAMS",
@@ -1081,6 +1160,17 @@
       ],
       "notes": "Espaço refeições Piso 0",
       "verified": true
+    },
+    {
+      "id": "e1_p0_reprografia",
+      "name": "Reprografia (junto a 0S05)",
+      "category": "printer",
+      "pos": [
+        612,
+        760
+      ],
+      "notes": "Confirmado no Guia de Acolhimento oficial (junto à sala 0S05).",
+      "verified": true
     }
   ],
   "connectors": [
@@ -1149,5 +1239,98 @@
       "accessible": true,
       "label": "Entrada Sul (Ed. 1)"
     }
-  ]
+  ],
+  "features": {
+    "seating": [
+      {
+        "cx": 745,
+        "cy": 96,
+        "r1": 28,
+        "r2": 92,
+        "startDeg": 122,
+        "endDeg": 205,
+        "rows": 5
+      }
+    ],
+    "stairs": [
+      {
+        "x": 112,
+        "y": 146,
+        "w": 26,
+        "h": 34,
+        "angle": 0
+      },
+      {
+        "x": 660,
+        "y": 136,
+        "w": 26,
+        "h": 34,
+        "angle": 0
+      },
+      {
+        "x": 706,
+        "y": 780,
+        "w": 26,
+        "h": 34,
+        "angle": 0
+      }
+    ],
+    "entrances": [
+      {
+        "pos": [
+          618,
+          912
+        ],
+        "angle": 90,
+        "label": "Saída Sul (Av. Forças Armadas)"
+      },
+      {
+        "pos": [
+          778,
+          580
+        ],
+        "angle": 0,
+        "label": "Saída Praça Central"
+      }
+    ],
+    "labels": [
+      {
+        "pos": [
+          410,
+          485
+        ],
+        "text": "Pátio 1",
+        "size": 22,
+        "kind": "wing"
+      },
+      {
+        "pos": [
+          110,
+          195
+        ],
+        "text": "Central Térmica",
+        "size": 9,
+        "angle": -90,
+        "kind": "hint"
+      },
+      {
+        "pos": [
+          450,
+          74
+        ],
+        "text": "Ala Norte",
+        "size": 10,
+        "kind": "wing"
+      },
+      {
+        "pos": [
+          450,
+          906
+        ],
+        "text": "Ala Sul",
+        "size": 10,
+        "kind": "wing"
+      }
+    ]
+  }
 }

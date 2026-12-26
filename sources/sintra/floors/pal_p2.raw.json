@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "campusId": "sintra",
+    "buildingId": "palacete",
+    "floorId": "pal_p2",
+    "level": 2,
+    "code": "Piso 2",
+    "viewBox": {
+      "width": 760,
+      "height": 540
+    },
+    "metersPerUnit": 0.055,
+    "schematic": true,
+    "subtitle": "Esquemática (Guia de Acolhimento p. 8)"
+  },
+  "outline": [
+    [
+      60,
+      60
+    ],
+    [
+      700,
+      60
+    ],
+    [
+      700,
+      480
+    ],
+    [
+      60,
+      480
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        150,
+        270
+      ],
+      [
+        610,
+        270
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "PAL_AE",
+      "name": "Espaço de Estudantes — AE e Núcleos",
+      "type": "study",
+      "aliases": [
+        "AE Sintra",
+        "Nucleos",
+        "NEST",
+        "Espaco Estudantes"
+      ],
+      "externalCodes": [
+        "PAL_AE"
+      ],
+      "polygon": [
+        [
+          95,
+          95
+        ],
+        [
+          375,
+          95
+        ],
+        [
+          375,
+          232
+        ],
+        [
+          95,
+          232
+        ]
+      ],
+      "doors": [
+        [
+          235,
+          240
+        ]
+      ],
+      "tags": [
+        "group_study",
+        "power_outlets"
+      ],
+      "notes": "Confirmado no Guia de Acolhimento p. 8 (AE e Núcleos).",
+      "verified": true
+    },
+    {
+      "code": "PAL_TERRACO",
+      "name": "Terraço (Palacete)",
+      "type": "study",
+      "aliases": [
+        "Terraco",
+        "Esplanada Palacete"
+      ],
+      "externalCodes": [
+        "PAL_TERRACO"
+      ],
+      "polygon": [
+        [
+          95,
+          312
+        ],
+        [
+          665,
+          312
+        ],
+        [
+          665,
+          444
+        ],
+        [
+          95,
+          444
+        ]
+      ],
+      "doors": [
+        [
+          380,
+          304
+        ]
+      ],
+      "tags": [
+        "group_study"
+      ],
+      "notes": "Terraço no Piso 2 do Palacete (Guia p. 8).",
+      "verified": true
+    }
+  ],
+  "pois": [],
+  "connectors": [
+    {
+      "id": "elev_pal",
+      "kind": "elevator",
+      "pos": [
+        450,
+        270
+      ],
+      "shaftId": "pal_elev",
+      "accessible": true,
+      "label": "Elevador / Acesso Palacete"
+    },
+    {
+      "id": "stairs_pal",
+      "kind": "stairs",
+      "pos": [
+        510,
+        270
+      ],
+      "shaftId": "pal_stairs",
+      "accessible": false,
+      "label": "Escadas Palacete"
+    }
+  ],
+  "features": {
+    "zones": [
+      {
+        "kind": "terrace",
+        "points": [
+          [
+            95,
+            312
+          ],
+          [
+            665,
+            312
+          ],
+          [
+            665,
+            444
+          ],
+          [
+            95,
+            444
+          ]
+        ],
+        "label": "Terraço",
+        "labelPos": [
+          380,
+          378
+        ]
+      }
+    ],
+    "stairs": [
+      {
+        "x": 498,
+        "y": 253,
+        "w": 24,
+        "h": 34,
+        "angle": 0
+      }
+    ]
+  }
+}

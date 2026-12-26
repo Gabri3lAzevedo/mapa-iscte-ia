@@ -1,4 +1,4 @@
-// js/store.js — Estado persistente, lazy load por campus e parser .ics com suporte a RRULE semanal
+// js/store.js — Estado persistente, lazy load com invalidação por dataHash e parser .ics RRULE
 
 import { enrichThemePrefs } from "./theme.js";
 
@@ -75,13 +75,15 @@ export class CampusStore {
     const manifest = await this.loadManifest();
     const entry = manifest.campuses.find((c) => c.id === campusId) || manifest.campuses[0];
     if (!entry) throw new Error("Nenhum campus configurado no manifest.");
-    if (this.campusCache.has(entry.id)) {
-      return this.campusCache.get(entry.id);
+    const cacheKey = `${entry.id}:${entry.dataHash || entry.version || "1"}`;
+    if (this.campusCache.has(cacheKey)) {
+      return this.campusCache.get(cacheKey);
     }
-    const res = await fetch(`./${entry.dataUrl}`, { cache: "default" });
+    const versionSuffix = entry.dataHash ? `?v=${encodeURIComponent(entry.dataHash)}` : "";
+    const res = await fetch(`./${entry.dataUrl}${versionSuffix}`, { cache: "default" });
     if (!res.ok) throw new Error(`Falha ao carregar campus "${entry.id}" (HTTP ${res.status})`);
     const data = await res.json();
-    this.campusCache.set(entry.id, data);
+    this.campusCache.set(cacheKey, data);
     return data;
   }
 }
@@ -115,14 +117,10 @@ export function parseNextClassFromIcs(icsText, now = new Date()) {
 
     const rruleRaw = getField("RRULE");
     if (!rruleRaw) {
-      const ms = dtStart.getTime();
-      if (ms >= minTimeMs) {
-        candidates.push({ summary, location, start: dtStart });
-      }
+      if (dtStart.getTime() >= minTimeMs) candidates.push({ summary, location, start: dtStart });
       continue;
     }
 
-    // Parse EXDATEs (datas excluídas, ex.: feriados)
     const exDates = new Set();
     for (const m of body.matchAll(/^EXDATE(?:;[^:]*)?:(.*)$/gmi)) {
       for (const tok of m[1].split(",")) {
@@ -150,7 +148,6 @@ export function parseNextClassFromIcs(icsText, now = new Date()) {
     const effectiveEnd = Math.min(horizonMs, until ? until.getTime() : horizonMs);
     if (effectiveEnd < minTimeMs) continue;
 
-    // Avançar semanalmente a partir de dtStart (máx 104 semanas para segurança)
     const startWeekAnchor = new Date(dtStart.getFullYear(), dtStart.getMonth(), dtStart.getDate() - dtStart.getDay());
     let emitted = 0;
     for (let w = 0; w < 104 && emitted < count; w += interval) {
@@ -167,14 +164,11 @@ export function parseNextClassFromIcs(icsText, now = new Date()) {
           dtStart.getSeconds()
         );
         const ms = occ.getTime();
-        if (ms < dtStart.getTime()) continue;
-        if (ms > effectiveEnd) continue;
+        if (ms < dtStart.getTime() || ms > effectiveEnd) continue;
         emitted++;
         if (emitted > count) break;
         if (exDates.has(toDayKey(occ))) continue;
-        if (ms >= minTimeMs) {
-          candidates.push({ summary, location, start: occ });
-        }
+        if (ms >= minTimeMs) candidates.push({ summary, location, start: occ });
       }
     }
   }
