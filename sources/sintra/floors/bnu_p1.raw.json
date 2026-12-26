@@ -1,0 +1,184 @@
+{
+  "meta": {
+    "campusId": "sintra",
+    "buildingId": "bnu",
+    "floorId": "bnu_p1",
+    "level": 1,
+    "code": "Piso 1",
+    "viewBox": {
+      "width": 760,
+      "height": 720
+    },
+    "metersPerUnit": 0.01876,
+    "schematic": true,
+    "northAngle": 38.9,
+    "subtitle": "Contorno real OSM · salas oficiais (Gestor de Eventos Iscte)"
+  },
+  "outline": [
+    [
+      94.6,
+      58.0
+    ],
+    [
+      690.8,
+      58.0
+    ],
+    [
+      689.4,
+      662.0
+    ],
+    [
+      69.2,
+      657.9
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        137.2,
+        360.0
+      ],
+      [
+        622.8,
+        360.0
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "1.02",
+      "name": "Sala 1.02 (BNU)",
+      "type": "classroom",
+      "aliases": [
+        "BNU 1.02",
+        "102"
+      ],
+      "externalCodes": [
+        "1.02",
+        "BNU 1.02"
+      ],
+      "polygon": [
+        [
+          108,
+          108
+        ],
+        [
+          358,
+          108
+        ],
+        [
+          358,
+          314
+        ],
+        [
+          108,
+          314
+        ]
+      ],
+      "doors": [
+        [
+          233,
+          322
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "capacity": 28,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2734).",
+      "verified": true
+    },
+    {
+      "code": "1.03",
+      "name": "Sala 1.03 (BNU)",
+      "type": "classroom",
+      "aliases": [
+        "BNU 1.03",
+        "103"
+      ],
+      "externalCodes": [
+        "1.03",
+        "BNU 1.03"
+      ],
+      "polygon": [
+        [
+          402,
+          108
+        ],
+        [
+          652,
+          108
+        ],
+        [
+          652,
+          314
+        ],
+        [
+          402,
+          314
+        ]
+      ],
+      "doors": [
+        [
+          527,
+          322
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "capacity": 25,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2735).",
+      "verified": true
+    }
+  ],
+  "pois": [
+    {
+      "id": "bnu_p1_wc",
+      "name": "WC (BNU Piso 1)",
+      "category": "wc",
+      "pos": [
+        215,
+        360.0
+      ],
+      "notes": "A validar no local.",
+      "verified": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_bnu",
+      "kind": "elevator",
+      "pos": [
+        432.0,
+        360.0
+      ],
+      "shaftId": "bnu_elev",
+      "accessible": true,
+      "label": "Elevador BNU"
+    },
+    {
+      "id": "stairs_bnu",
+      "kind": "stairs",
+      "pos": [
+        328.0,
+        360.0
+      ],
+      "shaftId": "bnu_stairs",
+      "accessible": false,
+      "label": "Escadas BNU"
+    }
+  ],
+  "features": {
+    "stairs": [
+      {
+        "x": 317.0,
+        "y": 324.0,
+        "w": 22,
+        "h": 24,
+        "angle": 0
+      }
+    ]
+  }
+}

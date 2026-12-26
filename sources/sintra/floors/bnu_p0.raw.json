@@ -6,51 +6,52 @@
     "level": 0,
     "code": "Piso 0",
     "viewBox": {
-      "width": 860,
-      "height": 600
+      "width": 760,
+      "height": 720
     },
-    "metersPerUnit": 0.055,
+    "metersPerUnit": 0.01876,
     "schematic": true,
-    "subtitle": "Esquemática (Guia de Acolhimento p. 8)"
+    "northAngle": 38.9,
+    "subtitle": "Contorno real OSM (128,8 m²) · planta interior esquemática"
   },
   "outline": [
     [
-      70,
-      60
+      94.6,
+      58.0
     ],
     [
-      790,
-      60
+      690.8,
+      58.0
     ],
     [
-      790,
-      540
+      689.4,
+      662.0
     ],
     [
-      70,
-      540
+      69.2,
+      657.9
     ]
   ],
   "courtyards": [],
   "corridors": [
     [
       [
-        140,
-        300
+        137.2,
+        360.0
       ],
       [
-        720,
-        300
+        622.8,
+        360.0
       ]
     ],
     [
       [
-        430,
-        80
+        380.0,
+        86.0
       ],
       [
-        430,
-        520
+        380.0,
+        634.0
       ]
     ]
   ],
@@ -68,72 +69,33 @@
       ],
       "polygon": [
         [
-          105,
-          95
+          108,
+          96
         ],
         [
-          320,
-          95
+          336,
+          96
         ],
         [
-          320,
-          260
+          336,
+          314
         ],
         [
-          105,
-          260
+          108,
+          314
         ]
       ],
       "doors": [
         [
-          212,
-          266
+          222,
+          322
         ]
       ],
       "tags": [
         "printer",
         "info"
       ],
-      "notes": "Receção do Edifício 1 — BNU (Guia p. 8).",
-      "verified": true
-    },
-    {
-      "code": "SINTRA_SEC",
-      "name": "Secretariado — Iscte-Sintra",
-      "type": "service",
-      "aliases": [
-        "Secretariado",
-        "Secretariado Sintra"
-      ],
-      "externalCodes": [
-        "SINTRA_SEC"
-      ],
-      "polygon": [
-        [
-          105,
-          340
-        ],
-        [
-          340,
-          340
-        ],
-        [
-          340,
-          505
-        ],
-        [
-          105,
-          505
-        ]
-      ],
-      "doors": [
-        [
-          222,
-          334
-        ]
-      ],
-      "tags": [],
-      "notes": "secretariado.sintra@iscte-iul.pt · +351 210 464 360",
+      "notes": "Receção principal do Edifício 1 — BNU (Guia p. 8).",
       "verified": true
     },
     {
@@ -150,26 +112,26 @@
       ],
       "polygon": [
         [
-          495,
-          95
+          424,
+          96
         ],
         [
-          755,
-          95
+          652,
+          96
         ],
         [
-          755,
-          260
+          652,
+          314
         ],
         [
-          495,
-          260
+          424,
+          314
         ]
       ],
       "doors": [
         [
-          625,
-          266
+          538,
+          322
         ]
       ],
       "tags": [
@@ -180,39 +142,43 @@
       "verified": true
     },
     {
-      "code": "SINTRA_MULTI",
-      "name": "Sala Multiusos (Estudo)",
-      "type": "study",
+      "code": "0.01",
+      "name": "Sala 0.01 / Multiusos",
+      "type": "auditorium",
       "aliases": [
+        "BNU 0.01",
         "Sala Multiusos",
+        "Multiusos",
         "Estudo",
         "07h30-23h00"
       ],
       "externalCodes": [
+        "0.01",
+        "BNU 0.01",
         "SINTRA_MULTI"
       ],
       "polygon": [
         [
-          495,
-          340
+          424,
+          406
         ],
         [
-          755,
-          340
+          652,
+          406
         ],
         [
-          755,
-          505
+          652,
+          622
         ],
         [
-          495,
-          505
+          424,
+          622
         ]
       ],
       "doors": [
         [
-          625,
-          334
+          538,
+          398
         ]
       ],
       "tags": [
@@ -220,8 +186,48 @@
         "group_study",
         "power_outlets"
       ],
+      "capacity": 100,
       "hours": "07h30–23h00",
-      "notes": "Sala multiusos e estudo (confirmado no Guia p. 8).",
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2733) · Sala Multiusos.",
+      "verified": true
+    },
+    {
+      "code": "SINTRA_SEC",
+      "name": "Secretariado — Iscte-Sintra",
+      "type": "service",
+      "aliases": [
+        "Secretariado",
+        "Secretariado Sintra"
+      ],
+      "externalCodes": [
+        "SINTRA_SEC"
+      ],
+      "polygon": [
+        [
+          108,
+          406
+        ],
+        [
+          336,
+          406
+        ],
+        [
+          336,
+          622
+        ],
+        [
+          108,
+          622
+        ]
+      ],
+      "doors": [
+        [
+          222,
+          398
+        ]
+      ],
+      "tags": [],
+      "notes": "secretariado.sintra@iscte-iul.pt · +351 210 464 360",
       "verified": true
     }
   ],
@@ -231,8 +237,8 @@
       "name": "Impressoras / Multifunções (Receção BNU)",
       "category": "printer",
       "pos": [
-        250,
-        290
+        248,
+        348.0
       ],
       "notes": "Confirmado SIIC.",
       "verified": true
@@ -242,8 +248,8 @@
       "name": "Micro-ondas (Copa BNU)",
       "category": "microwave",
       "pos": [
-        625,
-        290
+        538,
+        348.0
       ],
       "notes": "",
       "verified": true
@@ -253,8 +259,8 @@
       "name": "Receção / Informações BNU",
       "category": "info",
       "pos": [
-        180,
-        300
+        182,
+        360.0
       ],
       "notes": "Ponto de referência principal de Sintra.",
       "verified": true
@@ -264,8 +270,8 @@
       "name": "WC (BNU Piso 0)",
       "category": "wc",
       "pos": [
-        315,
-        300
+        276,
+        372.0
       ],
       "notes": "A validar no local.",
       "verified": false
@@ -276,8 +282,8 @@
       "id": "elev_bnu",
       "kind": "elevator",
       "pos": [
-        430,
-        300
+        432.0,
+        360.0
       ],
       "shaftId": "bnu_elev",
       "accessible": true,
@@ -287,8 +293,8 @@
       "id": "stairs_bnu",
       "kind": "stairs",
       "pos": [
-        375,
-        300
+        328.0,
+        360.0
       ],
       "shaftId": "bnu_stairs",
       "accessible": false,
@@ -298,8 +304,8 @@
       "id": "ent_bnu_front",
       "kind": "outdoor_link",
       "pos": [
-        430,
-        515
+        380.0,
+        626.0
       ],
       "linkId": "sintra_bnu_out",
       "accessible": true,
@@ -309,8 +315,8 @@
       "id": "ent_bnu_back",
       "kind": "outdoor_link",
       "pos": [
-        430,
-        86
+        380.0,
+        94.0
       ],
       "linkId": "sintra_bnu_back",
       "accessible": true,
@@ -320,26 +326,26 @@
   "features": {
     "stairs": [
       {
-        "x": 363,
-        "y": 283,
-        "w": 24,
-        "h": 34,
+        "x": 317.0,
+        "y": 324.0,
+        "w": 22,
+        "h": 24,
         "angle": 0
       }
     ],
     "entrances": [
       {
         "pos": [
-          430,
-          532
+          380.0,
+          650.0
         ],
         "angle": -90,
         "label": "Av. Heliodoro Salgado"
       },
       {
         "pos": [
-          430,
-          68
+          380.0,
+          70.0
         ],
         "angle": 90,
         "label": "Módulos M1 (Contentores)"

@@ -6,45 +6,134 @@
     "level": -1,
     "code": "Piso -1",
     "viewBox": {
-      "width": 860,
-      "height": 600
+      "width": 760,
+      "height": 720
     },
-    "metersPerUnit": 0.055,
+    "metersPerUnit": 0.01876,
     "schematic": true,
-    "subtitle": "Esquemática (Guia de Acolhimento p. 8)"
+    "northAngle": 38.9,
+    "subtitle": "Contorno real OSM (128,8 m²) · planta interior esquemática"
   },
   "outline": [
     [
-      70,
-      60
+      94.6,
+      58.0
     ],
     [
-      790,
-      60
+      690.8,
+      58.0
     ],
     [
-      790,
-      540
+      689.4,
+      662.0
     ],
     [
-      70,
-      540
+      69.2,
+      657.9
     ]
   ],
   "courtyards": [],
   "corridors": [
     [
       [
-        150,
-        300
+        137.2,
+        360.0
       ],
       [
-        710,
-        300
+        622.8,
+        360.0
       ]
     ]
   ],
   "rooms": [
+    {
+      "code": "-1.01",
+      "name": "Sala -1.01",
+      "type": "classroom",
+      "aliases": [
+        "BNU -1.01",
+        "S-1.01",
+        "-101"
+      ],
+      "externalCodes": [
+        "-1.01",
+        "BNU -1.01"
+      ],
+      "polygon": [
+        [
+          108,
+          96
+        ],
+        [
+          358,
+          96
+        ],
+        [
+          358,
+          314
+        ],
+        [
+          108,
+          314
+        ]
+      ],
+      "doors": [
+        [
+          233,
+          322
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "capacity": 48,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2731).",
+      "verified": true
+    },
+    {
+      "code": "-1.02",
+      "name": "Sala -1.02",
+      "type": "classroom",
+      "aliases": [
+        "BNU -1.02",
+        "S-1.02",
+        "-102"
+      ],
+      "externalCodes": [
+        "-1.02",
+        "BNU -1.02"
+      ],
+      "polygon": [
+        [
+          402,
+          96
+        ],
+        [
+          652,
+          96
+        ],
+        [
+          652,
+          314
+        ],
+        [
+          402,
+          314
+        ]
+      ],
+      "doors": [
+        [
+          527,
+          322
+        ]
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "capacity": 25,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2732).",
+      "verified": true
+    },
     {
       "code": "ESTUDIO_MM",
       "name": "Estúdio Multimédia",
@@ -58,26 +147,26 @@
       ],
       "polygon": [
         [
-          485,
-          95
+          108,
+          406
         ],
         [
-          750,
-          95
+          358,
+          406
         ],
         [
-          750,
-          260
+          358,
+          622
         ],
         [
-          485,
-          260
+          108,
+          622
         ]
       ],
       "doors": [
         [
-          618,
-          266
+          233,
+          398
         ]
       ],
       "tags": [
@@ -99,26 +188,26 @@
       ],
       "polygon": [
         [
-          110,
-          340
+          402,
+          406
         ],
         [
-          375,
-          340
+          652,
+          406
         ],
         [
-          375,
-          505
+          652,
+          622
         ],
         [
-          110,
-          505
+          402,
+          622
         ]
       ],
       "doors": [
         [
-          242,
-          334
+          527,
+          398
         ]
       ],
       "tags": [
@@ -127,48 +216,6 @@
       ],
       "notes": "Confirmado no Guia de Acolhimento 2024–2025.",
       "verified": true
-    },
-    {
-      "code": "-1.01",
-      "name": "Sala -1.01 (a validar)",
-      "type": "classroom",
-      "aliases": [
-        "S-1.01",
-        "-101"
-      ],
-      "externalCodes": [
-        "-1.01",
-        "S-1.01"
-      ],
-      "polygon": [
-        [
-          110,
-          95
-        ],
-        [
-          335,
-          95
-        ],
-        [
-          335,
-          260
-        ],
-        [
-          110,
-          260
-        ]
-      ],
-      "doors": [
-        [
-          222,
-          266
-        ]
-      ],
-      "tags": [
-        "power_outlets"
-      ],
-      "notes": "Posição esquemática — validar com planta de emergência local.",
-      "verified": false
     }
   ],
   "pois": [
@@ -177,8 +224,8 @@
       "name": "WC (BNU Piso -1)",
       "category": "wc",
       "pos": [
-        500,
-        300
+        215,
+        360.0
       ],
       "notes": "A validar no local.",
       "verified": false
@@ -189,8 +236,8 @@
       "id": "elev_bnu",
       "kind": "elevator",
       "pos": [
-        430,
-        300
+        432.0,
+        360.0
       ],
       "shaftId": "bnu_elev",
       "accessible": true,
@@ -200,8 +247,8 @@
       "id": "stairs_bnu",
       "kind": "stairs",
       "pos": [
-        375,
-        300
+        328.0,
+        360.0
       ],
       "shaftId": "bnu_stairs",
       "accessible": false,
@@ -211,10 +258,10 @@
   "features": {
     "stairs": [
       {
-        "x": 363,
-        "y": 283,
-        "w": 24,
-        "h": 34,
+        "x": 317.0,
+        "y": 324.0,
+        "w": 22,
+        "h": 24,
         "angle": 0
       }
     ]

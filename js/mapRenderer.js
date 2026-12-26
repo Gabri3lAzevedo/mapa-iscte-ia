@@ -798,7 +798,8 @@ export class MapRenderer {
       g.appendChild(el("text", labelAttrs, textStr));
 
       const subParts = [room.code];
-      if (room.capacity) subParts.push(`~${room.capacity} lug.`);
+      if (room.capacity) subParts.push(`${room.capacity} lug.`);
+      if (room.areaM2) subParts.push(`${room.areaM2.toFixed(1).replace(".", ",")} m²`);
       if (room.verified === false) subParts.push("a validar");
       this.attachHover(g, room.name, `${subParts.join(" · ")} · Clica para detalhes`);
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "generatedAt": "2026-12-26T02:18:43Z",
+  "generatedAt": "2026-12-26T11:12:46Z",
   "defaultCampusId": "lisboa",
   "campuses": [
     {
@@ -28,18 +28,18 @@
       "shortName": "Sintra",
       "address": "Av. Heliodoro Salgado, n.º 3, 2710-569 Sintra",
       "dataUrl": "data/campuses/sintra.json",
-      "version": "0.7.0",
-      "dataHash": "5bd28cf222",
+      "version": "1.1.0",
+      "dataHash": "0f60bda366",
       "buildingsCount": 3,
-      "floorsCount": 6,
-      "roomsCount": 18,
-      "poisCount": 8,
-      "unverifiedPoisCount": 4,
-      "unverifiedRoomsCount": 5,
+      "floorsCount": 10,
+      "roomsCount": 35,
+      "poisCount": 13,
+      "unverifiedPoisCount": 9,
+      "unverifiedRoomsCount": 0,
       "outlineIssuesCount": 0,
       "overlapIssuesCount": 0,
-      "nodesCount": 94,
-      "edgesCount": 96
+      "nodesCount": 159,
+      "edgesCount": 165
     }
   ]
 }

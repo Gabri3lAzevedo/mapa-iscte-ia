@@ -370,7 +370,10 @@ export function renderDetailCard(cardEl, entity, { isPinned, onTogglePin, onSetO
   cardEl.appendChild(header);
 
   const pills = [];
-  if (entity.capacity) pills.push({ text: `~${entity.capacity} lugares`, cls: "meta-pill" });
+  const capParts = [];
+  if (entity.capacity) capParts.push(`${entity.capacity} lugares`);
+  if (entity.areaM2) capParts.push(`${entity.areaM2.toFixed(1).replace(".", ",")} m²`);
+  if (capParts.length) pills.push({ text: capParts.join(" · "), cls: "meta-pill is-numeric" });
   if (entity.hours) pills.push({ text: entity.hours, cls: "meta-pill" });
   if (entity.verified === false) pills.push({ text: "A validar no local", cls: "meta-pill is-unverified" });
   else if (entity.entityType === "poi") pills.push({ text: "Verificado", cls: "meta-pill is-verified" });

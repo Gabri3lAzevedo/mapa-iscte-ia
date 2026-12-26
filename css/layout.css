@@ -1778,6 +1778,11 @@ html[data-sidebar="rail"] .footer-main-row {
   color: var(--text-muted);
 }
 
+.meta-pill.is-numeric {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
 .meta-pill.is-verified {
   color: var(--success);
   border-color: color-mix(in srgb, var(--success) 38%, transparent);
@@ -1883,6 +1888,19 @@ html[data-sidebar="rail"] .footer-main-row {
   .workspace-header {
     padding: 8px 10px;
     gap: 8px;
+  }
+  .breadcrumb-wrap {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    overflow-x: visible;
+  }
+  .floor-strip {
+    order: 10;
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+  .schematic-badge {
+    margin-left: auto;
   }
   .search-box {
     order: 3;

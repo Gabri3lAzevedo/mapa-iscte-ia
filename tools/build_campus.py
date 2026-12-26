@@ -607,9 +607,14 @@ def compile_campus(campus_dir: pathlib.Path) -> tuple[dict[str, Any], dict[str, 
                 "doorNodeIds": room_door_nodes[r_idx],
                 "tags": room.get("tags", []),
             }
-            for opt_key in ("capacity", "hours", "notes", "verified", "labelShort", "labelRotate"):
-                if opt_key in room:
-                    r_obj[opt_key] = room[opt_key]
+            for opt_key in ("capacity", "areaM2", "hours", "notes", "verified", "labelShort", "labelRotate"):
+                if opt_key in room and room[opt_key] is not None:
+                    if opt_key == "capacity":
+                        r_obj[opt_key] = int(room[opt_key])
+                    elif opt_key == "areaM2":
+                        r_obj[opt_key] = round(float(room[opt_key]), 1)
+                    else:
+                        r_obj[opt_key] = room[opt_key]
             rooms_out.append(r_obj)
 
         pois_out = []

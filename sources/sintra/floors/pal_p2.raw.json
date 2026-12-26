@@ -6,45 +6,146 @@
     "level": 2,
     "code": "Piso 2",
     "viewBox": {
-      "width": 760,
-      "height": 540
+      "width": 880,
+      "height": 680
     },
-    "metersPerUnit": 0.055,
+    "metersPerUnit": 0.03258,
     "schematic": true,
-    "subtitle": "Esquemática (Guia de Acolhimento p. 8)"
+    "northAngle": 38.0,
+    "subtitle": "Contorno real OSM · salas oficiais (Gestor de Eventos) + Guia"
   },
   "outline": [
     [
-      60,
-      60
+      62.2,
+      52.2
     ],
     [
-      700,
-      60
+      244.1,
+      52.1
     ],
     [
-      700,
-      480
+      499.2,
+      52.0
     ],
     [
-      60,
-      480
+      817.8,
+      52.2
+    ],
+    [
+      817.5,
+      479.2
+    ],
+    [
+      817.5,
+      560.1
+    ],
+    [
+      817.5,
+      628.0
+    ],
+    [
+      260.1,
+      627.7
     ]
   ],
   "courtyards": [],
   "corridors": [
     [
       [
-        150,
-        270
+        324,
+        340.0
       ],
       [
-        610,
-        270
+        744,
+        340.0
       ]
     ]
   ],
   "rooms": [
+    {
+      "code": "P2.02",
+      "name": "Sala P2.02 (Palacete)",
+      "type": "classroom",
+      "aliases": [
+        "P202"
+      ],
+      "externalCodes": [
+        "P2.02",
+        "P202"
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "capacity": 50,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2540).",
+      "verified": true,
+      "polygon": [
+        [
+          276.0,
+          78
+        ],
+        [
+          527.0,
+          78
+        ],
+        [
+          527.0,
+          304.0
+        ],
+        [
+          276.0,
+          304.0
+        ]
+      ],
+      "doors": [
+        [
+          401.5,
+          314.0
+        ]
+      ]
+    },
+    {
+      "code": "P2.03",
+      "name": "Sala P2.03 (Palacete)",
+      "type": "classroom",
+      "aliases": [
+        "P203"
+      ],
+      "externalCodes": [
+        "P2.03",
+        "P203"
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "capacity": 30,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2541).",
+      "verified": true,
+      "polygon": [
+        [
+          541.0,
+          78
+        ],
+        [
+          792.0,
+          78
+        ],
+        [
+          792.0,
+          304.0
+        ],
+        [
+          541.0,
+          304.0
+        ]
+      ],
+      "doors": [
+        [
+          666.5,
+          314.0
+        ]
+      ]
+    },
     {
       "code": "PAL_AE",
       "name": "Espaço de Estudantes — AE e Núcleos",
@@ -58,36 +159,36 @@
       "externalCodes": [
         "PAL_AE"
       ],
-      "polygon": [
-        [
-          95,
-          95
-        ],
-        [
-          375,
-          95
-        ],
-        [
-          375,
-          232
-        ],
-        [
-          95,
-          232
-        ]
-      ],
-      "doors": [
-        [
-          235,
-          240
-        ]
-      ],
       "tags": [
         "group_study",
         "power_outlets"
       ],
-      "notes": "Confirmado no Guia de Acolhimento p. 8 (AE e Núcleos).",
-      "verified": true
+      "notes": "Confirmado no Guia de Acolhimento p. 8.",
+      "verified": true,
+      "polygon": [
+        [
+          276.0,
+          376.0
+        ],
+        [
+          527.0,
+          376.0
+        ],
+        [
+          527.0,
+          602
+        ],
+        [
+          276.0,
+          602
+        ]
+      ],
+      "doors": [
+        [
+          401.5,
+          366.0
+        ]
+      ]
     },
     {
       "code": "PAL_TERRACO",
@@ -100,45 +201,57 @@
       "externalCodes": [
         "PAL_TERRACO"
       ],
+      "tags": [
+        "group_study"
+      ],
+      "notes": "Terraço do Palacete (Guia p. 8).",
+      "verified": true,
       "polygon": [
         [
-          95,
-          312
+          541.0,
+          376.0
         ],
         [
-          665,
-          312
+          792.0,
+          376.0
         ],
         [
-          665,
-          444
+          792.0,
+          602
         ],
         [
-          95,
-          444
+          541.0,
+          602
         ]
       ],
       "doors": [
         [
-          380,
-          304
+          666.5,
+          366.0
         ]
-      ],
-      "tags": [
-        "group_study"
-      ],
-      "notes": "Terraço no Piso 2 do Palacete (Guia p. 8).",
-      "verified": true
+      ]
     }
   ],
-  "pois": [],
+  "pois": [
+    {
+      "id": "pal_p2_wc",
+      "name": "WC (Palacete Piso 2)",
+      "category": "wc",
+      "pos": [
+        406,
+        340.0
+      ],
+      "notes": "A validar no local.",
+      "verified": false
+    }
+  ],
   "connectors": [
     {
       "id": "elev_pal",
       "kind": "elevator",
       "pos": [
-        450,
-        270
+        570.0,
+        340.0
       ],
       "shaftId": "pal_elev",
       "accessible": true,
@@ -148,8 +261,8 @@
       "id": "stairs_pal",
       "kind": "stairs",
       "pos": [
-        510,
-        270
+        498.0,
+        340.0
       ],
       "shaftId": "pal_stairs",
       "accessible": false,
@@ -162,35 +275,35 @@
         "kind": "terrace",
         "points": [
           [
-            95,
-            312
+            541.0,
+            376.0
           ],
           [
-            665,
-            312
+            792,
+            376.0
           ],
           [
-            665,
-            444
+            792,
+            602
           ],
           [
-            95,
-            444
+            541.0,
+            602
           ]
         ],
         "label": "Terraço",
         "labelPos": [
-          380,
-          378
+          663.0,
+          489.0
         ]
       }
     ],
     "stairs": [
       {
-        "x": 498,
-        "y": 253,
-        "w": 24,
-        "h": 34,
+        "x": 487.0,
+        "y": 304.0,
+        "w": 22,
+        "h": 24,
         "angle": 0
       }
     ]

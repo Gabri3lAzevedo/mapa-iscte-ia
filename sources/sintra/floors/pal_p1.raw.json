@@ -6,124 +6,315 @@
     "level": 1,
     "code": "Piso 1",
     "viewBox": {
-      "width": 760,
-      "height": 540
+      "width": 880,
+      "height": 680
     },
-    "metersPerUnit": 0.055,
+    "metersPerUnit": 0.03258,
     "schematic": true,
-    "subtitle": "Esquemática (Guia de Acolhimento p. 8)"
+    "northAngle": 38.0,
+    "subtitle": "Contorno real OSM · 6 divisões oficiais (Gestor de Eventos)"
   },
   "outline": [
     [
-      60,
-      60
+      62.2,
+      52.2
     ],
     [
-      700,
-      60
+      244.1,
+      52.1
     ],
     [
-      700,
-      480
+      499.2,
+      52.0
     ],
     [
-      60,
-      480
+      817.8,
+      52.2
+    ],
+    [
+      817.5,
+      479.2
+    ],
+    [
+      817.5,
+      560.1
+    ],
+    [
+      817.5,
+      628.0
+    ],
+    [
+      260.1,
+      627.7
     ]
   ],
   "courtyards": [],
   "corridors": [
     [
       [
-        150,
-        270
+        324,
+        340.0
       ],
       [
-        610,
-        270
+        744,
+        340.0
       ]
     ]
   ],
   "rooms": [
     {
-      "code": "PAL_GAB",
-      "name": "Gabinetes de Trabalho (Palacete)",
-      "type": "office",
-      "aliases": [
-        "Gabinetes",
-        "Palacete P1"
-      ],
-      "externalCodes": [
-        "PAL_GAB"
-      ],
-      "polygon": [
-        [
-          95,
-          95
-        ],
-        [
-          360,
-          95
-        ],
-        [
-          360,
-          232
-        ],
-        [
-          95,
-          232
-        ]
-      ],
-      "doors": [
-        [
-          228,
-          240
-        ]
-      ],
-      "tags": [],
-      "notes": "Confirmado no Guia de Acolhimento p. 8.",
-      "verified": true
-    },
-    {
-      "code": "PAL_SALAS",
-      "name": "Salas de Aula (Palacete Piso 1)",
+      "code": "P1.02",
+      "name": "Sala P1.02 (Palacete)",
       "type": "classroom",
       "aliases": [
-        "Salas Palacete",
-        "Palacete Salas"
+        "P102",
+        "Palacete P1.02"
       ],
       "externalCodes": [
-        "PAL_SALAS"
-      ],
-      "polygon": [
-        [
-          400,
-          95
-        ],
-        [
-          665,
-          95
-        ],
-        [
-          665,
-          232
-        ],
-        [
-          400,
-          232
-        ]
-      ],
-      "doors": [
-        [
-          532,
-          240
-        ]
+        "P1.02",
+        "P102"
       ],
       "tags": [
         "power_outlets"
       ],
-      "notes": "Confirmado no Guia de Acolhimento p. 8 (códigos exatos a validar).",
-      "verified": true
+      "capacity": 30,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2535).",
+      "verified": true,
+      "polygon": [
+        [
+          276.0,
+          78
+        ],
+        [
+          527.0,
+          78
+        ],
+        [
+          527.0,
+          304.0
+        ],
+        [
+          276.0,
+          304.0
+        ]
+      ],
+      "doors": [
+        [
+          401.5,
+          314.0
+        ]
+      ]
+    },
+    {
+      "code": "P1.03",
+      "name": "Sala P1.03 (Palacete)",
+      "type": "classroom",
+      "aliases": [
+        "P103",
+        "Palacete P1.03"
+      ],
+      "externalCodes": [
+        "P1.03",
+        "P103"
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "capacity": 30,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2536).",
+      "verified": true,
+      "polygon": [
+        [
+          541.0,
+          78
+        ],
+        [
+          792.0,
+          78
+        ],
+        [
+          792.0,
+          304.0
+        ],
+        [
+          541.0,
+          304.0
+        ]
+      ],
+      "doors": [
+        [
+          666.5,
+          314.0
+        ]
+      ]
+    },
+    {
+      "code": "P1.06",
+      "name": "Sala Reunião P1.06",
+      "type": "office",
+      "aliases": [
+        "P106"
+      ],
+      "externalCodes": [
+        "P1.06",
+        "P106"
+      ],
+      "tags": [
+        "group_study"
+      ],
+      "capacity": 7,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2740).",
+      "verified": true,
+      "polygon": [
+        [
+          276.0,
+          376.0
+        ],
+        [
+          394.5,
+          376.0
+        ],
+        [
+          394.5,
+          602
+        ],
+        [
+          276.0,
+          602
+        ]
+      ],
+      "doors": [
+        [
+          335.2,
+          366.0
+        ]
+      ]
+    },
+    {
+      "code": "P1.07",
+      "name": "Sala Reunião P1.07",
+      "type": "office",
+      "aliases": [
+        "P107"
+      ],
+      "externalCodes": [
+        "P1.07",
+        "P107"
+      ],
+      "tags": [
+        "group_study"
+      ],
+      "capacity": 7,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2741).",
+      "verified": true,
+      "polygon": [
+        [
+          408.5,
+          376.0
+        ],
+        [
+          527.0,
+          376.0
+        ],
+        [
+          527.0,
+          602
+        ],
+        [
+          408.5,
+          602
+        ]
+      ],
+      "doors": [
+        [
+          467.8,
+          366.0
+        ]
+      ]
+    },
+    {
+      "code": "P1.08",
+      "name": "Sala Reunião P1.08",
+      "type": "office",
+      "aliases": [
+        "P108"
+      ],
+      "externalCodes": [
+        "P1.08",
+        "P108"
+      ],
+      "tags": [
+        "group_study"
+      ],
+      "capacity": 7,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2537).",
+      "verified": true,
+      "polygon": [
+        [
+          541.0,
+          376.0
+        ],
+        [
+          659.5,
+          376.0
+        ],
+        [
+          659.5,
+          602
+        ],
+        [
+          541.0,
+          602
+        ]
+      ],
+      "doors": [
+        [
+          600.2,
+          366.0
+        ]
+      ]
+    },
+    {
+      "code": "P1.09",
+      "name": "Sala Reunião P1.09",
+      "type": "office",
+      "aliases": [
+        "P109"
+      ],
+      "externalCodes": [
+        "P1.09",
+        "P109"
+      ],
+      "tags": [
+        "group_study"
+      ],
+      "capacity": 7,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2538).",
+      "verified": true,
+      "polygon": [
+        [
+          673.5,
+          376.0
+        ],
+        [
+          792.0,
+          376.0
+        ],
+        [
+          792.0,
+          602
+        ],
+        [
+          673.5,
+          602
+        ]
+      ],
+      "doors": [
+        [
+          732.8,
+          366.0
+        ]
+      ]
     }
   ],
   "pois": [
@@ -132,8 +323,8 @@
       "name": "WC (Palacete Piso 1)",
       "category": "wc",
       "pos": [
-        290,
-        270
+        406,
+        340.0
       ],
       "notes": "A validar no local.",
       "verified": false
@@ -144,8 +335,8 @@
       "id": "elev_pal",
       "kind": "elevator",
       "pos": [
-        450,
-        270
+        570.0,
+        340.0
       ],
       "shaftId": "pal_elev",
       "accessible": true,
@@ -155,8 +346,8 @@
       "id": "stairs_pal",
       "kind": "stairs",
       "pos": [
-        510,
-        270
+        498.0,
+        340.0
       ],
       "shaftId": "pal_stairs",
       "accessible": false,
@@ -166,10 +357,10 @@
   "features": {
     "stairs": [
       {
-        "x": 498,
-        "y": 253,
-        "w": 24,
-        "h": 34,
+        "x": 487.0,
+        "y": 304.0,
+        "w": 22,
+        "h": 24,
         "angle": 0
       }
     ]

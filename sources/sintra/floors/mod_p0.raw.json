@@ -6,51 +6,52 @@
     "level": 0,
     "code": "Piso 0",
     "viewBox": {
-      "width": 900,
-      "height": 520
+      "width": 760,
+      "height": 720
     },
-    "metersPerUnit": 0.045,
+    "metersPerUnit": 0.01862,
     "schematic": true,
-    "subtitle": "Instalações modulares (contentores) — antigo parque atrás do BNU"
+    "northAngle": 38.9,
+    "subtitle": "Instalações modulares (contentores) atrás do BNU · lotações oficiais"
   },
   "outline": [
     [
-      60,
-      60
+      79.7,
+      666.0
     ],
     [
-      840,
-      60
+      680.5,
+      665.9
     ],
     [
-      840,
-      460
+      680.3,
+      54.0
     ],
     [
-      60,
-      460
+      79.5,
+      54.1
     ]
   ],
   "courtyards": [],
   "corridors": [
     [
       [
-        160,
-        260
+        150,
+        360
       ],
       [
-        740,
-        260
+        610,
+        360
       ]
     ],
     [
       [
-        450,
-        260
+        380,
+        360
       ],
       [
-        450,
-        445
+        380,
+        622
       ]
     ]
   ],
@@ -70,34 +71,34 @@
       ],
       "polygon": [
         [
-          95,
-          92
+          142,
+          108
         ],
         [
-          415,
-          92
+          362,
+          108
         ],
         [
-          415,
-          224
+          362,
+          312
         ],
         [
-          95,
-          224
+          142,
+          312
         ]
       ],
       "doors": [
         [
-          255,
-          232
+          252,
+          320
         ]
       ],
       "tags": [
         "power_outlets"
       ],
       "capacity": 60,
-      "notes": "Sala modular (contentor) — ~60 lugares (ordem exata a validar no local).",
-      "verified": false
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2766) · ordem exata a validar no local.",
+      "verified": true
     },
     {
       "code": "M1.02",
@@ -114,34 +115,34 @@
       ],
       "polygon": [
         [
-          485,
-          92
+          398,
+          108
         ],
         [
-          805,
-          92
+          618,
+          108
         ],
         [
-          805,
-          224
+          618,
+          312
         ],
         [
-          485,
-          224
+          398,
+          312
         ]
       ],
       "doors": [
         [
-          645,
-          232
+          508,
+          320
         ]
       ],
       "tags": [
         "power_outlets"
       ],
       "capacity": 40,
-      "notes": "Sala modular (contentor) — ~40 lugares (ordem exata a validar no local).",
-      "verified": false
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2767) · ordem exata a validar no local.",
+      "verified": true
     },
     {
       "code": "M1.03",
@@ -158,26 +159,26 @@
       ],
       "polygon": [
         [
-          95,
-          296
+          142,
+          408
         ],
         [
-          405,
-          296
+          344,
+          408
         ],
         [
-          405,
-          428
+          344,
+          608
         ],
         [
-          95,
-          428
+          142,
+          608
         ]
       ],
       "doors": [
         [
-          250,
-          288
+          243,
+          400
         ]
       ],
       "tags": [
@@ -185,8 +186,8 @@
         "group_study"
       ],
       "capacity": 40,
-      "notes": "Sala modular (contentor) — ~40 lugares (ordem exata a validar no local).",
-      "verified": false
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2768) · ordem exata a validar no local.",
+      "verified": true
     },
     {
       "code": "M1.04",
@@ -203,34 +204,34 @@
       ],
       "polygon": [
         [
-          495,
-          296
+          416,
+          408
         ],
         [
-          805,
-          296
+          618,
+          408
         ],
         [
-          805,
-          428
+          618,
+          608
         ],
         [
-          495,
-          428
+          416,
+          608
         ]
       ],
       "doors": [
         [
-          650,
-          288
+          517,
+          400
         ]
       ],
       "tags": [
         "power_outlets"
       ],
       "capacity": 40,
-      "notes": "Sala modular (contentor) — ~40 lugares (ordem exata a validar no local).",
-      "verified": false
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2769) · ordem exata a validar no local.",
+      "verified": true
     }
   ],
   "pois": [],
@@ -239,8 +240,8 @@
       "id": "ent_modulos",
       "kind": "outdoor_link",
       "pos": [
-        450,
-        440
+        380,
+        616
       ],
       "linkId": "sintra_modulos_out",
       "accessible": true,
@@ -251,8 +252,8 @@
     "entrances": [
       {
         "pos": [
-          450,
-          452
+          380,
+          646
         ],
         "angle": -90,
         "label": "Acesso ao BNU"
@@ -261,11 +262,11 @@
     "labels": [
       {
         "pos": [
-          450,
-          76
+          380,
+          82
         ],
-        "text": "Módulos M1 — 4 salas em contentores (antigo parque)",
-        "size": 10,
+        "text": "Módulos M1 — Contentores",
+        "size": 10.5,
         "kind": "hint"
       }
     ]

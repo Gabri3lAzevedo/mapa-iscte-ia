@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "campusId": "sintra",
+    "buildingId": "palacete",
+    "floorId": "pal_p3",
+    "level": 3,
+    "code": "Piso 3",
+    "viewBox": {
+      "width": 880,
+      "height": 680
+    },
+    "metersPerUnit": 0.03258,
+    "schematic": true,
+    "northAngle": 38.0,
+    "subtitle": "Contorno real OSM · salas oficiais (Gestor de Eventos)"
+  },
+  "outline": [
+    [
+      62.2,
+      52.2
+    ],
+    [
+      244.1,
+      52.1
+    ],
+    [
+      499.2,
+      52.0
+    ],
+    [
+      817.8,
+      52.2
+    ],
+    [
+      817.5,
+      479.2
+    ],
+    [
+      817.5,
+      560.1
+    ],
+    [
+      817.5,
+      628.0
+    ],
+    [
+      260.1,
+      627.7
+    ]
+  ],
+  "courtyards": [],
+  "corridors": [
+    [
+      [
+        324,
+        340.0
+      ],
+      [
+        744,
+        340.0
+      ]
+    ]
+  ],
+  "rooms": [
+    {
+      "code": "P3.03",
+      "name": "Sala P3.03 (Palacete)",
+      "type": "classroom",
+      "aliases": [
+        "P303"
+      ],
+      "externalCodes": [
+        "P3.03",
+        "P303"
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "capacity": 35,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2543).",
+      "verified": true,
+      "polygon": [
+        [
+          276.0,
+          78
+        ],
+        [
+          527.0,
+          78
+        ],
+        [
+          527.0,
+          304.0
+        ],
+        [
+          276.0,
+          304.0
+        ]
+      ],
+      "doors": [
+        [
+          401.5,
+          314.0
+        ]
+      ]
+    },
+    {
+      "code": "P3.04",
+      "name": "Sala P3.04 (Palacete)",
+      "type": "classroom",
+      "aliases": [
+        "P304"
+      ],
+      "externalCodes": [
+        "P3.04",
+        "P304"
+      ],
+      "tags": [
+        "power_outlets"
+      ],
+      "capacity": 30,
+      "notes": "Oficial (Gestor de Eventos Iscte, divisionId 2544).",
+      "verified": true,
+      "polygon": [
+        [
+          541.0,
+          78
+        ],
+        [
+          792.0,
+          78
+        ],
+        [
+          792.0,
+          304.0
+        ],
+        [
+          541.0,
+          304.0
+        ]
+      ],
+      "doors": [
+        [
+          666.5,
+          314.0
+        ]
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "id": "pal_p3_wc",
+      "name": "WC (Palacete Piso 3)",
+      "category": "wc",
+      "pos": [
+        406,
+        340.0
+      ],
+      "notes": "A validar no local.",
+      "verified": false
+    }
+  ],
+  "connectors": [
+    {
+      "id": "elev_pal",
+      "kind": "elevator",
+      "pos": [
+        570.0,
+        340.0
+      ],
+      "shaftId": "pal_elev",
+      "accessible": true,
+      "label": "Elevador / Acesso Palacete"
+    },
+    {
+      "id": "stairs_pal",
+      "kind": "stairs",
+      "pos": [
+        498.0,
+        340.0
+      ],
+      "shaftId": "pal_stairs",
+      "accessible": false,
+      "label": "Escadas Palacete"
+    }
+  ],
+  "features": {
+    "stairs": [
+      {
+        "x": 487.0,
+        "y": 304.0,
+        "w": 22,
+        "h": 24,
+        "angle": 0
+      }
+    ]
+  }
+}
